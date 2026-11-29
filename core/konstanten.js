@@ -85,9 +85,10 @@ const UPWIND = [
    extra:true, tl:true, sec:[220,280], hrs:[15,22]},
   /* Seestationen als Upwind (meteoBase, Werte aus der Seemessreihe, see = id in LAKE_X): West zieht der Seeachse entlang
      von Erlach über Twann zur Bucht, der Front-Joran fällt am Nordufer westlich zuerst ein. Startwerte geschätzt; zählen erst,
-     wenn die Messung sie als verlässlich ausweist (eval/measure.cjs liest sie aus dem Archiv). */
-  {abk:"erl", name:"Erlach", see:"erl", sys:["w","joran"], f:0.9, role:"Westende Bielersee (Hafen), 13 km SW", alt:434, extra:true},
-  {abk:"twa", name:"Twann",  see:"twa", sys:["joran","w"], f:0.9, role:"Nordufer Bielersee (Hafen) unter dem Jurahang, 6 km WSW", alt:433, extra:true}
+     wenn die Messung sie als verlässlich ausweist (eval/measure.cjs liest sie aus dem Archiv). extraSys joran: Ihr Signal
+     löst auch den Hinweis «Joran-Lage» (lageHint) erst nach der Prüfung aus, sonst stünde er bei West (Review PR #44). */
+  {abk:"erl", name:"Erlach", see:"erl", sys:["w","joran"], f:0.9, role:"Westende Bielersee (Hafen), 13 km SW", alt:434, extra:true, extraSys:["joran"]},
+  {abk:"twa", name:"Twann",  see:"twa", sys:["joran","w"], f:0.9, role:"Nordufer Bielersee (Hafen) unter dem Jurahang, 6 km WSW", alt:433, extra:true, extraSys:["joran"]}
 ];
 /* Taubenlöchler-Signal sperren, solange auf dem Chasseral grossräumiger West/Südwest weht (dann bläst es im Tal ohnehin talabwärts).
    Erfahrungswert, nicht kalibriert. */

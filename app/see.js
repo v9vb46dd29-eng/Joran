@@ -41,6 +41,8 @@ function renderLake(){
 }
 /* Weitere Seestationen (LAKE_X, z. B. Biel Hafen, Mörigen, Twann, Erlach): eine Zeile unter den Spots, nur Messung, aus der Messreihe im
    Branch «live». Sie zählen nicht für Urteil und Push (Wahrheit bleiben Vingelz und Ipsach). */
+/* Alter eines veralteten Werts, kurz für die schmale Zelle (das title-Attribut sieht man am Handy nicht) */
+const altKurz = t => { const m = Math.round((Date.now()-t)/60000); return m<60 ? `vor ${m} min` : `vor ${Math.floor(m/60)} h`; };
 function renderLakeX(){
   const el = $("#lakeX"); if(!el) return;
   /* nur Stationen mit Werten in der Messreihe: eine ohne Wind (z. B. Wingreis, Stand 29.11.2026) erscheint, sobald sie misst */
@@ -49,7 +51,7 @@ function renderLakeX(){
   el.hidden = false;
   el.innerHTML = xs.map(x=>{ const l = x.last, on = l && x.fresh && over(l.mean,S) && dirOn(l.dir,S);
     return `<a class="lkx${on?" on":""}${x.fresh?"":" old"}" href="${x.L.url}" target="_blank" rel="noopener" title="${esc(x.L.name)}: ${esc(x.L.role)}${l?", gemessen "+hhmm(l.t):""}${x.fresh?"":" (veraltet)"}">
-      <b>${esc(x.L.name)}</b><span class="v">${l ? r0(l.mean) : "–"}<small> kn</small></span><span class="d">${l ? arrow(l.dir)+" "+card(l.dir) : x.err ? "nicht abrufbar" : "–"}</span></a>`; }).join("")
+      <b>${esc(x.L.name)}</b><span class="v">${l ? r0(l.mean) : "–"}<small> kn</small></span><span class="d">${!l ? (x.err ? "nicht abrufbar" : "–") : x.fresh ? arrow(l.dir)+" "+card(l.dir) : altKurz(l.t)}</span></a>`; }).join("")
     + `<small class="lkxn">Weitere Seestationen, Verlauf alle 10 min. Zählen noch nicht fürs Urteil.</small>`;
 }
 /* Seemessung: aktueller Wert direkt über CORS-Proxy, Verlauf aus dem Branch «live» und aus dem eigenen Browser-Speicher */

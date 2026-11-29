@@ -897,3 +897,26 @@ Nord (vorher Nidau), Wingreis → Tüscherz, La Neuveville → La Neuveville.
 Prüfungen: `aufbau` in Ordnung, `selftest` bestanden (neuer Fall: Seite ohne Wind oder leer gibt einen Fehler statt eines
 Werts), `gleich` gegen origin/main 0 Abweichungen, eigener Browsertest hell und dunkel bestanden (mit gemessenen Werten in
 Wingreis und La Neuveville, Nidau Strandbad ohne Wind ausgeblendet).
+
+### Review PR #44, Runde 1: ANNEHMEN
+
+Unabhängiger Reviewer ohne Kenntnis des Build-Verlaufs, keine blockierenden Defekte. Er hat `aufbau`, `selftest`, `gleich`
+(0 Abweichungen), `measure` bei 12 und 14 kn (alle Kennzahlen gleich wie origin/main) und den echten Abruf selbst laufen
+lassen. Zusätzlich hat er die Lücke von `gleich` geschlossen: Mit künstlichen Reihen von Erlach, Twann, Biel Hafen und
+Mörigen sind 20'328 Push-Entscheide alt gegen neu identisch (`trusted`, `eOk`, `front`, `upSys`, `lakeNow`, `lakeStorm`,
+`lakeDay`). Übernommen (seine drei Vorschläge für denselben PR):
+
+- `.lakex[hidden]{display:none}`: Ohne Werte der weiteren Stationen blieb eine leere Karte von 14 px stehen.
+- Erlach und Twann mit `extraSys:["joran"]`: Ein ungeprüftes West-Signal von Erlach löste zusammen mit Ipsach ≥ 4 kn über
+  Vingelz den Hinweis «Joran-Lage» aus (App und Pushtext, nicht der Push selbst). Neuer Fall in `selftest`, ohne die
+  Änderung rot.
+- Veraltete Werte in der Zeile «Weitere Seestationen» zeigen ihr Alter («vor 2 h») statt der Richtung.
+
+Offen, nicht blockierend: `lageHint` prüft die eingetragenen Systeme statt der gemessenen (schon vorher bei Cressier,
+Chaumont, La Chaux-de-Fonds, Bullet, La Brévine; eigener PR mit `gleich --erlaubt lageHint`); `gleich.cjs` spielt keine
+Werte der weiteren Seestationen ein; in `measure.cjs` gilt der Lieferverzug von 10 min auch für Erlach und Twann, deren
+Werte aus demselben Lauf der Action stammen; `upwindNow` prüft den Abstand der letzten 3 Werte nicht (bei der
+Seemessreihe je nach Zeitgeber 10 bis 30 min und mehr), vor einer Aktivierung 3 Werte innerhalb von 25 min verlangen;
+Messbericht zeigt Stationen ohne Daten als «neu» statt «keine Daten»; Kopfzeile «18/21 Stationen live», solange drei
+Stationen keinen Wind liefern; Diagnose-Chips nennen «nicht abrufbar» statt des Fehlers.
+
