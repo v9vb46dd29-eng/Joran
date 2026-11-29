@@ -2,7 +2,7 @@
 
 Wingfoil-Prognose für den Bielersee (Vingelz, Ipsach, Seemitte): Live-Messung am See, Modellprognosen, Upwind-Messungen und Push-Benachrichtigung.
 
-Die Seemessung (Vingelz, Ipsach, meteoBase.ch) holt die GitHub Action «Joran Push» bei jedem Lauf und legt sie im Branch `live` ab (`lake.json`, ein einzelner, jeweils ersetzter Commit).
+Die Seemessung (Vingelz und Ipsach, dazu Biel Hafen, Mörigen, Twann und Erlach; meteoBase.ch) holt die GitHub Action «Joran Push» bei jedem Lauf und legt sie im Branch `live` ab (`lake.json`, ein einzelner, jeweils ersetzter Commit).
 
 **App:** https://v9vb46dd29-eng.github.io/Joran/
 

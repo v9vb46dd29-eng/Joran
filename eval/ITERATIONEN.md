@@ -859,3 +859,26 @@ Kette identisch mit origin/main), dazu `aufbau`, `selftest`, `gleich` (0 Abweich
 im Nachspielen. Offen, nicht blockierend: Fenster «Nachmittag» und «Tag» ungemessen, Beschriftung «Später» unscharf;
 Zweig «nach dem Fenster» im Browser nur nach 21 Uhr geprüft; «· live» bricht bei 390 px allein auf die zweite Zeile;
 Paare je Stunde nicht unabhängig (begünstigt eher den See, also konservativ).
+
+## v47 (29.11.2026): Weitere Seestationen von meteoBase
+
+Simon hat Biel Hafen und Erlach gefunden; die Suche ergab dazu Twann und Mörigen Hafen (alle meteoBase, gleiches
+Seitenformat wie Vingelz und Ipsach). La Neuveville liefert derzeit keine Werte, Faoug liegt am Murtensee.
+
+Eingebaut, ohne eine geprüfte Regel zu ändern:
+
+- `LAKE_X` in `core/konstanten.js`. Die Action holt alle sechs Seestationen (`updateLake`), `lake.json` und das Archiv
+  führen sie. Wahrheit (`lakeDay`), «Am See erreicht» und die Sturmsperre bleiben bei Vingelz und Ipsach.
+- Erlach (West, Joran) und Twann (Joran, West) als Upwind-Stationen mit `extra`: Sie geben ein ungeprüftes Signal und
+  lösen keinen Push aus, bis die Messung sie als verlässlich ausweist. `nowcast` liest sie aus der Seemessreihe,
+  `eval/measure.cjs` aus dem Archiv. Startschwelle 0.9 × Seeschwelle, geschätzt.
+- App: Zeile «Weitere Seestationen» unter den Seekacheln; im Windbild ersetzt die Messung den geschätzten Stützpunkt
+  (Biel Hafen → Nidau, Mörigen, Twann, Erlach) und die Stationen stehen mit Zahl auf der Karte.
+
+Prüfungen: `aufbau` in Ordnung; `selftest` alle bestanden (6 neue Fälle); `gleich` gegen origin/main 408'364 Vergleiche,
+0 Abweichungen (mit Absicht geändert: `UPWIND`, `mergeLake`, `nowcast`, `updateLake`, `fetchStations`; neu `LAKE_X`,
+`LAKE_ALL`, `lakeXNow`, `seeStation`); `measure.cjs --T 12 --basis git:origin/main`: alle Kennzahlen gleich (Recall
+Vingelz 0.86, Ipsach 0.67, FPR 1.00, Vorlauf 84 min). Im Archiv stehen noch keine Werte der neuen Stationen, darum
+«neu» ohne Zahlen. Abruf und Parser mit den echten Seiten geprüft (alle sechs gelesen). `windbild-test.py` hat auf
+origin/main und auf v47 dieselben 5 Fehler und bricht an derselben Stelle ab (Test seit v37 nicht nachgeführt);
+die neuen Teile hat ein eigener Browsertest geprüft (hell und dunkel, 22 Prüfungen).

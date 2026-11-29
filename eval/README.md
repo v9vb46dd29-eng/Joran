@@ -25,7 +25,9 @@ Baseline (Standard: Branch `baseline-2026-11-10`). `--offline` nutzt nur den Cac
 ## Daten
 
 - **Seemessung:** Die Action «Joran Push» legt Vingelz und Ipsach als `archive/JJJJ-MM-TT.json` im Branch `live` ab
-  (`push/archive.cjs`). Das Skript liest das Archiv aus der lokalen Kopie von `origin/live` und aus `archive/`.
+  (`push/archive.cjs`), seit v47 (29.11.2026) auch Biel Hafen, Mörigen, Twann und Erlach (`LAKE_X`). Die Wahrheit
+  kommt weiter nur aus Vingelz und Ipsach. Erlach und Twann sind zudem Upwind-Stationen (`see` in `UPWIND`): Das Skript
+  liest ihre Reihen aus dem Archiv statt von SwissMetNet. Das Skript liest das Archiv aus der lokalen Kopie von `origin/live` und aus `archive/`.
   Das Archiv beginnt am 15.10.2026. meteoBase gibt keine älteren Werte frei (Diagrammdaten nur 24 h und mit Schlüssel
   geschützt). Vor dem 16.10.2026 gibt es deshalb keine Wahrheit [OFFEN].
 - **Upwind-Stationen:** SwissMetNet, 10-min-Werte (`t_recent` ab 1.1. des Jahres und `t_now`). Das Skript holt sie selbst und

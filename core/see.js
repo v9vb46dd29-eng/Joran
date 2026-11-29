@@ -1,5 +1,5 @@
-/* Joran — Silo «see». Seemessung Vingelz und Ipsach auswerten: Seite von meteoBase lesen, Messreihe führen, Lage
-   jetzt, Sturm am See, Wahrheit eines Tages (foilbar oder ruhig).
+/* Joran — Silo «see». Seemessung auswerten: Seite von meteoBase lesen, Messreihe aller Seestationen führen, Lage
+   jetzt, Sturm am See, Wahrheit eines Tages (foilbar oder ruhig; nur Vingelz und Ipsach), weitere Seestationen.
    Hängt ab von: konstanten, helfer. Aufbau und Regeln: ARCHITEKTUR.md */
 (function(root, make){
   const dep = n => typeof module!=="undefined" && module.exports ? require("./"+n+".js") : root.Joran[n];
@@ -7,7 +7,7 @@
   if(typeof module!=="undefined" && module.exports) module.exports = api; else (root.Joran = root.Joran || {}).see = api;
 })(typeof self!=="undefined" ? self : this, function(dep){
 "use strict";
-const {LAKE, LAKE_KEEP_H, WINS, DEF} = dep("konstanten");
+const {LAKE, LAKE_X, LAKE_ALL, LAKE_KEEP_H, WINS, DEF} = dep("konstanten");
 const {dirOn, over, localHour, dayOfDate} = dep("helfer");
 
 /* ---- Seestationen (meteoBase): HTML-Seite auslesen ---- */
@@ -31,7 +31,7 @@ function parseMeteobase(html){
 function mergeLake(...src){
   const o = {updated:null, st:{}};
   const lim = Date.now() - LAKE_KEEP_H*3600e3;
-  LAKE.forEach(L=>{
+  LAKE_ALL.forEach(L=>{
     const m = {}; let err = null;
     src.forEach(x=>{ const d = x && x.st && x.st[L.id]; if(!d) return; (d.rows||[]).forEach(r=>{ if(new Date(r.t)>=lim) m[r.t] = r; }); if(d.err && !err) err = d.err; });
     const rows = Object.values(m).sort((a,b)=>a.t<b.t?-1:1);
@@ -41,6 +41,16 @@ function mergeLake(...src){
   return o;
 }
 const lakeRows = (lk, id) => ((lk && lk.st && lk.st[id] && lk.st[id].rows) || []).map(r=>Object.assign({}, r, {t:new Date(r.t)}));
+/* Weitere Seestationen (LAKE_X) jetzt: letzter Wert, frisch wie bei Vingelz und Ipsach (< 40 min). Nur Messung, keine Regel. */
+function lakeXNow(lk, now){
+  return LAKE_X.map(L=>{ const rows = lakeRows(lk, L.id), last = rows[rows.length-1] || null;
+    return {L, rows, last, fresh:!!(last && ((now||new Date()) - last.t) < 40*60000), err: lk && lk.st && lk.st[L.id] ? lk.st[L.id].err : null}; });
+}
+/* Seestation als Upwind-Station (UPWIND mit see): Zeilen wie bei SwissMetNet ({t, mean, dir, gust, temp}), sonst err */
+function seeStation(lk, id){
+  const rows = lakeRows(lk, id).filter(r=>r.mean!=null).map(r=>({t:r.t, dir:r.dir, mean:r.mean, gust:r.gust, temp:r.air!=null ? r.air : null}));
+  return rows.length ? {rows} : {err:(lk && lk.st && lk.st[id] && lk.st[id].err) || "keine Werte"};
+}
 /* Messlage am See: letzter Wert frisch (< 40 min), die letzten (bis zu zwei) frischen Werte ≥ Schwelle in aktiver Richtung */
 /* upSys: Windsystem, das die Upwind-Stationen gerade melden (nowcast().upSys). Am See wird der Joran umgelenkt
    (Teilung zwischen Vingelz und Alfermée), darum zählt dann jede Richtung am See als dieses System. */
@@ -99,5 +109,5 @@ function lakeStorm(lk, St, now){
   return out;
 }
 
-return {parseMeteobase, mergeLake, lakeRows, lakeNow, LAKE_COVER, lakeDay, lakeStorm};
+return {parseMeteobase, mergeLake, lakeRows, lakeXNow, seeStation, lakeNow, LAKE_COVER, lakeDay, lakeStorm};
 });

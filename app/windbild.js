@@ -25,6 +25,8 @@ const RIDGES_REGION = [
 const STAT = {crm:[47.0476,7.0591], cha:[47.1318,7.0544], neu:[47.0001,6.9533], pay:[46.8116,6.9425], gre:[47.1791,7.4151], wyn:[47.2550,7.7875],
   mub:[46.9733,7.2782], chm:[47.0492,6.9788], cdf:[47.0829,6.7923], fre:[46.8406,6.5764], brl:[46.9838,6.6103], coy:[47.1808,7.0907],
   mah:[46.7370,6.5680]};
+/* Seestationen unter den Upwind-Stationen (Erlach, Twann): Ort des Hafens aus dem Rechenkern */
+C.LAKE_X.forEach(L=>{ if(UPWIND.some(u=>u.see===L.id)) STAT[L.id] = L.ll; });
 /* Nur zur Anzeige im Ausschnitt Region, kein Upwind-Signal: Am Westende des Neuenburgersees (Yverdon, Estavayer) gibt es keine
    öffentliche Station mit Wind; am nächsten liegt Mathod in der Orbe-Ebene, 7 km südwestlich von Yverdon. */
 const ANZEIGE = [{abk:"mah", name:"Mathod", voll:"Mathod (Orbe-Ebene bei Yverdon)"}];
@@ -330,8 +332,9 @@ const varOf = () => { const l = lageOf(); return l.vars.find(v=>v.key===ST.vk[l.
 const typ = id => { const a = varOf().a.find(z=>z[0]===id); return a ? {dir:a[1], kn:a[2], m:!!a[3]} : null; };
 const jetzt = id => { const z = C.lakeNow(LK, S).find(q=>q.L.id===id); return z && z.fresh && z.last ? z.last : null; };
 /* Station jetzt: Mittel der Werte der letzten halben Stunde, nur wenn frisch */
+const SEE_X = new Set(C.LAKE_X.map(L=>L.id));
 function station(abk){
-  const d = (D && D.stations && D.stations[abk]) || EXTRA[abk], now = new Date();
+  const d = SEE_X.has(abk) ? C.seeStation(LK, abk) : (D && D.stations && D.stations[abk]) || EXTRA[abk], now = new Date();
   if(!d || d.err || !d.rows || !d.rows.length || !C.fresh(d.rows, now)) return null;
   const m = mittel(d.rows.slice(-3).filter(r=>now-r.t<=35*60000).map(r=>({kn:r.mean, dir:r.dir})));
   return m ? Object.assign(m, {gust:d.rows[d.rows.length-1].gust, t:d.rows[d.rows.length-1].t}) : null;
@@ -341,8 +344,13 @@ function liveRef(){
   const ref = {};
   ["vin","ips"].forEach(id=>{ const n = jetzt(id); if(n && n.mean!=null && n.dir!=null) ref[id] = {kn:n.mean, dir:n.dir}; });
   ["cha","crm","gre","coy","neu"].forEach(a=>{ const m = station(a); if(m) ref[a] = {kn:m.kn, dir:m.dir}; });
+  /* weitere Seestationen: Die Messung ersetzt den geschätzten Stützpunkt in ihrer Nähe (pt, z. B. Biel Hafen → Nidau) */
+  C.LAKE_X.forEach(L=>{ const m = station(L.id); if(m && m.kn!=null && m.dir!=null) ref[L.pt] = {kn:m.kn, dir:m.dir}; });
   return ref;
 }
+/* weitere Seestationen mit dem Wind von jetzt (Mittel der letzten halben Stunde), ohne die, die schon als Upwind-Station stehen */
+const seeX = ohneUp => C.LAKE_X.filter(L=>!(ohneUp && STAT[L.id])).map(L=>({id:L.id, name:L.name, ll:L.ll, w:station(L.id), sig:"", voll:`${L.name} (Seestation, ${L.role})`}))
+  .filter(z=>z.w);
 
 /* ---------- Feld: Stützpunkte, Interpolation mit inversen Distanzen (kein Strömungsmodell) ---------- */
 let ANCH = [], W = 0, Hh = 0, DPR = 1, GW = 0, GH = 0, GU = null, GV = null, parts = [];
@@ -518,7 +526,8 @@ function badgePos(){
     return {L, x:Math.max(78, Math.min(W-78, x)), y:Math.max(ansicht()==="bucht" ? 52 : 24, Math.min(Hh-24, y))}; }).filter(Boolean);
 }
 /* Ausschnitt Region: alle Upwind-Stationen, Mathod und die Seestationen mit dem Wind von jetzt (im Regler: nur Ipsach aus
-   Messung und Modell). Ausschnitt See: der Chasseral mit dem Wind von jetzt. Nur gemessene Werte, keine typischen.
+   Messung und Modell). Ausschnitt See: der Chasseral und die weiteren Seestationen (Biel Hafen, Mörigen, Twann, Erlach) mit
+   dem Wind von jetzt, Ausschnitt Bucht: die weiteren Seestationen im Bild (Biel Hafen). Nur gemessene Werte, keine typischen.
    Ausnahme La Neuveville in See und Region: Modellmittel, als «Modell» gekennzeichnet (auch im Regler, für die gewählte Stunde).
    Ein Signal ist hervorgehoben. Beschriftung rechts, sonst links, sonst nur die Zahl. */
 const KURZ = {fre:"Bullet", cdf:"Chaux-de-Fonds", brl:"La Brévine", vin:"Vingelz", ips:"Ipsach"};
@@ -535,16 +544,17 @@ function statPos(){
   /* Bucht: die Spots erscheinen, sobald sie im Bild sind (herausgezoomt auch La Neuveville und St-Blaise) */
   if(ansicht()==="bucht"){ holeNeuv(); const vor = !ST.full && ST.h>0;
     const nvb = {id:"neuv", name:NEUV.name, ll:NEUV.ll, w:neuvAm(vor ? ST.h : 0), sig:"", voll:NEUV.voll, modell:true, tag:"Modell", spot:true};
-    return platziere((nvb.w ? [nvb] : spotsGeschaetzt(["neuv"])).concat(spotsGeschaetzt(["wing","stbl"]))); }
+    return platziere((nvb.w ? [nvb] : spotsGeschaetzt(["neuv"])).concat(spotsGeschaetzt(["wing","stbl"]), vor ? [] : seeX())); }
   const nc = HEUTE.nc, sig = abk => nc && (nc.eOk && abk==="crm" || nc.trusted.some(x=>x.up.abk===abk)) ? "on" : nc && nc.sig.some(x=>x.up.abk===abk) ? "near" : "";
   const vor = !ST.full && ST.h>0;
   holeNeuv();
   const nv = {id:"neuv", name:NEUV.name, ll:NEUV.ll, w:neuvAm(vor ? ST.h : 0), sig:"", voll:NEUV.voll, modell:true, tag:"Modell", spot:true};
   if(ansicht()==="see"){
-    const L1 = vor ? [nv] : [{id:"cha", name:"Chasseral", ll:STAT.cha, w:station("cha"), sig:sig("cha"), voll:"Chasseral, Jurakamm 1594 m"}, nv]; return platziere(L1.concat(spotsGeschaetzt(["wing","stbl"]))); }
+    const L1 = vor ? [nv] : [{id:"cha", name:"Chasseral", ll:STAT.cha, w:station("cha"), sig:sig("cha"), voll:"Chasseral, Jurakamm 1594 m"}, nv].concat(seeX().map(z=>Object.assign(z, {sig:sig(z.id)})));
+    return platziere(L1.concat(spotsGeschaetzt(["wing","stbl"]))); }
   if(!vor) holeExtra();
   const L = vor ? [] : UPWIND.filter(u=>STAT[u.abk]).map(u=>({id:u.abk, name:KURZ[u.abk]||u.name, ll:STAT[u.abk], w:station(u.abk), sig:sig(u.abk), voll:u.name}))
-    .concat(ANZEIGE.map(a=>({id:a.abk, name:a.name, ll:STAT[a.abk], w:station(a.abk), sig:"", voll:a.voll})));
+    .concat(ANZEIGE.map(a=>({id:a.abk, name:a.name, ll:STAT[a.abk], w:station(a.abk), sig:"", voll:a.voll})), seeX(true));
   if(vor){ const m = BILD.ref.ips; L.push({id:"ips", name:"Ipsach", ll:MARK.ips, w:m ? {kn:m.kn, dir:m.dir} : null, sig:"", voll:"Ipsach (Messung und Modell)", modell:true}); }
   L.push(nv);
   return platziere(L.concat(spotsGeschaetzt(["wing","stbl"])));

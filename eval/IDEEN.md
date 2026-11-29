@@ -85,6 +85,11 @@ heute ausser Betrieb; live misst nur «La Neuveville/Bielersee» am Westende. Vo
 bekannt. Für Ast b) (Richtung Nidau) bräuchte es eine eigene Station am Ostende, etwa beim Strandbad Biel oder in Nidau.
 Das kostet Geld und braucht Simons Entscheid.
 
+**Nachtrag 29.11.2026:** meteoBase misst auch in Biel Hafen (Ostende der Bucht), Mörigen Hafen, Twann und Erlach
+(alle 10 min, Wind und Richtung, teils Wasser- und Lufttemperatur). Biel Hafen ist die gesuchte Station für Ast b
+Richtung Nidau. Seit v47 holt die Action alle vier und legt sie im Archiv ab. La Neuveville (laneuveville.meteobase.ch)
+liefert derzeit keine Werte; Faoug am Murtensee (faoug.meteobase.ch) wäre eine Westwind-Station weiter südwestlich.
+
 **Prüffragen, sobald mehr Daten vorliegen**
 
 1. H-B1/H-B2 (ab rund 10 Episoden je Typ, Sommer 2027): Je Typ Ipsach minus Vingelz, Richtung in Ipsach (NW beim

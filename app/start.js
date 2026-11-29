@@ -5,9 +5,9 @@
 /* Refresh: Modelle und ALLE Messstationen (Upwind + See) frisch laden, erst dann auswerten */
 function liveStatus(){
   if(!D) return "";
-  const up = UPWIND.filter(u=>D.stations[u.abk] && !D.stations[u.abk].err && C.fresh(D.stations[u.abk].rows)).length;
-  const lk = C.lakeNow(LK, S).filter(x=>x.fresh).length;
-  return `${lk+up}/${UPWIND.length+C.LAKE.length} Stationen live`;
+  const up = UPWIND.filter(u=>!u.see && D.stations[u.abk] && !D.stations[u.abk].err && C.fresh(D.stations[u.abk].rows)).length;
+  const lk = C.lakeNow(LK, S).filter(x=>x.fresh).length + C.lakeXNow(LK).filter(x=>x.fresh).length;
+  return `${lk+up}/${UPWIND.filter(u=>!u.see).length+C.LAKE_ALL.length} Stationen live`;
 }
 function stamp(){ $("#stamp").innerHTML = D ? `Messung ${hhmm(D.at)} · Modelle ${D.mt>0?hhmm(D.mt):"–"}<br>${liveStatus()}` : "noch nicht geladen"; }
 let BUSY = false;
@@ -75,7 +75,9 @@ async function runHist(){
 async function runStations(){
   const sg = $("#sgo"); if(sg){ sg.disabled = true; sg.textContent = "Lade Stationsarchiv …"; }
   const N = {rows:{}, err:{}};
-  await Promise.allSettled(UPWIND.map(up=>C.fetchStation(up.abk, "h", "recent").then(r=>N.rows[up.abk]=r).catch(e=>N.err[up.abk]=e.message||"Fehler")));
+  /* Seestationen (see) haben kein Archiv bei SwissMetNet: Sie werden mit eval/measure.cjs aus dem Seearchiv geprüft */
+  UPWIND.filter(up=>up.see).forEach(up=>{ N.err[up.abk] = "Seestation, wird aus dem Seearchiv geprüft"; });
+  await Promise.allSettled(UPWIND.filter(up=>!up.see).map(up=>C.fetchStation(up.abk, "h", "recent").then(r=>N.rows[up.abk]=r).catch(e=>N.err[up.abk]=e.message||"Fehler")));
   HS = N; renderHist();
 }
 

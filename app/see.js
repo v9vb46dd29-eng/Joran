@@ -1,4 +1,4 @@
-/* Joran — Oberfläche «see». Karten «Am See jetzt»: Messung Vingelz und Ipsach.
+/* Joran — Oberfläche «see». Karten «Am See jetzt»: Messung Vingelz und Ipsach, darunter die weiteren Seestationen.
    Klassisches Skript: teilt sich die Namen mit den anderen Dateien unter app/. Reihenfolge in index.html:
    basis, see, live, einstellungen, push, rueckblick, windbild, start. Aufbau und Regeln: ARCHITEKTUR.md */
 "use strict";
@@ -30,6 +30,7 @@ function renderLake(){
       <div class="ls ${x.ok?"seit":"dim"}">${x.ok?`≥ ${S.T} kn seit ${hhmm(x.since)}`:ago(l.t)}</div>
       ${spark(x.rows)}</a>`;
   }).join("");
+  renderLakeX();
   $("#lakeStamp").textContent = LKBUSY ? "lädt …" : LK && LK.updated ? "geholt " + hhmm(new Date(LK.updated)) : "";
   const dg = $("#lakeDiag");
   if(dg) dg.textContent = C.LAKE.map(L=>{ const d = LKNOW && LKNOW.st[L.id];
@@ -37,6 +38,18 @@ function renderLake(){
     return `${L.name}: ${!d ? "–" : d.err ? "nicht erreichbar (" + (d.errs||[d.err]).map((e,i)=>names[i]+": "+e).join(", ") + ")" : "ok über " + names[LKNOW.via[L.id]]}`; }).join(" · ")
     + (LKERR ? ` · Verlauf (Branch live): ${LKERR}` : "");
   wbUpdate();
+}
+/* Weitere Seestationen (Biel Hafen, Mörigen, Twann, Erlach): eine Zeile unter den Spots, nur Messung, aus der Messreihe im
+   Branch «live». Sie zählen nicht für Urteil und Push (Wahrheit bleiben Vingelz und Ipsach). */
+function renderLakeX(){
+  const el = $("#lakeX"); if(!el) return;
+  const xs = C.lakeXNow(LK);
+  if(!xs.some(x=>x.last)){ el.innerHTML = ""; el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = xs.map(x=>{ const l = x.last, on = l && x.fresh && over(l.mean,S) && dirOn(l.dir,S);
+    return `<a class="lkx${on?" on":""}${x.fresh?"":" old"}" href="${x.L.url}" target="_blank" rel="noopener" title="${esc(x.L.name)}: ${esc(x.L.role)}${l?", gemessen "+hhmm(l.t):""}${x.fresh?"":" (veraltet)"}">
+      <b>${esc(x.L.name)}</b><span class="v">${l ? r0(l.mean) : "–"}<small> kn</small></span><span class="d">${l ? arrow(l.dir)+" "+card(l.dir) : x.err ? "nicht abrufbar" : "–"}</span></a>`; }).join("")
+    + `<small class="lkxn">Weitere Seestationen, Verlauf alle 10 min. Zählen noch nicht fürs Urteil.</small>`;
 }
 /* Seemessung: aktueller Wert direkt über CORS-Proxy, Verlauf aus dem Branch «live» und aus dem eigenen Browser-Speicher */
 const L_KEY = "joran.lake.v1", P_KEY = "joran.proxy.v1";

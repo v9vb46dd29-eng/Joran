@@ -6,12 +6,12 @@
 (function(root){
 "use strict";
 const SILOS = {
-  konstanten: `SPOTS JURA CREST BES NEUP JTYP LAKE JORAN_X MODELS DIRS WINS LEVELS UPWIND LAKE_LEVEL REGEL_E FRONT
+  konstanten: `SPOTS JURA CREST BES NEUP JTYP LAKE LAKE_X LAKE_ALL JORAN_X MODELS DIRS WINS LEVELS UPWIND LAKE_LEVEL REGEL_E FRONT
     TL FEST NKW_AB DEF`,
   helfer: `clone merge r0 r1 card dirOf dirOn over kFor spotName fmtCH hhmm localDay localHour dayOfDate
     dayLabel`,
   modell: "CAL MODEL modelOf HOEHE LAGE",
-  see: "parseMeteobase mergeLake lakeRows lakeNow lakeDay LAKE_COVER lakeStorm",
+  see: "parseMeteobase mergeLake lakeRows lakeXNow seeStation lakeNow lakeDay LAKE_COVER lakeStorm",
   prognose: "joranCheck lageTag evalHours evalDay levelOf windWindow summarize clsOf ensShare hoeheDay hoeheOk describe",
   messung: `joranType isExtra frontCheck fresh ruleE stTs stTrust stRel isTrusted stSecFn upwindNow nowcast nochKeinWind
     lageHint chaWest lapseRate`,

@@ -100,7 +100,8 @@ function loadArchive(dirs, useGit){
       if(DAYF.test(f)) add(f, git(["cat-file","blob",meta.split(/\s+/)[2]]), "origin/live:archive"); });
   }
   const lk = {st:{}};
-  C.LAKE.forEach(L=>{ const m = {}; src.forEach(o=>((o.st && o.st[L.id] && o.st[L.id].rows) || []).forEach(r=>{ if(r && r.t) m[r.t] = r; }));
+  /* alle Seestationen: Vingelz und Ipsach für die Wahrheit, die weiteren (LAKE_X) als Reihen der Upwind-Stationen mit see */
+  (C.LAKE_ALL || C.LAKE).forEach(L=>{ const m = {}; src.forEach(o=>((o.st && o.st[L.id] && o.st[L.id].rows) || []).forEach(r=>{ if(r && r.t) m[r.t] = r; }));
     lk.st[L.id] = {rows:Object.values(m).sort((a,b)=>a.t<b.t?-1:1)}; });
   return {lk, nFiles:Object.keys(files).length};
 }
@@ -430,11 +431,16 @@ async function main(){
   const mk = fs.existsSync(tf) ? checkMarks(JSON.parse(fs.readFileSync(tf, "utf8"))) : null, marks = mk ? mk.marks : null;
   if(mk && mk.bad.length) console.error(`Markierungen: ${mk.bad.length} Eintrag/Einträge nicht verwendet — ${mk.bad.join("; ")}`);
   const cores = {basis:loadBase(o.basis), neu:loadCore(o.neu)};
-  const abks = [...new Set(cores.basis.K.UPWIND.concat(cores.neu.K.UPWIND).map(u=>u.abk))];
+  const ups = cores.basis.K.UPWIND.concat(cores.neu.K.UPWIND);
+  const abks = [...new Set(ups.filter(u=>!u.see).map(u=>u.abk))];
+  /* Seestationen als Upwind (see): Reihe aus dem Archiv statt aus SwissMetNet */
+  const seeUp = [...new Map(ups.filter(u=>u.see).map(u=>[u.abk, u])).values()];
   const per = lakeByDay(lk);
   const rd = f => { const q = path.join(__dirname, "data", f); return fs.existsSync(q) ? JSON.parse(fs.readFileSync(q, "utf8")) : null; };
   const first = Object.keys(per).sort()[0];
   const {S, err} = await loadStations(abks, o.offline, first ? new Date(Date.parse(first+"T00:00:00Z")-2*864e5) : null);
+  seeUp.forEach(u=>{ const rows = toRows(((lk.st[u.see] || {}).rows || []).map(r=>({t:r.t, dir:r.dir, mean:r.mean, gust:r.gust, temp:r.air!=null ? r.air : null})));
+    if(rows.length) S[u.abk] = rows; else err[u.abk] = "noch keine Werte im Seearchiv"; });
   if(o.fit){
     if(!cores.neu.K.fitModel) throw new Error("dieser Stand kann keine Parameter bestimmen");
     const dev = Object.keys(per).sort().filter(d=>d<=split.devBis && C.lakeDay(per[d], d, St).known);
