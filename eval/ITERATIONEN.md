@@ -920,3 +920,20 @@ Seemessreihe je nach Zeitgeber 10 bis 30 min und mehr), vor einer Aktivierung 3 
 Messbericht zeigt Stationen ohne Daten als «neu» statt «keine Daten»; Kopfzeile «18/21 Stationen live», solange drei
 Stationen keinen Wind liefern; Diagnose-Chips nennen «nicht abrufbar» statt des Fehlers.
 
+### Review PR #44, Runde 2: ANNEHMEN
+
+Zweiter unabhängiger Reviewer, keine blockierenden Defekte. `gleich` auch mit `--voll` 0 Abweichungen (1'088'964
+Vergleiche); mit künstlichen Reihen für Erlach und Twann (25'296 Schritte) ist der Push-Teil von `nowcast`, `lakeNow`,
+`lakeStorm` und `lageHint` gegen origin/main gleich, `extraSys` wirkt nur auf `lageHint` (231 Fehlhinweise «Joran-Lage»
+weniger). Übernommen:
+
+- Stationsliste: «(erst nach Prüfung)» nur bei Stationen, die nicht ohnehin `extra` sind. Runde 1 hatte es bei Erlach
+  und Twann neu angezeigt, als zähle West schon. Neuchâtel behält den Zusatz.
+- `#lakeX` steht in `index.html` von Anfang an auf `hidden` (keine leere Karte vor dem ersten Zeichnen oder bei einem
+  Skriptausfall).
+- Toter Zweig in `renderLakeX` entfernt, Kommentar in `core/daten.js` und Zeilenzahlen in `ARCHITEKTUR.md` korrigiert.
+
+Offen, nicht blockierend: Ein ungeprüftes Signal von Erlach oder Twann blendet «Noch kein Wind» aus (wie bei den
+übrigen `extra`-Stationen, nur Anzeige; im Nachspielen 2 Fälle); `eval/windbild-test.py` ist auf origin/main rot und
+braucht eine Nachführung.
+

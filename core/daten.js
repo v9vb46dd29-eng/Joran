@@ -200,7 +200,7 @@ async function updateLake(prev, now){
 }
 /* Browser: meteoBase erlaubt keinen direkten Abruf (CORS). Darum der Reihe nach: direkt, eigener Proxy, öffentliche CORS-Proxys.
    Liefert den aktuellen Wert je Station. Nur Vingelz und Ipsach (LAKE): Die weiteren Seestationen kommen aus der Messreihe
-   im Branch «live» (alle 10 min), damit die öffentlichen Proxys nicht sechs Abrufe je Auffrischen tragen müssen. */
+   im Branch «live» (alle 10 min), damit die öffentlichen Proxys nicht für jede weitere Station einen Abruf mehr tragen müssen. */
 const LAKE_PROXIES = [
   u => u,
   u => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u),

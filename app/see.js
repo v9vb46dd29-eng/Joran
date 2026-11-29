@@ -51,7 +51,7 @@ function renderLakeX(){
   el.hidden = false;
   el.innerHTML = xs.map(x=>{ const l = x.last, on = l && x.fresh && over(l.mean,S) && dirOn(l.dir,S);
     return `<a class="lkx${on?" on":""}${x.fresh?"":" old"}" href="${x.L.url}" target="_blank" rel="noopener" title="${esc(x.L.name)}: ${esc(x.L.role)}${l?", gemessen "+hhmm(l.t):""}${x.fresh?"":" (veraltet)"}">
-      <b>${esc(x.L.name)}</b><span class="v">${l ? r0(l.mean) : "–"}<small> kn</small></span><span class="d">${!l ? (x.err ? "nicht abrufbar" : "–") : x.fresh ? arrow(l.dir)+" "+card(l.dir) : altKurz(l.t)}</span></a>`; }).join("")
+      <b>${esc(x.L.name)}</b><span class="v">${l ? r0(l.mean) : "–"}<small> kn</small></span><span class="d">${x.fresh ? arrow(l.dir)+" "+card(l.dir) : altKurz(l.t)}</span></a>`; }).join("")
     + `<small class="lkxn">Weitere Seestationen, Verlauf alle 10 min. Zählen noch nicht fürs Urteil.</small>`;
 }
 /* Seemessung: aktueller Wert direkt über CORS-Proxy, Verlauf aus dem Branch «live» und aus dem eigenen Browser-Speicher */

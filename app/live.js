@@ -377,7 +377,7 @@ function stationsHTML(nc){
     const cha = D.stations.cha && !D.stations.cha.err ? D.stations.cha.rows : null;
     const u = C.upwindNow(d.rows, up, S, cha), l = d.rows[d.rows.length-1], dn = dirOf(l.dir);
     const old = !C.fresh(d.rows);
-    const sysTxt = up.tl ? `Taubenlöchler (Nord/Nordost in der Bucht), Signal bei Talwind ${up.sec[0]}–${up.sec[1]}° ab ${up.hrs[0]} Uhr` : up.sys.map(id=>(DIRS.find(x=>x.id===id)||{}).name + ((up.extraSys||[]).includes(id) ? " (erst nach Prüfung)" : "")).join(", ");
+    const sysTxt = up.tl ? `Taubenlöchler (Nord/Nordost in der Bucht), Signal bei Talwind ${up.sec[0]}–${up.sec[1]}° ab ${up.hrs[0]} Uhr` : up.sys.map(id=>(DIRS.find(x=>x.id===id)||{}).name + (!up.extra && (up.extraSys||[]).includes(id) ? " (erst nach Prüfung)" : "")).join(", ");
     const trust = u.rel!==undefined ? (u.rel ? "verlässlich (Recall-Regel)" : "nicht verlässlich (Recall unter 0.85)")
       : u.trust==null ? "ungeprüft" : `geprüft, Peirce ${u.trust.toFixed(2)}`;
     const tag = u.off ? `<span class="sig off">Richtung abgewählt</span>` : old ? `<span class="sig off">veraltet</span>`

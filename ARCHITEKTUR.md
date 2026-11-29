@@ -21,7 +21,7 @@ Reihenfolge ist die der Abhängigkeit: Ein Silo darf nur Silos brauchen, die wei
 
 | Silo | Aufgabe | braucht | Zeilen |
 |---|---|---|---|
-| `konstanten` | Spots, Seestationen (`LAKE` Vingelz und Ipsach, `LAKE_X` weitere, `LAKE_ALL`), Upwind-Stationen (auch Seestationen mit `see`), Windsysteme, Zeitfenster, Grenzwerte, Standard-Einstellungen | – | 115 |
+| `konstanten` | Spots, Seestationen (`LAKE` Vingelz und Ipsach, `LAKE_X` weitere, `LAKE_ALL`), Upwind-Stationen (auch Seestationen mit `see`), Windsysteme, Zeitfenster, Grenzwerte, Standard-Einstellungen | – | 116 |
 | `helfer` | Runden, Richtungen, Zeit in Europe/Zurich | konstanten | 42 |
 | `modell` | Parameter des Prognosemodells (Modell v2, H3, H4, Lage-Faktor `LAGE`), `MODEL.active`, `LAGE.active` | – | 67 |
 | `see` | Seemessung auswerten: Lage jetzt, Sturm, Wahrheit eines Tages (nur `LAKE`), weitere Seestationen jetzt (`lakeXNow`), Seestation als Upwind-Reihe (`seeStation`) | konstanten, helfer | 113 |
@@ -44,9 +44,9 @@ Jedes Silo hat denselben Rahmen aus fünf Zeilen. Er lädt die gebrauchten Silos
 
 | Datei | Inhalt | Zeilen |
 |---|---|---|
-| `app.css` | Darstellung (hell, dunkel, automatisch) | 306 |
+| `app.css` | Darstellung (hell, dunkel, automatisch) | 373 |
 | `basis.js` | Kurzformen, Speicher im Browser, Gesamt-Rendern | 50 |
-| `see.js` | Karten «Am See jetzt», darunter die Zeile der weiteren Seestationen (`renderLakeX`) | 74 |
+| `see.js` | Karten «Am See jetzt», darunter die Zeile der weiteren Seestationen (`renderLakeX`) | 76 |
 | `live.js` | Startseite: «Wind kommt?» und die nächsten 4 Tage, kurz. Für heute ab Fensterbeginn die Restprognose (`restAb`, `vorbeiTxt`). Blatt «Erklärungen»: Urteil mit Begründung, Diagramm, Hinweise, Stationen, Quellen | 408 |
 | `einstellungen.js` | Einstellungsblatt | 16 |
 | `push.js` | Push für mehrere Nutzer, Verwaltung, GitHub-API | 159 |
