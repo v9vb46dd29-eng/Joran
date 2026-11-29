@@ -153,8 +153,8 @@ function renderDetail(days, hour, nc){
   h += `<details class="sub"><summary>Quellen und Diagnose</summary><div class="chips">`;
   MODELS.forEach(m=>{ const d = D.err[m.id]; h += `<span class="chip ${d?"fail":"ok"}">${m.name}${d?": "+esc(d):""}</span>`; });
   h += `<span class="chip ${D.ens?"ok":"fail"}">Ensemble${D.ens?" ("+D.ens.members.length+" Läufe)":": "+esc(D.err.ens||"fehlt")}</span>`;
-  C.LAKE.forEach(L=>{ const ok = LK && LK.st[L.id] && LK.st[L.id].rows.length; h += `<span class="chip ${ok?"ok":"fail"}">${L.name}${ok?"":": nicht abrufbar"}</span>`; });
-  UPWIND.forEach(s=>{ const d = D.stations[s.abk]; h += `<span class="chip ${d&&!d.err?"ok":"fail"}">${s.name}${d&&d.err?": "+esc(d.err):""}</span>`; });
+  C.LAKE_ALL.forEach(L=>{ const ok = LK && LK.st[L.id] && LK.st[L.id].rows.length; h += `<span class="chip ${ok?"ok":"fail"}">${L.name}${ok?"":": nicht abrufbar"}</span>`; });
+  UPWIND.filter(s=>!s.see).forEach(s=>{ const d = D.stations[s.abk]; h += `<span class="chip ${d&&!d.err?"ok":"fail"}">${s.name}${d&&d.err?": "+esc(d.err):""}</span>`; });
   h += `<span class="chip ${D.jura?"ok":"fail"}">Joran-Zutaten</span><span class="chip ${D.hoehe?"ok":"fail"}">Höhenwind</span></div>`;
   h += `<div class="chips" style="margin-top:10px">
     <a class="chip" href="https://www.windguru.cz/56996" target="_blank" rel="noopener">Windguru</a>
@@ -365,17 +365,19 @@ function chartHTML(day){
   return s + `</svg>`;
 }
 
+/* Messreihe einer Upwind-Station: SwissMetNet oder, bei Seestationen (see), die Seemessreihe */
+const upRows = up => up.see ? C.seeStation(LK, up.see) : D.stations[up.abk];
 function stationsHTML(nc){
-  const any = UPWIND.some(s=>D.stations[s.abk] && !D.stations[s.abk].err);
+  const any = UPWIND.some(s=>{ const d = upRows(s); return d && !d.err; });
   if(!any) return `<div class="note bad">Keine Messwerte abrufbar. Massgebend ist ohnehin die Messung am See oben.</div>`;
   let h = "";
   UPWIND.forEach(up=>{
-    const d = D.stations[up.abk];
+    const d = upRows(up);
     if(!d || d.err){ h += `<div class="row"><div class="nm"><b>${up.name}</b><em>${esc(up.role)}</em></div><div class="val off">nicht erreichbar</div></div>`; return; }
     const cha = D.stations.cha && !D.stations.cha.err ? D.stations.cha.rows : null;
     const u = C.upwindNow(d.rows, up, S, cha), l = d.rows[d.rows.length-1], dn = dirOf(l.dir);
     const old = !C.fresh(d.rows);
-    const sysTxt = up.tl ? `Taubenlöchler (Nord/Nordost in der Bucht), Signal bei Talwind ${up.sec[0]}–${up.sec[1]}° ab ${up.hrs[0]} Uhr` : up.sys.map(id=>(DIRS.find(x=>x.id===id)||{}).name + ((up.extraSys||[]).includes(id) ? " (erst nach Prüfung)" : "")).join(", ");
+    const sysTxt = up.tl ? `Taubenlöchler (Nord/Nordost in der Bucht), Signal bei Talwind ${up.sec[0]}–${up.sec[1]}° ab ${up.hrs[0]} Uhr` : up.sys.map(id=>(DIRS.find(x=>x.id===id)||{}).name + (!up.extra && (up.extraSys||[]).includes(id) ? " (erst nach Prüfung)" : "")).join(", ");
     const trust = u.rel!==undefined ? (u.rel ? "verlässlich (Recall-Regel)" : "nicht verlässlich (Recall unter 0.85)")
       : u.trust==null ? "ungeprüft" : `geprüft, Peirce ${u.trust.toFixed(2)}`;
     const tag = u.off ? `<span class="sig off">Richtung abgewählt</span>` : old ? `<span class="sig off">veraltet</span>`

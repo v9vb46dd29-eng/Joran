@@ -63,7 +63,14 @@ Stand 11.11.2026 (v19), Windbild nachgeführt am 14.11.2026 (v36). Verlauf und Z
     Lagen nur vom See: Hat «fortgeschrieben 1 h» inzwischen auf Holdout und neuen Tagen einen Vorsprung (14.11.: nein)?
     Abendlage neben der Lage vom See (v36): Trifft sie bei Abweichung weiterhin deutlich öfter als die Lage vom See
     (14.11.: 71 gegen 15 %, 6 Tage)? Sonst die Anzeige wieder entfernen.
-17. Bericht mit Tabelle je Seestation und je Upwind-Station, PR auf `main`, nicht mergen.
+17. Weitere Seestationen (seit v47/v48 im Archiv, ab 29.11.2026): Biel Hafen, Mörigen, Twann, Erlach; Nidau Strandbad,
+    Wingreis und La Neuveville, sobald sie Wind liefern (Stand 29.11.: keine Windwerte). Messen Wingreis oder La Neuveville,
+    die Spots dort mit eigener Wahrheit prüfen (Entscheid Simon). Die Messung führt Erlach
+    und Twann als Upwind-Stationen (`extra`, Werte aus dem Seearchiv). Prüfen: Vorlauf und Fehlalarme bei West (Erlach,
+    Twann) und beim Front-Joran (Twann). Mörigen in `eval/bucht.cjs` aufnehmen (Biel Hafen und Nidau Strandbad sind seit v48 drin) (H-B1 Ast b Richtung Nidau,
+    H-B3, H-B7). Mit genug Tagen auch in `eval/windbild.cjs` als gemessene Stützpunkte (`pt` in `LAKE_X`), dann erscheinen
+    sie auf der Musterkarte. Ob eine Seestation je als Wahrheit zählt (heute nur Vingelz und Ipsach), entscheidet Simon.
+18. Bericht mit Tabelle je Seestation und je Upwind-Station, PR auf `main`, nicht mergen.
 
 ## Windbild: offen nach v35 (Simon, 14.11.2026: «für später»)
 

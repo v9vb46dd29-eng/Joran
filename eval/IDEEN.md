@@ -85,6 +85,12 @@ heute ausser Betrieb; live misst nur «La Neuveville/Bielersee» am Westende. Vo
 bekannt. Für Ast b) (Richtung Nidau) bräuchte es eine eigene Station am Ostende, etwa beim Strandbad Biel oder in Nidau.
 Das kostet Geld und braucht Simons Entscheid.
 
+**Nachtrag 29.11.2026:** meteoBase misst auch in Biel Hafen (Ostende der Bucht), Mörigen Hafen, Twann und Erlach
+(alle 10 min, Wind und Richtung, teils Wasser- und Lufttemperatur). Biel Hafen ist die gesuchte Station für Ast b
+Richtung Nidau. Seit v47 holt die Action alle vier und legt sie im Archiv ab. Seit v48 auch Nidau Strandbad (direkt am
+Ostende, Wind fehlt seit über 24 h), Wingreis und La Neuveville (Seiten leer); sie kommen von selbst dazu, sobald sie messen. La Neuveville (laneuveville.meteobase.ch)
+liefert derzeit keine Werte; Faoug am Murtensee (faoug.meteobase.ch) wäre eine Westwind-Station weiter südwestlich.
+
 **Prüffragen, sobald mehr Daten vorliegen**
 
 1. H-B1/H-B2 (ab rund 10 Episoden je Typ, Sommer 2027): Je Typ Ipsach minus Vingelz, Richtung in Ipsach (NW beim
@@ -102,6 +108,18 @@ Das kostet Geld und braucht Simons Entscheid.
    2027 in Vingelz und Ipsach (N bis O) mit den Werten von 1980–82 am Taubenloch vergleichen, nur in der Richtung,
    nicht im Betrag (andere Orte, andere Geräte). Längere Reihen in der Region mit Stundenwind: Chasseral ab 1980,
    Grenchen und Cressier ab 1990; sie zeigen aber nicht den Talwind.
+6. Biel Hafen und Nidau Strandbad (Archiv ab dem Merge von v47/v48, Simon 29.11.2026: «dürften sehr interessant sein für
+   die Joran-Hypothesen und die drehenden Winde in der Bucht»). `node eval/bucht.cjs` führt beide als Spalten und hat
+   den Abschnitt «Drehung in der Bucht» (mindestens drei von vier Buchtstationen ab 3 kn, Richtungen 90° und mehr
+   auseinander):
+   - H-B1/H-B2: Kommt beim Joran Ast b in Nidau an (NW bis W), während Vingelz im Lee liegt? Ist Biel Hafen dabei
+     still wie Vingelz oder stark wie Nidau? Das trennt «Gabelung» von «ein Ast».
+   - H-B3: Wind aus dem Taubenloch müsste Biel Hafen zuerst und aus N bis NO erreichen, vor Vingelz. Weht es in Vingelz
+     aus NO, in Biel aber nicht, spricht das für einen Lee-Wirbel am Hang.
+   - H-B7: Dreht der Wind am Abend zuerst am Ostende (Biel, Nidau) auf N bis O, und wann folgen Vingelz und Ipsach?
+     Die Uhrzeit der Drehung je Station zeigt, ob der Landwind von der Stadt und dem Taubenloch her einsetzt.
+   - Drehende Winde: Zu welchen Lagen und Tageszeiten gehören die Phasen mit stark verschiedenen Richtungen? Sind sie
+     kurz (Übergang zwischen zwei Lagen) oder halten sie Stunden (eigenes Muster der Bucht)?
 
 In der App (seit v41) stehen die Hypothesen auf der Musterkarte im Blatt «Erklärungen», bei der Lage, zu der sie gehören. Daten:
 `data/hypothesen.json` (Wege, Urteil, Befund); nach jeder Auswertung dort nachführen.

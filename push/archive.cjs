@@ -1,4 +1,4 @@
-/* Joran — Seemessung zusätzlich als eine Datei pro Tag ablegen: Branch «live», archive/JJJJ-MM-TT.json.
+/* Joran — Seemessung (alle Seestationen, C.LAKE_ALL) zusätzlich als eine Datei pro Tag ablegen: Branch «live», archive/JJJJ-MM-TT.json.
    Liest lake.json dieses Laufs und die bisherigen Tagesdateien aus origin/live, ergänzt nur die betroffenen Tage und
    schreibt den neuen Archiv-Baum (git tree) nach ARCHIVE_TREE. Der Schritt «Messreihe veröffentlichen» hängt ihn ein.
    Jeder Fehler bricht nur das Archivieren ab: Dann bleibt der bisherige Archiv-Baum unverändert, der Push-Lauf läuft weiter.
@@ -13,7 +13,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}\.json$/;
 /* Reine Funktion: Zeilen einer Station aus alter Tagesdatei und lake.json vereinigen (Zeitstempel eindeutig) */
 function mergeDay(prev, lake, day){
   const o = {day, st:{}};
-  C.LAKE.forEach(L=>{
+  C.LAKE_ALL.forEach(L=>{
     const m = {};
     [prev, lake].forEach(x=>{ const d = x && x.st && x.st[L.id];
       ((d && d.rows) || []).forEach(r=>{ if(r && r.t && C.dayOfDate(new Date(r.t))===day) m[r.t] = r; }); });
@@ -21,9 +21,9 @@ function mergeDay(prev, lake, day){
   });
   return o;
 }
-const nRows = x => C.LAKE.reduce((a,L)=>a + (((x && x.st && x.st[L.id] && x.st[L.id].rows) || []).length), 0);
+const nRows = x => C.LAKE_ALL.reduce((a,L)=>a + (((x && x.st && x.st[L.id] && x.st[L.id].rows) || []).length), 0);
 /* Tage, die lake.json berührt */
-const lakeDays = lk => [...new Set(C.LAKE.flatMap(L=>((lk.st[L.id] && lk.st[L.id].rows) || []).map(r=>C.dayOfDate(new Date(r.t)))))].sort();
+const lakeDays = lk => [...new Set(C.LAKE_ALL.flatMap(L=>((lk.st[L.id] && lk.st[L.id].rows) || []).map(r=>C.dayOfDate(new Date(r.t)))))].sort();
 
 function main(){
   const LAKE_P = process.env.JORAN_LAKE, OUT = process.env.ARCHIVE_TREE;

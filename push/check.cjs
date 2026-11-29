@@ -8,7 +8,7 @@ const STATE_P = path.join(__dirname, "state.json");
 const state = readJSON(STATE_P, {sent:{}}); state.sent = state.sent || {};
 const before = JSON.stringify(state);
 const NOW = process.env.JORAN_NOW ? new Date(process.env.JORAN_NOW) : new Date();
-const LAKE_P = process.env.JORAN_LAKE || "";     /* Messreihe Vingelz/Ipsach, wird im Branch «live» veröffentlicht */
+const LAKE_P = process.env.JORAN_LAKE || "";     /* Messreihe der Seestationen, wird im Branch «live» veröffentlicht */
 let LK = null;
 
 /* Seestationen bei jedem Lauf nachführen, auch wenn niemand Push aktiv hat — die App zeigt sie an */
@@ -16,7 +16,7 @@ async function lake(){
   if(!LAKE_P) return;
   LK = await C.updateLake(readJSON(LAKE_P, null), NOW);
   fs.writeFileSync(LAKE_P, JSON.stringify(LK)+"\n");
-  C.LAKE.forEach(L=>{ const d = LK.st[L.id], l = d.rows[d.rows.length-1];
+  C.LAKE_ALL.forEach(L=>{ const d = LK.st[L.id], l = d.rows[d.rows.length-1];
     console.log(`See ${L.name}: ${d.err?"Fehler "+d.err+", ":""}${l?`${l.t} ${l.mean} kn ${C.card(l.dir)}`:"keine Werte"}`); });
 }
 

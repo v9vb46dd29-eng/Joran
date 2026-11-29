@@ -7,7 +7,7 @@
   if(typeof module!=="undefined" && module.exports) module.exports = api; else (root.Joran = root.Joran || {}).daten = api;
 })(typeof self!=="undefined" ? self : this, function(dep){
 "use strict";
-const {SPOTS, JURA, CREST, BES, NEUP, LAKE, LAKE_KEEP_H, KN, MODELS, ENS_IDS, UPWIND} = dep("konstanten");
+const {SPOTS, JURA, CREST, BES, NEUP, LAKE, LAKE_ALL, LAKE_KEEP_H, KN, MODELS, ENS_IDS, UPWIND} = dep("konstanten");
 const {parseMeteobase} = dep("see");
 
 async function getJSON(url, ms){
@@ -183,11 +183,12 @@ async function getText(url, ms){
   } catch(e){ if(e.name==="AbortError") throw new Error("Zeitüberschreitung"); throw e; }
   finally { clearTimeout(t); }
 }
-/* Action: neue Werte an die gespeicherte Reihe anhängen, ältere als LAKE_KEEP_H Stunden verwerfen */
+/* Action: neue Werte an die gespeicherte Reihe anhängen, ältere als LAKE_KEEP_H Stunden verwerfen. Alle Seestationen
+   (Vingelz, Ipsach und LAKE_X); fällt eine aus, bleibt ihr Fehler stehen und die übrigen laufen weiter. */
 async function updateLake(prev, now){
   const o = {updated:(now||new Date()).toISOString(), st:{}};
   const lim = (now||new Date()) - LAKE_KEEP_H*3600e3;
-  await Promise.all(LAKE.map(async L=>{
+  await Promise.all(LAKE_ALL.map(async L=>{
     const rows = ((prev && prev.st && prev.st[L.id] && prev.st[L.id].rows) || []).filter(r=>new Date(r.t)>=lim);
     let err = null;
     try{ const r = parseMeteobase(await getText(L.url)); if(!rows.some(x=>x.t===r.t)) rows.push(r); }
@@ -198,7 +199,8 @@ async function updateLake(prev, now){
   return o;
 }
 /* Browser: meteoBase erlaubt keinen direkten Abruf (CORS). Darum der Reihe nach: direkt, eigener Proxy, öffentliche CORS-Proxys.
-   Liefert den aktuellen Wert je Station. */
+   Liefert den aktuellen Wert je Station. Nur Vingelz und Ipsach (LAKE): Die weiteren Seestationen kommen aus der Messreihe
+   im Branch «live» (alle 10 min), damit die öffentlichen Proxys nicht für jede weitere Station einen Abruf mehr tragen müssen. */
 const LAKE_PROXIES = [
   u => u,
   u => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u),
@@ -239,10 +241,10 @@ async function fetchHypothesen(){
   return getJSON("data/hypothesen.json?t=" + Math.floor(Date.now()/3600e3), 15000);
 }
 
-/* Alle Upwind-Stationen frisch holen (für jeden Refresh) */
+/* Alle Upwind-Stationen von SwissMetNet frisch holen (für jeden Refresh). Seestationen (see) liest nowcast aus der Seemessreihe. */
 async function fetchStations(){
   const out = {};
-  await Promise.all(UPWIND.map(s=>fetchStation(s.abk).then(rows=>out[s.abk]={rows, at:new Date()}).catch(e=>out[s.abk]={err:e.message||"blockiert"})));
+  await Promise.all(UPWIND.filter(s=>!s.see).map(s=>fetchStation(s.abk).then(rows=>out[s.abk]={rows, at:new Date()}).catch(e=>out[s.abk]={err:e.message||"blockiert"})));
   return out;
 }
 async function fetchAll(St, opts){

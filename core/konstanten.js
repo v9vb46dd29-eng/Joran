@@ -1,4 +1,4 @@
-/* Joran — Silo «konstanten». Feste Angaben: Spots, Seestationen, Modelle, Windsysteme, Zeitfenster,
+/* Joran — Silo «konstanten». Feste Angaben: Spots, Seestationen (Spots und weitere), Modelle, Windsysteme, Zeitfenster,
    Upwind-Stationen, Grenzwerte der Regeln, Standard-Einstellungen. Neue Station oder neues Windsystem: hier
    eintragen.
    Hängt ab von: nichts. Aufbau und Regeln: ARCHITEKTUR.md */
@@ -22,6 +22,23 @@ const LAKE = [
   {id:"vin", name:"Vingelz", url:"https://vingelz.meteobase.ch/"},
   {id:"ips", name:"Ipsach",  url:"https://wsa-ipsach.meteobase.ch/"}
 ];
+/* Weitere meteoBase-Stationen am Bielersee (Simon, 29.11.2026). Sie zählen nicht als Wahrheit (lakeDay), nicht für «Am See
+   erreicht» und nicht für die Sturmsperre: Dafür bleiben Vingelz und Ipsach massgebend, bis die Messung etwas anderes zeigt.
+   Die Action holt sie mit und legt sie im Archiv ab. ll = Ort, aus der Karte geschätzt; pt = Stützpunkt im Windbild, den die
+   Messung ersetzt (data/windbild.json). Reihenfolge von der Bucht nach Westen.
+   Stand 29.11.2026 ohne Wind: Nidau Strandbad (Wind fehlt seit über 24 h), Wingreis und La Neuveville (Seite leer). Sie stehen
+   trotzdem hier: Kommen wieder Werte, sammelt die Action sie von selbst, und die App zeigt sie (vorher erscheinen sie nicht).
+   Wingreis und La Neuveville sind zugleich Spots der Karte (SPOTS_KARTE in app/windbild.js, gleiche id): gemessen statt geschätzt. */
+const LAKE_X = [
+  {id:"bhf",  name:"Biel Hafen",     url:"https://biel-hafen.meteobase.ch/",      ll:[47.133,7.238], pt:"bayN", role:"Nordende der Bucht, 2 km NO von Vingelz"},
+  {id:"nids", name:"Nidau Strandbad", url:"https://nidau-strandbad.meteobase.ch/", ll:[47.128,7.240], pt:"nid",  role:"Ostende der Bucht, 2 km O von Vingelz"},
+  {id:"wing", name:"Wingreis",       url:"https://wingreis.meteobase.ch/",        ll:[47.103,7.174], pt:"tus",  role:"Nordufer, 4 km SW von Vingelz"},
+  {id:"mor",  name:"Mörigen",        url:"https://moerigen-hafen.meteobase.ch/",  ll:[47.084,7.212], pt:"mor",  role:"Südufer, 4 km S von Ipsach"},
+  {id:"twa",  name:"Twann",          url:"https://twann.meteobase.ch/",           ll:[47.095,7.157], pt:"twa",  role:"Nordufer unter dem Jurahang, 6 km WSW"},
+  {id:"neuv", name:"La Neuveville",  url:"https://laneuveville.meteobase.ch/",    ll:[47.063,7.100], pt:"neuv", role:"Nordufer am Westende, 11 km SW"},
+  {id:"erl",  name:"Erlach",         url:"https://erlach.meteobase.ch/",          ll:[47.043,7.097], pt:"erl",  role:"Westende des Sees, 13 km SW"}
+];
+const LAKE_ALL = LAKE.concat(LAKE_X);
 const LAKE_KEEP_H = 18;
 const KN = 1/1.852;
 
@@ -65,7 +82,13 @@ const UPWIND = [
      Bielerbucht aus Nord/Nordost an. In Courtelary weht sie entlang der Talachse aus WSW (eigener Stationssektor sec).
      Kalibriert nur an Tagen, die im Rückblick als «Taubenlöchler» markiert sind. */
   {abk:"coy", name:"Courtelary", sys:["n","bise"], f:0.6, role:"Vallon de St-Imier 695 m, Talwind Richtung Taubenloch",
-   extra:true, tl:true, sec:[220,280], hrs:[15,22]}
+   extra:true, tl:true, sec:[220,280], hrs:[15,22]},
+  /* Seestationen als Upwind (meteoBase, Werte aus der Seemessreihe, see = id in LAKE_X): West zieht der Seeachse entlang
+     von Erlach über Twann zur Bucht, der Front-Joran fällt am Nordufer westlich zuerst ein. Startwerte geschätzt; zählen erst,
+     wenn die Messung sie als verlässlich ausweist (eval/measure.cjs liest sie aus dem Archiv). extraSys joran: Ihr Signal
+     löst auch den Hinweis «Joran-Lage» (lageHint) erst nach der Prüfung aus, sonst stünde er bei West (Review PR #44). */
+  {abk:"erl", name:"Erlach", see:"erl", sys:["w","joran"], f:0.9, role:"Westende Bielersee (Hafen), 13 km SW", alt:434, extra:true, extraSys:["joran"]},
+  {abk:"twa", name:"Twann",  see:"twa", sys:["joran","w"], f:0.9, role:"Nordufer Bielersee (Hafen) unter dem Jurahang, 6 km WSW", alt:433, extra:true, extraSys:["joran"]}
 ];
 /* Taubenlöchler-Signal sperren, solange auf dem Chasseral grossräumiger West/Südwest weht (dann bläst es im Tal ohnehin talabwärts).
    Erfahrungswert, nicht kalibriert. */
@@ -88,6 +111,6 @@ const NKW_AB = 2;
 const DEF = {T:14, maxMean:FEST.maxMean, maxGust:FEST.maxGust, win:"abend", minH:1, dirs:{n:1,bise:1,so:1,s:1,w:1,joran:1}, spots:{vin:1,ips:1,mit:1},
   k:1, kDir:{}, cut:FEST.cut, st:{}, push:false, pushForecast:true, pushLive:true};
 
-return {SPOTS, JURA, CREST, BES, NEUP, LAKE, LAKE_KEEP_H, KN, MODELS, ENS_IDS, DIRS, WINS, LEVELS, UPWIND, TL,
+return {SPOTS, JURA, CREST, BES, NEUP, LAKE, LAKE_X, LAKE_ALL, LAKE_KEEP_H, KN, MODELS, ENS_IDS, DIRS, WINS, LEVELS, UPWIND, TL,
   LAKE_LEVEL, FRONT, REGEL_E, JORAN_X, JTYP, FEST, NKW_AB, DEF};
 });

@@ -53,14 +53,17 @@ Jede Regel ist belegt oder als vorläufig markiert (`eval/METHODE.md`, `eval/ITE
 - **Push:** Eine GitHub Action prüft zwischen 6 und 21 Uhr alle 10 Minuten dieselben Regeln mit den Einstellungen
   jeder Person und schickt die Nachricht über ntfy.
 - **Datenquellen:** Open-Meteo (ICON-CH1, ICON-CH2, ICON-D2, AROME; CC BY 4.0), MeteoSchweiz SwissMetNet (OGD) und
-  meteoBase.ch (Vingelz, Ipsach). Die Seestationen gehen über einen eigenen Cloudflare Worker (`proxy/`).
+  meteoBase.ch (Vingelz, Ipsach; dazu seit v47 Biel Hafen, Mörigen, Twann und Erlach, seit v48 Nidau Strandbad,
+  Wingreis und La Neuveville, die Ende November 2026 noch keinen Wind liefern). Vingelz und Ipsach gehen im
+  Browser über einen eigenen Cloudflare Worker (`proxy/`), die weiteren Seestationen kommen aus der Messreihe der Action.
 - **Rückblick:** Simon markiert foilbare Tage im Rückblick. Joran kalibriert daraus Modellfaktor und Stationsschwellen.
 
 ## Capabilities and Constraints
 
 **Was Joran heute kann**
 
-- Live-Messung am See mit dem Verlauf der letzten 3 Stunden.
+- Live-Messung am See mit dem Verlauf der letzten 3 Stunden, darunter die weiteren Seestationen mit Werten (Biel Hafen,
+  Mörigen, Twann, Erlach; Nidau Strandbad, Wingreis und La Neuveville, sobald sie Wind liefern). Sie zählen noch nicht fürs Urteil; Erlach und Twann geben als Upwind-Stationen ein ungeprüftes Signal.
 - Urteil in Stufen: sehr wahrscheinlich, wahrscheinlich, möglich, knapp.
 - Upwind-Signale und Regel E in Cressier.
 - Sturmwarnung ab 35 kn Mittelwind oder 45 kn Böen und bei einer Böenfront.

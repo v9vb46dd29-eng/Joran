@@ -859,3 +859,81 @@ Kette identisch mit origin/main), dazu `aufbau`, `selftest`, `gleich` (0 Abweich
 im Nachspielen. Offen, nicht blockierend: Fenster «Nachmittag» und «Tag» ungemessen, Beschriftung «Später» unscharf;
 Zweig «nach dem Fenster» im Browser nur nach 21 Uhr geprüft; «· live» bricht bei 390 px allein auf die zweite Zeile;
 Paare je Stunde nicht unabhängig (begünstigt eher den See, also konservativ).
+
+## v47 (29.11.2026): Weitere Seestationen von meteoBase
+
+Simon hat Biel Hafen und Erlach gefunden; die Suche ergab dazu Twann und Mörigen Hafen (alle meteoBase, gleiches
+Seitenformat wie Vingelz und Ipsach). La Neuveville liefert derzeit keine Werte, Faoug liegt am Murtensee.
+
+Eingebaut, ohne eine geprüfte Regel zu ändern:
+
+- `LAKE_X` in `core/konstanten.js`. Die Action holt alle sechs Seestationen (`updateLake`), `lake.json` und das Archiv
+  führen sie. Wahrheit (`lakeDay`), «Am See erreicht» und die Sturmsperre bleiben bei Vingelz und Ipsach.
+- Erlach (West, Joran) und Twann (Joran, West) als Upwind-Stationen mit `extra`: Sie geben ein ungeprüftes Signal und
+  lösen keinen Push aus, bis die Messung sie als verlässlich ausweist. `nowcast` liest sie aus der Seemessreihe,
+  `eval/measure.cjs` aus dem Archiv. Startschwelle 0.9 × Seeschwelle, geschätzt.
+- App: Zeile «Weitere Seestationen» unter den Seekacheln; im Windbild ersetzt die Messung den geschätzten Stützpunkt
+  (Biel Hafen → Nidau, Mörigen, Twann, Erlach) und die Stationen stehen mit Zahl auf der Karte.
+
+Prüfungen: `aufbau` in Ordnung; `selftest` alle bestanden (6 neue Fälle); `gleich` gegen origin/main 408'364 Vergleiche,
+0 Abweichungen (mit Absicht geändert: `UPWIND`, `mergeLake`, `nowcast`, `updateLake`, `fetchStations`; neu `LAKE_X`,
+`LAKE_ALL`, `lakeXNow`, `seeStation`); `measure.cjs --T 12 --basis git:origin/main`: alle Kennzahlen gleich (Recall
+Vingelz 0.86, Ipsach 0.67, FPR 1.00, Vorlauf 84 min). Im Archiv stehen noch keine Werte der neuen Stationen, darum
+«neu» ohne Zahlen. Abruf und Parser mit den echten Seiten geprüft (alle sechs gelesen). `windbild-test.py` hat auf
+origin/main und auf v47 dieselben 5 Fehler und bricht an derselben Stelle ab (Test seit v37 nicht nachgeführt);
+die neuen Teile hat ein eigener Browsertest geprüft (hell und dunkel, 22 Prüfungen).
+
+## v48 (29.11.2026): Nidau Strandbad, Wingreis und La Neuveville
+
+Simon hat drei weitere meteoBase-Seiten genannt. Stand 29.11.2026 liefert keine davon Wind: Nidau Strandbad zeigt
+Temperatur, Druck und Wasser, aber «wind data currently missing since at least 24h»; Wingreis und La Neuveville sind leer.
+Sie stehen trotzdem in `LAKE_X`: Die Action versucht sie bei jedem Lauf (Fehler «kein Windwert» bzw. «kein Zeitstempel»
+je Station, die übrigen laufen weiter), und sobald Werte kommen, landen sie im Archiv und in der App. Die Zeile «Weitere
+Seestationen» zeigt nur Stationen mit Werten. Wingreis und La Neuveville sind zugleich Spots der Karte: Misst die Station,
+zeigt die Karte die Messung statt der Schätzung (Wingreis) bzw. des Modellmittels (La Neuveville); im Regler und auf der
+Musterkarte bleibt es bei Modell und Schätzung. Stützpunkte im Windbild neu: Nidau Strandbad → Nidau, Biel Hafen → Bucht
+Nord (vorher Nidau), Wingreis → Tüscherz, La Neuveville → La Neuveville.
+
+Prüfungen: `aufbau` in Ordnung, `selftest` bestanden (neuer Fall: Seite ohne Wind oder leer gibt einen Fehler statt eines
+Werts), `gleich` gegen origin/main 0 Abweichungen, eigener Browsertest hell und dunkel bestanden (mit gemessenen Werten in
+Wingreis und La Neuveville, Nidau Strandbad ohne Wind ausgeblendet).
+
+### Review PR #44, Runde 1: ANNEHMEN
+
+Unabhängiger Reviewer ohne Kenntnis des Build-Verlaufs, keine blockierenden Defekte. Er hat `aufbau`, `selftest`, `gleich`
+(0 Abweichungen), `measure` bei 12 und 14 kn (alle Kennzahlen gleich wie origin/main) und den echten Abruf selbst laufen
+lassen. Zusätzlich hat er die Lücke von `gleich` geschlossen: Mit künstlichen Reihen von Erlach, Twann, Biel Hafen und
+Mörigen sind 20'328 Push-Entscheide alt gegen neu identisch (`trusted`, `eOk`, `front`, `upSys`, `lakeNow`, `lakeStorm`,
+`lakeDay`). Übernommen (seine drei Vorschläge für denselben PR):
+
+- `.lakex[hidden]{display:none}`: Ohne Werte der weiteren Stationen blieb eine leere Karte von 14 px stehen.
+- Erlach und Twann mit `extraSys:["joran"]`: Ein ungeprüftes West-Signal von Erlach löste zusammen mit Ipsach ≥ 4 kn über
+  Vingelz den Hinweis «Joran-Lage» aus (App und Pushtext, nicht der Push selbst). Neuer Fall in `selftest`, ohne die
+  Änderung rot.
+- Veraltete Werte in der Zeile «Weitere Seestationen» zeigen ihr Alter («vor 2 h») statt der Richtung.
+
+Offen, nicht blockierend: `lageHint` prüft die eingetragenen Systeme statt der gemessenen (schon vorher bei Cressier,
+Chaumont, La Chaux-de-Fonds, Bullet, La Brévine; eigener PR mit `gleich --erlaubt lageHint`); `gleich.cjs` spielt keine
+Werte der weiteren Seestationen ein; in `measure.cjs` gilt der Lieferverzug von 10 min auch für Erlach und Twann, deren
+Werte aus demselben Lauf der Action stammen; `upwindNow` prüft den Abstand der letzten 3 Werte nicht (bei der
+Seemessreihe je nach Zeitgeber 10 bis 30 min und mehr), vor einer Aktivierung 3 Werte innerhalb von 25 min verlangen;
+Messbericht zeigt Stationen ohne Daten als «neu» statt «keine Daten»; Kopfzeile «18/21 Stationen live», solange drei
+Stationen keinen Wind liefern; Diagnose-Chips nennen «nicht abrufbar» statt des Fehlers.
+
+### Review PR #44, Runde 2: ANNEHMEN
+
+Zweiter unabhängiger Reviewer, keine blockierenden Defekte. `gleich` auch mit `--voll` 0 Abweichungen (1'088'964
+Vergleiche); mit künstlichen Reihen für Erlach und Twann (25'296 Schritte) ist der Push-Teil von `nowcast`, `lakeNow`,
+`lakeStorm` und `lageHint` gegen origin/main gleich, `extraSys` wirkt nur auf `lageHint` (231 Fehlhinweise «Joran-Lage»
+weniger). Übernommen:
+
+- Stationsliste: «(erst nach Prüfung)» nur bei Stationen, die nicht ohnehin `extra` sind. Runde 1 hatte es bei Erlach
+  und Twann neu angezeigt, als zähle West schon. Neuchâtel behält den Zusatz.
+- `#lakeX` steht in `index.html` von Anfang an auf `hidden` (keine leere Karte vor dem ersten Zeichnen oder bei einem
+  Skriptausfall).
+- Toter Zweig in `renderLakeX` entfernt, Kommentar in `core/daten.js` und Zeilenzahlen in `ARCHITEKTUR.md` korrigiert.
+
+Offen, nicht blockierend: Ein ungeprüftes Signal von Erlach oder Twann blendet «Noch kein Wind» aus (wie bei den
+übrigen `extra`-Stationen, nur Anzeige; im Nachspielen 2 Fälle); `eval/windbild-test.py` ist auf origin/main rot und
+braucht eine Nachführung.
+

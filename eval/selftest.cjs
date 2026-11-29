@@ -131,5 +131,30 @@ ok("Markierung überstimmt und wird ausgewiesen", R.main.neu.truth.dev.length===
 ok("Holdout bleibt im Entwicklungslauf ungelesen", !Object.keys(R.main.neu.truth.see).some(d=>d>"2026-06-16"));
 ok("Zu wenige Ereignistage → vorläufig", /VORLÄUFIG/.test(R.verdict));
 
+/* Weitere Seestationen (v47): Erlach als Upwind-Station aus der Seemessreihe, ungeprüft; Wahrheit nur aus Vingelz und Ipsach */
+{
+  const t0 = Date.parse("2026-06-10T15:00:00Z"), now = new Date(t0+30*60000);
+  const row = (k, kn, dir) => ({t:new Date(t0+k*600000).toISOString(), mean:kn, dir, gust:kn+4, air:18});
+  const lkX = {st:{vin:{rows:[row(0,3,200)]}, ips:{rows:[row(0,3,200)]}, erl:{rows:[row(0,14,240), row(1,15,245), row(2,16,250), row(3,16,250)]}}};
+  const StX = Object.assign(C.clone(C.DEF), {T:14});
+  const nc = C.nowcast({}, StX, now, lkX), e = nc.sig.find(x=>x.up.abk==="erl");
+  ok("Erlach: West-Signal aus der Seemessreihe", !!e && e.u.sys && e.u.sys.id==="w", e ? `${Math.round(e.u.mean30)} kn, Schwelle ${e.u.ts} kn` : "kein Signal");
+  ok("Erlach: ungeprüft, löst keinen Push aus", !!e && !nc.trusted.includes(e));
+  const lkH = {st:{vin:{rows:[row(2,8,240), row(3,8,240)]}, ips:{rows:[row(2,14,235), row(3,14,235)]}, erl:lkX.st.erl}};
+  const ncH = C.nowcast({}, StX, now, lkH);
+  ok("Erlach-Signal bei West löst keinen Hinweis «Joran-Lage» aus (extraSys)", ncH.sig.some(x=>x.up.abk==="erl") && C.lageHint(ncH, C.lakeNow(lkH, StX, now, ncH.upSys))==="");
+  ok("Seestation wird im Nachspielen aus stations gelesen", C.nowcast({erl:{rows:[]}}, StX, now, lkX).sig.every(x=>x.up.abk!=="erl"));
+  const lkW = {st:{erl:{rows:Array.from({length:30}, (_,k)=>({t:new Date(Date.parse("2026-06-10T14:00:00Z")+k*600000).toISOString(), mean:20, dir:240}))}}};
+  ok("Wahrheit: weitere Seestationen zählen nicht", !C.lakeDay(lkW, "2026-06-10", Object.assign(C.clone(C.DEF), {T:14})).ev);
+  const A = require(path.join(ROOT, "push", "archive.cjs"));
+  const md = A.mergeDay(null, lkX, "2026-06-10");
+  ok("Archiv: Tagesdatei führt alle Seestationen", C.LAKE_ALL.every(L=>md.st[L.id]) && md.st.erl.rows.length===4 && md.st.bhf.rows.length===0);
+  const html = `<p class="lead">29.11.2026 (CET) 22:53 :: 434müM</p><div>Wind-10min-Ø: 4.7km/h (2.5kn, 1Bf) SSW</div><div>Wind-10min-Max: 6.8km/h (3.7kn, 1Bf) SW</div><div>Gust-Factor (GF): 2.3 / Richtungstreue: 91%</div>`;
+  const pm = C.parseMeteobase(html);
+  const fehler = h => { try{ C.parseMeteobase(h); return ""; }catch(e){ return e.message; } };
+  ok("meteoBase ohne Wind (Nidau Strandbad) oder leer (Wingreis): Fehler statt Wert", fehler(`<p class="lead">29.11.2026 (CET) 23:14 :: 435müM</p>ouups.... wind data currently missing`)==="kein Windwert" && fehler(`<h1>Wingreis</h1><p class="lead"></p>`)==="kein Zeitstempel");
+  ok("meteoBase ohne Temperaturen (Erlach): Wind gelesen", pm.mean===2.5 && pm.dir===202.5 && pm.gust===3.7 && pm.air===null && pm.t==="2026-11-29T21:53:00.000Z");
+}
+
 console.log(fail ? `\n${fail} Test(s) fehlgeschlagen` : "\nAlle Tests bestanden");
 process.exitCode = fail ? 1 : 0;

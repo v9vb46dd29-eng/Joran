@@ -10,7 +10,7 @@
 const {UPWIND, TL, LAKE_LEVEL, FRONT, REGEL_E, JTYP, DEF} = dep("konstanten");
 const {r1, inArc, dirOf, over, localHour, dayOfDate} = dep("helfer");
 const {modelOf, CAL} = dep("modell");
-const {lakeStorm} = dep("see");
+const {lakeStorm, seeStation} = dep("see");
 
 /* Nicht rausfahren nur bei Sturm: Messung ab der Sturmgrenze (FEST: 35 kn Mittel, 45 kn Böen) oder echte Böenfront (alle Merkmale zugleich) */
 function frontCheck(rows, St){
@@ -121,13 +121,14 @@ function lapseRate(stations, up, ref, now){
   const ta = a.rows[a.rows.length-1].temp, tb = b.rows[b.rows.length-1].temp;
   return ta==null || tb==null ? null : (ta-tb)/((up.alt-ref.alt)/1000);
 }
-/* Messlage jetzt: alle Upwind-Signale plus Regel E plus Böenfront */
+/* Messlage jetzt: alle Upwind-Signale plus Regel E plus Böenfront. Seestationen unter den Upwind-Stationen (up.see) kommen
+   aus stations (Nachspielen) oder sonst aus der Seemessreihe lk. */
 function nowcast(stations, St, now, lk){
   const sig = [], front = [];
   const MM = modelOf(St), KP = MM && MM.kopplung ? MM.kopplung : null;
   const ch = stations.cha && !stations.cha.err && fresh(stations.cha.rows, now) ? stations.cha.rows : null;
   UPWIND.forEach(up=>{
-    const d = stations[up.abk]; if(!d || d.err || !fresh(d.rows, now)) return;
+    const d = stations[up.abk] || (up.see && lk ? seeStation(lk, up.see) : null); if(!d || d.err || !fresh(d.rows, now)) return;
     const u = upwindNow(d.rows, up, St, ch);
     /* Modell v2, Kopplung: Signal aus der Höhe nur bei durchmischter Luft. Fehlt eine Temperatur, zählt das Signal. */
     if(u.ok && KP && KP.st.includes(up.abk)){
