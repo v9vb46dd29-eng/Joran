@@ -24,13 +24,19 @@ const LAKE = [
 ];
 /* Weitere meteoBase-Stationen am Bielersee (Simon, 29.11.2026). Sie zählen nicht als Wahrheit (lakeDay), nicht für «Am See
    erreicht» und nicht für die Sturmsperre: Dafür bleiben Vingelz und Ipsach massgebend, bis die Messung etwas anderes zeigt.
-   Die Action holt sie mit und legt sie im Archiv ab. ll = Ort des Hafens, aus der Karte geschätzt; pt = Stützpunkt im Windbild,
-   den die Messung ersetzt (data/windbild.json). La Neuveville (laneuveville.meteobase.ch) liefert derzeit keine Werte. */
+   Die Action holt sie mit und legt sie im Archiv ab. ll = Ort, aus der Karte geschätzt; pt = Stützpunkt im Windbild, den die
+   Messung ersetzt (data/windbild.json). Reihenfolge von der Bucht nach Westen.
+   Stand 29.11.2026 ohne Wind: Nidau Strandbad (Wind fehlt seit über 24 h), Wingreis und La Neuveville (Seite leer). Sie stehen
+   trotzdem hier: Kommen wieder Werte, sammelt die Action sie von selbst, und die App zeigt sie (vorher erscheinen sie nicht).
+   Wingreis und La Neuveville sind zugleich Spots der Karte (SPOTS_KARTE in app/windbild.js, gleiche id): gemessen statt geschätzt. */
 const LAKE_X = [
-  {id:"bhf", name:"Biel Hafen",   url:"https://biel-hafen.meteobase.ch/",    ll:[47.133,7.238], pt:"nid", role:"Ostende der Bucht, 2 km NO von Vingelz"},
-  {id:"mor", name:"Mörigen",      url:"https://moerigen-hafen.meteobase.ch/", ll:[47.084,7.212], pt:"mor", role:"Südufer, 4 km S von Ipsach"},
-  {id:"twa", name:"Twann",        url:"https://twann.meteobase.ch/",         ll:[47.095,7.157], pt:"twa", role:"Nordufer unter dem Jurahang, 6 km WSW"},
-  {id:"erl", name:"Erlach",       url:"https://erlach.meteobase.ch/",        ll:[47.043,7.097], pt:"erl", role:"Westende des Sees, 13 km SW"}
+  {id:"bhf",  name:"Biel Hafen",     url:"https://biel-hafen.meteobase.ch/",      ll:[47.133,7.238], pt:"bayN", role:"Nordende der Bucht, 2 km NO von Vingelz"},
+  {id:"nids", name:"Nidau Strandbad", url:"https://nidau-strandbad.meteobase.ch/", ll:[47.128,7.240], pt:"nid",  role:"Ostende der Bucht, 2 km O von Vingelz"},
+  {id:"wing", name:"Wingreis",       url:"https://wingreis.meteobase.ch/",        ll:[47.103,7.174], pt:"tus",  role:"Nordufer, 4 km SW von Vingelz"},
+  {id:"mor",  name:"Mörigen",        url:"https://moerigen-hafen.meteobase.ch/",  ll:[47.084,7.212], pt:"mor",  role:"Südufer, 4 km S von Ipsach"},
+  {id:"twa",  name:"Twann",          url:"https://twann.meteobase.ch/",           ll:[47.095,7.157], pt:"twa",  role:"Nordufer unter dem Jurahang, 6 km WSW"},
+  {id:"neuv", name:"La Neuveville",  url:"https://laneuveville.meteobase.ch/",    ll:[47.063,7.100], pt:"neuv", role:"Nordufer am Westende, 11 km SW"},
+  {id:"erl",  name:"Erlach",         url:"https://erlach.meteobase.ch/",          ll:[47.043,7.097], pt:"erl",  role:"Westende des Sees, 13 km SW"}
 ];
 const LAKE_ALL = LAKE.concat(LAKE_X);
 const LAKE_KEEP_H = 18;

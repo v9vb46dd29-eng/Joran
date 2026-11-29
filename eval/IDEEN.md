@@ -87,7 +87,8 @@ Das kostet Geld und braucht Simons Entscheid.
 
 **Nachtrag 29.11.2026:** meteoBase misst auch in Biel Hafen (Ostende der Bucht), Mörigen Hafen, Twann und Erlach
 (alle 10 min, Wind und Richtung, teils Wasser- und Lufttemperatur). Biel Hafen ist die gesuchte Station für Ast b
-Richtung Nidau. Seit v47 holt die Action alle vier und legt sie im Archiv ab. La Neuveville (laneuveville.meteobase.ch)
+Richtung Nidau. Seit v47 holt die Action alle vier und legt sie im Archiv ab. Seit v48 auch Nidau Strandbad (direkt am
+Ostende, Wind fehlt seit über 24 h), Wingreis und La Neuveville (Seiten leer); sie kommen von selbst dazu, sobald sie messen. La Neuveville (laneuveville.meteobase.ch)
 liefert derzeit keine Werte; Faoug am Murtensee (faoug.meteobase.ch) wäre eine Westwind-Station weiter südwestlich.
 
 **Prüffragen, sobald mehr Daten vorliegen**

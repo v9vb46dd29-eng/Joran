@@ -148,6 +148,8 @@ ok("Zu wenige Ereignistage → vorläufig", /VORLÄUFIG/.test(R.verdict));
   ok("Archiv: Tagesdatei führt alle Seestationen", C.LAKE_ALL.every(L=>md.st[L.id]) && md.st.erl.rows.length===4 && md.st.bhf.rows.length===0);
   const html = `<p class="lead">29.11.2026 (CET) 22:53 :: 434müM</p><div>Wind-10min-Ø: 4.7km/h (2.5kn, 1Bf) SSW</div><div>Wind-10min-Max: 6.8km/h (3.7kn, 1Bf) SW</div><div>Gust-Factor (GF): 2.3 / Richtungstreue: 91%</div>`;
   const pm = C.parseMeteobase(html);
+  const fehler = h => { try{ C.parseMeteobase(h); return ""; }catch(e){ return e.message; } };
+  ok("meteoBase ohne Wind (Nidau Strandbad) oder leer (Wingreis): Fehler statt Wert", fehler(`<p class="lead">29.11.2026 (CET) 23:14 :: 435müM</p>ouups.... wind data currently missing`)==="kein Windwert" && fehler(`<h1>Wingreis</h1><p class="lead"></p>`)==="kein Zeitstempel");
   ok("meteoBase ohne Temperaturen (Erlach): Wind gelesen", pm.mean===2.5 && pm.dir===202.5 && pm.gust===3.7 && pm.air===null && pm.t==="2026-11-29T21:53:00.000Z");
 }
 

@@ -39,12 +39,13 @@ function renderLake(){
     + (LKERR ? ` · Verlauf (Branch live): ${LKERR}` : "");
   wbUpdate();
 }
-/* Weitere Seestationen (Biel Hafen, Mörigen, Twann, Erlach): eine Zeile unter den Spots, nur Messung, aus der Messreihe im
+/* Weitere Seestationen (LAKE_X, z. B. Biel Hafen, Mörigen, Twann, Erlach): eine Zeile unter den Spots, nur Messung, aus der Messreihe im
    Branch «live». Sie zählen nicht für Urteil und Push (Wahrheit bleiben Vingelz und Ipsach). */
 function renderLakeX(){
   const el = $("#lakeX"); if(!el) return;
-  const xs = C.lakeXNow(LK);
-  if(!xs.some(x=>x.last)){ el.innerHTML = ""; el.hidden = true; return; }
+  /* nur Stationen mit Werten in der Messreihe: eine ohne Wind (z. B. Wingreis, Stand 29.11.2026) erscheint, sobald sie misst */
+  const xs = C.lakeXNow(LK).filter(x=>x.last);
+  if(!xs.length){ el.innerHTML = ""; el.hidden = true; return; }
   el.hidden = false;
   el.innerHTML = xs.map(x=>{ const l = x.last, on = l && x.fresh && over(l.mean,S) && dirOn(l.dir,S);
     return `<a class="lkx${on?" on":""}${x.fresh?"":" old"}" href="${x.L.url}" target="_blank" rel="noopener" title="${esc(x.L.name)}: ${esc(x.L.role)}${l?", gemessen "+hhmm(l.t):""}${x.fresh?"":" (veraltet)"}">

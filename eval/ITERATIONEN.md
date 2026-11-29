@@ -882,3 +882,18 @@ Vingelz 0.86, Ipsach 0.67, FPR 1.00, Vorlauf 84 min). Im Archiv stehen noch kein
 «neu» ohne Zahlen. Abruf und Parser mit den echten Seiten geprüft (alle sechs gelesen). `windbild-test.py` hat auf
 origin/main und auf v47 dieselben 5 Fehler und bricht an derselben Stelle ab (Test seit v37 nicht nachgeführt);
 die neuen Teile hat ein eigener Browsertest geprüft (hell und dunkel, 22 Prüfungen).
+
+## v48 (29.11.2026): Nidau Strandbad, Wingreis und La Neuveville
+
+Simon hat drei weitere meteoBase-Seiten genannt. Stand 29.11.2026 liefert keine davon Wind: Nidau Strandbad zeigt
+Temperatur, Druck und Wasser, aber «wind data currently missing since at least 24h»; Wingreis und La Neuveville sind leer.
+Sie stehen trotzdem in `LAKE_X`: Die Action versucht sie bei jedem Lauf (Fehler «kein Windwert» bzw. «kein Zeitstempel»
+je Station, die übrigen laufen weiter), und sobald Werte kommen, landen sie im Archiv und in der App. Die Zeile «Weitere
+Seestationen» zeigt nur Stationen mit Werten. Wingreis und La Neuveville sind zugleich Spots der Karte: Misst die Station,
+zeigt die Karte die Messung statt der Schätzung (Wingreis) bzw. des Modellmittels (La Neuveville); im Regler und auf der
+Musterkarte bleibt es bei Modell und Schätzung. Stützpunkte im Windbild neu: Nidau Strandbad → Nidau, Biel Hafen → Bucht
+Nord (vorher Nidau), Wingreis → Tüscherz, La Neuveville → La Neuveville.
+
+Prüfungen: `aufbau` in Ordnung, `selftest` bestanden (neuer Fall: Seite ohne Wind oder leer gibt einen Fehler statt eines
+Werts), `gleich` gegen origin/main 0 Abweichungen, eigener Browsertest hell und dunkel bestanden (mit gemessenen Werten in
+Wingreis und La Neuveville, Nidau Strandbad ohne Wind ausgeblendet).

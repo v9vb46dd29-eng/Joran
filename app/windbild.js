@@ -47,6 +47,11 @@ function holeNeuv(){
   C.fetchPunkt(NEUV.ll[0], NEUV.ll[1], 2).then(d=>{ NEUV_D = {d, at:Date.now()}; }).catch(err=>{ NEUV_D = {d:e && e.d, err:err.message||"Fehler", at:Date.now()}; })
     .then(()=>{ if(ansicht()!=="bucht") drawn = ""; update(); });
 }
+/* La Neuveville gemessen (Seestation, wenn sie wieder Wind liefert): nur für «jetzt», im Regler bleibt das Modell */
+function neuvGemessen(vor){
+  const m = vor ? null : station("neuv");
+  return m ? {id:"neuv", name:NEUV.name, ll:NEUV.ll, w:m, sig:"", voll:"La Neuveville (Seestation, gemessen)", spot:true} : null;
+}
 /* Modellmittel an La Neuveville für eine Stunde (h Stunden ab jetzt) */
 function neuvAm(h){
   const d = NEUV_D && NEUV_D.d; if(!d) return null;
@@ -349,7 +354,7 @@ function liveRef(){
   return ref;
 }
 /* weitere Seestationen mit dem Wind von jetzt (Mittel der letzten halben Stunde), ohne die, die schon als Upwind-Station stehen */
-const seeX = ohneUp => C.LAKE_X.filter(L=>!(ohneUp && STAT[L.id])).map(L=>({id:L.id, name:L.name, ll:L.ll, w:station(L.id), sig:"", voll:`${L.name} (Seestation, ${L.role})`}))
+const seeX = ohneUp => C.LAKE_X.filter(L=>!(ohneUp && STAT[L.id]) && !SPOTS_KARTE.some(sp=>sp.id===L.id)).map(L=>({id:L.id, name:L.name, ll:L.ll, w:station(L.id), sig:"", voll:`${L.name} (Seestation, ${L.role})`}))
   .filter(z=>z.w);
 
 /* ---------- Feld: Stützpunkte, Interpolation mit inversen Distanzen (kein Strömungsmodell) ---------- */
@@ -534,6 +539,9 @@ const KURZ = {fre:"Bullet", cdf:"Chaux-de-Fonds", brl:"La Brévine", vin:"Vingel
 /* Spots ohne Messung: Wind aus dem Feld an ihrem Ort (Richtung, aus der er kommt), ohne erkannte Lage kein Wert */
 function spotsGeschaetzt(ids){
   return SPOTS_KARTE.filter(sp=>ids.includes(sp.id)).map(sp=>{
+    /* misst dort eine Seestation (gleiche id in LAKE_X) und ist der Wert frisch: Messung statt Schätzung */
+    const m = SEE_X.has(sp.id) && !ST.full && !(ST.h>0) ? station(sp.id) : null;
+    if(m) return {id:sp.id, name:sp.name, ll:sp.ll, w:m, sig:"", voll:`${sp.voll||sp.name}: Seestation, gemessen`, spot:true};
     let w = null; if(ANCH.length){ const [u,v] = fieldAt(...km(sp.ll)), kn = Math.hypot(u,v); w = {kn, dir:(Math.atan2(-u,-v)*180/Math.PI+360)%360}; }
     return {id:sp.id, name:sp.name, ll:sp.ll, w, sig:"", voll:`${sp.voll||sp.name}: Spot ohne Messung, geschätzt aus dem Windbild`, modell:true, est:true, spot:true};
   });
@@ -543,12 +551,12 @@ function statPos(){
   if(ST.full) return musterPos();
   /* Bucht: die Spots erscheinen, sobald sie im Bild sind (herausgezoomt auch La Neuveville und St-Blaise) */
   if(ansicht()==="bucht"){ holeNeuv(); const vor = !ST.full && ST.h>0;
-    const nvb = {id:"neuv", name:NEUV.name, ll:NEUV.ll, w:neuvAm(vor ? ST.h : 0), sig:"", voll:NEUV.voll, modell:true, tag:"Modell", spot:true};
+    const nvb = neuvGemessen(vor) || {id:"neuv", name:NEUV.name, ll:NEUV.ll, w:neuvAm(vor ? ST.h : 0), sig:"", voll:NEUV.voll, modell:true, tag:"Modell", spot:true};
     return platziere((nvb.w ? [nvb] : spotsGeschaetzt(["neuv"])).concat(spotsGeschaetzt(["wing","stbl"]), vor ? [] : seeX())); }
   const nc = HEUTE.nc, sig = abk => nc && (nc.eOk && abk==="crm" || nc.trusted.some(x=>x.up.abk===abk)) ? "on" : nc && nc.sig.some(x=>x.up.abk===abk) ? "near" : "";
   const vor = !ST.full && ST.h>0;
   holeNeuv();
-  const nv = {id:"neuv", name:NEUV.name, ll:NEUV.ll, w:neuvAm(vor ? ST.h : 0), sig:"", voll:NEUV.voll, modell:true, tag:"Modell", spot:true};
+  const nv = neuvGemessen(vor) || {id:"neuv", name:NEUV.name, ll:NEUV.ll, w:neuvAm(vor ? ST.h : 0), sig:"", voll:NEUV.voll, modell:true, tag:"Modell", spot:true};
   if(ansicht()==="see"){
     const L1 = vor ? [nv] : [{id:"cha", name:"Chasseral", ll:STAT.cha, w:station("cha"), sig:sig("cha"), voll:"Chasseral, Jurakamm 1594 m"}, nv].concat(seeX().map(z=>Object.assign(z, {sig:sig(z.id)})));
     return platziere(L1.concat(spotsGeschaetzt(["wing","stbl"]))); }
