@@ -41,7 +41,7 @@ async function main(){
   const active = withTopic.filter(u=>u.cfg.push);
   if(!active.length){ console.log("Kein Nutzer mit eingeschaltetem Push."); return; }
 
-  const D = await C.fetchAll(active[0].cfg, {ens:false, jura:false});     /* Daten einmal für alle */
+  const D = await C.fetchAll(active[0].cfg, {jura:false});     /* Daten einmal für alle */
   console.log(`Modelle ${Object.keys(D.models).length}/4, Fehler:`, D.err, `— ${active.length} aktive Nutzer`);
   for(const u of active){
     try{ await checkUser(u, T[u.id], D); }

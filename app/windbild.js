@@ -1,6 +1,6 @@
-/* Joran — Oberfläche «windbild». Sektion «Windbild»: Karte der Bieler Bucht mit dem typischen Wind je Lage, Lage von heute vorgewählt, Wind von jetzt an Vingelz und Ipsach daneben. Startseite kompakt, im Blatt «Erklärungen» mit allen Lagen (mode). Zahlen aus data/windbild.json (über den Rechenkern geladen), Geometrie der Karte hier.
+/* Joran — Oberfläche «windbild». Sektion «Windbild»: Karte der Bieler Bucht mit dem typischen Wind je Lage, Lage von heute vorgewählt, Wind von jetzt an Vingelz und Ipsach daneben, Regler für die nächsten 24 Stunden. Zahlen aus data/windbild.json (über den Rechenkern geladen), Geometrie der Karte hier.
    Klassisches Skript: teilt sich die Namen mit den anderen Dateien unter app/. Reihenfolge in index.html:
-   basis, see, live, einstellungen, push, rueckblick, windbild, start. Aufbau und Regeln: ARCHITEKTUR.md */
+   basis, see, live, einstellungen, push, windbild, start. Aufbau und Regeln: ARCHITEKTUR.md */
 "use strict";
 const WB = (function(){
 /* ---------- Geografie (vereinfacht, schematisch) ---------- */
@@ -35,7 +35,7 @@ const ANZEIGE = [{abk:"mah", name:"Mathod", voll:"Mathod (Orbe-Ebene bei Yverdon
 const NEUV = {ll:[47.063,7.100], name:"La Neuveville", voll:"La Neuveville (Modell, keine öffentliche Messung)"};
 let NEUV_D = null;
 /* Weitere Wingfoil-Spots (Simon, 17.11.2026): keine Messung, Wert geschätzt aus dem Windbild an ihrem Ort, immer mit «~» und
-   blass. La Neuveville hat auf der Startseite den Modellwert (NEUV), auf der Musterkarte die Schätzung. */
+   blass. La Neuveville hat den Modellwert (NEUV), ohne ihn die Schätzung. */
 const SPOTS_KARTE = [
   {id:"neuv", name:"La Neuveville", ll:[47.063,7.100]},
   {id:"wing", name:"Wingreis", ll:[47.103,7.174]},
@@ -95,11 +95,6 @@ const PT = {
   tlx:[47.153,7.266], gre:[47.180,7.330], neu:[47.020,7.000], hag:[47.050,7.270], twb:[47.105,7.140], lus:[47.042,7.150],
   bayN:[47.1265,7.231], split:[47.121,7.213]
 };
-/* Namen der Stützpunkte für die Musterkarte im Blatt «Erklärungen» */
-const PTNAME = {vin:"Vingelz", ips:"Ipsach", cha:"Chasseral", crm:"Cressier", coy:"Courtelary", neuv:"La Neuveville", lig:"Ligerz",
-  twa:"Twann", sutz:"Sutz", mor:"Mörigen", bay:"Bucht", alf:"Alfermée", tus:"Tüscherz", nid:"Nidau", biel:"Biel", mag:"Magglingen",
-  seel:"Seeland", erl:"Erlach", pla:"Plateau de Diesse", son:"Sonceboz", val:"Vallon de St-Imier", pery:"Péry", frin:"Frinvillier",
-  tlx:"Taubenloch", gre:"Grenchen", neu:"Neuchâtel", hag:"Hagneck", twb:"Twannberg", lus:"Lüscherz", bayN:"Bucht Nord", split:"Gabelung"};
 /* Farbskala in kn */
 const STOPS = [[0,[64,82,128]],[4,[56,124,196]],[8,[44,174,186]],[12,[92,196,96]],[16,[230,214,64]],[20,[244,146,44]],[25,[222,60,52]],[30,[186,40,136]],[35,[132,44,168]]];
 const KN_MAX = 35;
@@ -290,7 +285,7 @@ const MOD_SPOTS = ["vin","ips"];
 function modellAm(id, key){
   const pts = [];
   MODELS.forEach(m=>{ const sp = D && D.models[m.id] && D.models[m.id].find(z=>z.id===id); const i = sp && sp.idx[key];
-    if(i!=null && sp.h.ws[i]!=null && sp.h.wd[i]!=null) pts.push({kn:sp.h.ws[i]*C.kFor(sp.h.wd[i],S), dir:sp.h.wd[i]}); });
+    if(i!=null && sp.h.ws[i]!=null && sp.h.wd[i]!=null) pts.push({kn:sp.h.ws[i], dir:sp.h.wd[i]}); });
   return mittel(pts);
 }
 function stundeKey(h){ const t = new Date(Date.now()+h*3600e3); return {t, day:C.dayOfDate(t), hr:C.localHour(t), key:C.dayOfDate(t)+"T"+String(C.localHour(t)).padStart(2,"0")+":00"}; }
@@ -322,12 +317,11 @@ function stunde(h, h0){
 
 /* ---------- Zustand ---------- */
 const V_KEY = "joran.windbild.v1";
-const ST = {auto:true, type:"west", vk:{}, view:"bucht", full:false, h:0, hyp:true};
+const ST = {type:"west", vk:{}, view:"bucht", h:0};
 try{ const v = localStorage.getItem(V_KEY); if(v && VIEWS[v]) ST.view = v; }catch(e){}
-let HYP = null, DATA = null, LOADING = false, FAILED = 0, HEUTE = {lage:null, vk:null, quelle:"", grund:"", art:null, unsicher:false};
+let DATA = null, LOADING = false, FAILED = 0, HEUTE = {lage:null, vk:null, quelle:"", grund:"", art:null, unsicher:false};
 /* Was die Karte gerade zeigt: Lage (null = keine erkannt) und die Werte, an denen das Muster ausgerichtet wird */
 let BILD = {art:"typisch", lage:null, ref:{}, name:""};
-let panelHtml = "";
 let el = null, mapEl = null, base = null, flow = null, bctx = null, fctx = null, drawn = "", visible = false, raf = 0;
 const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isDark = () => { const t = document.documentElement.getAttribute("data-theme"); return t ? t==="dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
@@ -521,7 +515,6 @@ function play(){ if(!raf && visible && !document.hidden && !reduce() && GU && AN
 /* ---------- Anzeige ---------- */
 const zeit = T => T ? `${T.day===localDay(0) ? "Heute" : T.day===localDay(1) ? "Morgen" : T.day} ${T.hr} Uhr` : "";
 function inSee(px, py){ bctx.save(); bctx.setTransform(1,0,0,1,0,0); bctx.beginPath(); poly(bctx, SHORE); const r = bctx.isPointInPath(px, py); bctx.restore(); return r; }
-const knTxt = (t, est) => t ? `${est?"~":""}${r0(t.kn)} kn ${card(t.dir)}` : "–";
 function dot(dir, kn){ return `<svg viewBox="-10 -10 20 20" aria-hidden="true"><circle r="9.5" fill="${rgb(col(kn))}"/><g transform="rotate(${(dir+180)%360})"><path d="M0-6.5 L4.2 3 L0 .8 L-4.2 3Z" fill="#0b0f13"/></g></svg>`; }
 /* Ort der Spot-Schilder: Vingelz über, Ipsach unter dem Messpunkt, immer ganz im Bild (nicht im Ausschnitt Region) */
 function badgePos(){
@@ -540,7 +533,7 @@ const KURZ = {fre:"Bullet", cdf:"Chaux-de-Fonds", brl:"La Brévine", vin:"Vingel
 function spotsGeschaetzt(ids){
   return SPOTS_KARTE.filter(sp=>ids.includes(sp.id)).map(sp=>{
     /* misst dort eine Seestation (gleiche id in LAKE_X) und ist der Wert frisch: Messung statt Schätzung */
-    const m = SEE_X.has(sp.id) && !ST.full && !(ST.h>0) ? station(sp.id) : null;
+    const m = SEE_X.has(sp.id) && !(ST.h>0) ? station(sp.id) : null;
     if(m) return {id:sp.id, name:sp.name, ll:sp.ll, w:m, sig:"", voll:`${sp.voll||sp.name}: Seestation, gemessen`, spot:true};
     let w = null; if(ANCH.length){ const [u,v] = fieldAt(...km(sp.ll)), kn = Math.hypot(u,v); w = {kn, dir:(Math.atan2(-u,-v)*180/Math.PI+360)%360}; }
     return {id:sp.id, name:sp.name, ll:sp.ll, w, sig:"", voll:`${sp.voll||sp.name}: Spot ohne Messung, geschätzt aus dem Windbild`, modell:true, est:true, spot:true};
@@ -548,13 +541,12 @@ function spotsGeschaetzt(ids){
 }
 function statPos(){
   if(!W) return [];
-  if(ST.full) return musterPos();
   /* Bucht: die Spots erscheinen, sobald sie im Bild sind (herausgezoomt auch La Neuveville und St-Blaise) */
-  if(ansicht()==="bucht"){ holeNeuv(); const vor = !ST.full && ST.h>0;
+  if(ansicht()==="bucht"){ holeNeuv(); const vor = ST.h>0;
     const nvb = neuvGemessen(vor) || {id:"neuv", name:NEUV.name, ll:NEUV.ll, w:neuvAm(vor ? ST.h : 0), sig:"", voll:NEUV.voll, modell:true, tag:"Modell", spot:true};
     return platziere((nvb.w ? [nvb] : spotsGeschaetzt(["neuv"])).concat(spotsGeschaetzt(["wing","stbl"]), vor ? [] : seeX())); }
   const nc = HEUTE.nc, sig = abk => nc && (nc.eOk && abk==="crm" || nc.trusted.some(x=>x.up.abk===abk)) ? "on" : nc && nc.sig.some(x=>x.up.abk===abk) ? "near" : "";
-  const vor = !ST.full && ST.h>0;
+  const vor = ST.h>0;
   holeNeuv();
   const nv = neuvGemessen(vor) || {id:"neuv", name:NEUV.name, ll:NEUV.ll, w:neuvAm(vor ? ST.h : 0), sig:"", voll:NEUV.voll, modell:true, tag:"Modell", spot:true};
   if(ansicht()==="see"){
@@ -566,24 +558,6 @@ function statPos(){
   if(vor){ const m = BILD.ref.ips; L.push({id:"ips", name:"Ipsach", ll:MARK.ips, w:m ? {kn:m.kn, dir:m.dir} : null, sig:"", voll:"Ipsach (Messung und Modell)", modell:true}); }
   L.push(nv);
   return platziere(L.concat(spotsGeschaetzt(["wing","stbl"])));
-}
-/* Blatt «Erklärungen»: keine Live-Werte und, damit die Karte lesbar bleibt, nur die Messstationen des Musters (DATA.stationen
-   aus eval/windbild.cjs; ältere Dateien: jeder Punkt, der irgendwo gemessen ist). Eine neue Station erscheint so von selbst,
-   sobald die Auswertung sie führt; ihr Ort kommt aus PT, sonst aus STAT. Gemessen (Median) voll, geschätzt blass (Hypothesen).
-   Vingelz und Ipsach stehen in See und Bucht als grosse Schilder, in der Region als Punkte. */
-const ortVon = id => PT[id] || STAT[id];
-function messstationen(){
-  if(Array.isArray(DATA.stationen) && DATA.stationen.length) return new Set(DATA.stationen);
-  return new Set(DATA.lagen.flatMap(l=>l.vars.flatMap(v=>v.a.filter(z=>z[3]).map(z=>z[0]))));
-}
-function musterPos(){
-  const gross = ansicht()!=="region", mess = messstationen();
-  /* Beschriftungen nicht unter die Schilder von Vingelz und Ipsach legen */
-  const frei = badgePos().map(b=>[b.x-80, b.y-20, 160, 40]);
-  return platziere(spotsGeschaetzt(["neuv","wing","stbl"]).concat(varOf().a.filter(z=>mess.has(z[0]) && ortVon(z[0]) && !(gross && (z[0]==="vin" || z[0]==="ips"))).map(([id,dir,kn,m])=>{
-    const u = UPWIND.find(q=>q.abk===id), name = KURZ[id] || PTNAME[id] || (u && u.name) || id;
-    return {id, name, ll:ortVon(id), w:{dir, kn}, sig:"", voll:`${name} (${m ? "gemessen" : "geschätzt"})`, modell:!m, est:!m};
-  })), frei);
 }
 function platziere(L, frei){
   const out = L.map(s=>{ const [x,y] = P(s.ll); return Object.assign({x, y}, s); }).filter(s=>s.x>=0 && s.y>=0 && s.x<=W && s.y<=Hh);
@@ -619,18 +593,10 @@ function badges(){
     if(s.lx!=null) h += `<div class="wbstl${k}" style="left:${s.lx}px;top:${s.ly}px">${esc(s.txt)}</div>`;
   });
   /* Ausschnitt Bucht: Der Chasseral liegt ausserhalb, sein Wind von jetzt steht in der Ecke */
-  if(chaEcke() && ST.full){ const c = typ("cha");
-    h += `<div class="wbcorner">Chasseral typisch ${c ? knTxt(c, !c.m) : "–"}</div>`; }
-  else if(chaEcke() && !(!ST.full && ST.h>0)){ const c = station("cha");
+  if(chaEcke() && !(ST.h>0)){ const c = station("cha");
     h += `<div class="wbcorner">Chasseral ${c ? r0(c.kn)+" kn "+card(c.dir) : "–"}</div>`; }
   badgePos().forEach(({L, x, y})=>{
-    if(ST.full){
-      /* Musterkarte: typischer Wert, ob gemessen oder geschätzt */
-      const t = typ(L.id);
-      h += `<div class="wbbadge${t && !t.m ? " est" : ""}" style="left:${x}px;top:${y}px">${t ? dot(t.dir, t.kn) : grau}<span><b>${L.name} ${t ? knTxt(t, !t.m) : "–"}</b><small>${!t ? "kein Wert" : t.m ? "typisch, gemessen" : "typisch, geschätzt"}</small></span></div>`;
-      return;
-    }
-    if(!ST.full && ST.h>0){
+    if(ST.h>0){
       /* Regler: gross das Modell, klein die Quelle */
       const m = BILD.ref[L.id];
       h += `<div class="wbbadge" style="left:${x}px;top:${y}px">${m ? dot(m.dir, m.kn) : grau}<span><b>${L.name} ${m ? "~"+r0(m.kn)+" kn "+card(m.dir) : "–"}</b><small>${m && m.w>=0.1 ? "Messung und Modell" : "Modell"}</small></span></div>`;
@@ -642,89 +608,7 @@ function badges(){
     const klein = n && n.t ? `gemessen ${C.hhmm(new Date(n.t))}` : "keine Messung";
     h += `<div class="wbbadge" style="left:${x}px;top:${y}px">${now}<span><b>${L.name} ${n ? r0(n.mean)+" kn "+card(n.dir) : "–"}</b><small>${klein}</small></span></div>`;
   });
-  /* Hypothesen-Beschriftungen meiden die Schilder (hart) und die Beschriftungen der Punkte (wenn möglich) */
-  const schilder = badgePos().map(b=>[b.x-80, b.y-20, 160, 40]).concat(chaEcke() ? [[0, 0, 200, 34]] : []);
-  const hy = hypSchicht(schilder, sp.filter(q=>q.lx!=null).map(q=>[q.lx, q.ly, q.txt.length*7.2+14, 18]));
-  /* Pfeile unter den Schildern, ihre Beschriftungen darüber */
-  box.innerHTML = hy.svg + h + hy.lab;
-}
-/* ---------- Hypothesen (Blatt «Erklärungen») ---------- */
-const URTEIL = {passt:"passt", teilweise:"passt teilweise", offen:"offen"};
-function hypFor(){
-  if(!HYP || !ST.full) return [];
-  const l = lageOf(), V = varOf();
-  return HYP.hyp.filter(x=>(x.zu||[]).some(z=>z===l.id || z===l.id+":"+V.key));
-}
-/* Wege als Pfeile in Windrichtung, Zonen als gestrichelte Kreise. Farbe nach Urteil, offen zusätzlich gestrichelt. */
-function hypSchicht(hart, weich){
-  const hs = ST.hyp ? hypFor() : []; if(!hs.length) return {svg:"", lab:""};
-  let svg = "", lab = ""; const used = hart.slice(), soft = weich||[];
-  const frei = (b, L) => !L.some(u=>b[0]<u[0]+u[2] && u[0]<b[0]+b[2] && b[1]<u[1]+u[3] && u[1]<b[1]+b[3]);
-  /* Plätze rund um den Ankerpunkt; zuerst einer, der auch keine Punktbeschriftung deckt */
-  const setze = (anker, txt, cls) => { const w = txt.length*6.6+22;
-    const at = anker.flatMap(([x,y])=>[[0,0],[0,-18],[0,18],[w/2+8,0],[-w/2-8,0]].map(([dx,dy])=>[x+dx-w/2, y+dy-10, w, 20]))
-      .filter(b=>b[0]>=2 && b[0]+w<=W-2 && b[1]>=2 && b[1]+20<=Hh-24);
-    const b = at.find(q=>frei(q, used) && frei(q, soft)) || at.find(q=>frei(q, used)); if(!b) return;
-    used.push(b); lab += `<div class="wbhyl ${cls}" style="left:${b[0]+w/2}px;top:${b[1]+10}px"><span></span>${esc(txt)}</div>`; };
-  hs.forEach(x=>{
-    const cls = "u-"+(URTEIL[x.urteil] ? x.urteil : "offen"), dash = x.urteil==="offen" ? ` stroke-dasharray="7 6"` : "";
-    (x.zonen||[]).forEach(z=>{ const [cx, cy] = P(z.c), r = Math.max(10, z.r*T.k);
-      svg += `<circle class="${cls}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" stroke-dasharray="4 4"/>`;
-      setze([[cx, cy-r-2], [cx, cy+r+2], [cx, cy]], z.label ? `${x.id} ${z.label}` : x.id, cls); });
-    (x.wege||[]).forEach((w, i)=>{
-      const pts = w.p.map(P), sw = 1.5+(w.staerke||1)*1.25, d = pts.map((q,k)=>(k?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)).join(" ");
-      const [ax, ay] = pts[pts.length-1], [bx, by] = pts[pts.length-2], L = Math.hypot(ax-bx, ay-by)||1, ux = (ax-bx)/L, uy = (ay-by)/L, k = 5+sw*1.6;
-      const head = `M${(ax+ux*k*0.4).toFixed(1)} ${(ay+uy*k*0.4).toFixed(1)} L${(ax-ux*k+uy*k*0.6).toFixed(1)} ${(ay-uy*k-ux*k*0.6).toFixed(1)} L${(ax-ux*k-uy*k*0.6).toFixed(1)} ${(ay-uy*k+ux*k*0.6).toFixed(1)}Z`;
-      svg += `<path class="halo" d="${d}" stroke-width="${sw+3}"/><path class="${cls}" d="${d}" stroke-width="${sw}"${dash}/><path class="${cls} kopf" d="${head}"/>`;
-      /* Anker: Mitten der Abschnitte, vom mittleren nach aussen */
-      const mid = pts.slice(1).map((q,k)=>[(q[0]+pts[k][0])/2, (q[1]+pts[k][1])/2]), c0 = (mid.length-1)/2;
-      setze(mid.map((q,k)=>[q, Math.abs(k-c0)]).sort((a,b)=>a[1]-b[1]).map(q=>q[0]), w.label ? `${x.id} ${w.label}` : x.id, cls);
-    });
-  });
-  return {svg:`<svg class="wbhyp" width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}" aria-hidden="true">${svg}</svg>`, lab};
-}
-/* Welcher Spot ist besser? Zuerst nach dem Anteil der Zeit ab der Schwelle (Tk), sonst nach dem typischen Wert. */
-function besser(Tk){
-  const i = typ("ips"), v = typ("vin"); if(!i || !v) return "";
-  const V = varOf(), est = !(i.m && v.m) ? " (geschätzt)" : "";
-  if(Tk!=null){ const mid = id => (V.anteil[Tk][id][0]+V.anteil[Tk][id][1])/2, ai = mid("ips"), av = mid("vin");
-    if(Math.max(ai, av) < 5) return `Ab ${Tk} kn reicht es bei dieser Lage selten, an beiden Spots.`;
-    if(Math.abs(ai-av) >= 10) return `Besser bei dieser Lage: <b>${ai>av ? "Ipsach" : "Vingelz"}</b>, dort weht es öfter ab ${Tk} kn.`;
-    return `Beide Spots erreichen ${Tk} kn etwa gleich oft.`; }
-  if(Math.max(i.kn, v.kn) < 6) return "Bei dieser Lage reicht es meist an keinem Spot.";
-  if(Math.abs(i.kn-v.kn) < 2) return `Beide Spots sind ähnlich stark${est}.`;
-  return `Besser bei dieser Lage: <b>${i.kn>v.kn ? "Ipsach" : "Vingelz"}</b>${est}.`;
-}
-const datum = d => d ? d.split("-").reverse().map(Number).join(".") : "";
-function hypListe(){
-  const hs = hypFor(); if(!hs.length) return "";
-  return `<div class="wbhyli"><b>Hypothesen zu dieser Lage</b>${hs.map(x=>`<div class="u-${URTEIL[x.urteil] ? x.urteil : "offen"}">
-      <p><span class="wbhyd"></span><b>${esc(x.id)} ${esc(x.titel)}</b> <span class="wbhyu">${esc(URTEIL[x.urteil]||x.urteil)}${x.belege ? ", "+esc(x.belege) : ""}</span></p>
-      <p>${esc(x.aussage)}</p><p class="dim">Befund: ${esc(x.befund)}</p></div>`).join("")}
-    <small>Stand ${esc(datum(HYP.stand))}, aus <code>eval/IDEEN.md</code>. Die Wege sind schematisch eingezeichnet.</small></div>`;
-}
-function panel(){
-  const l = lageOf(), V = varOf();
-  const std = V.werte ? ` (${Math.round(V.werte/6)} Stunden)` : "";
-  const status = V.status==="m" ? ["m", `Gemessen an ${V.tage} Tagen${std}`] : V.status==="e" ? ["e", (V.tage===1 ? "Erst ein Tag gemessen" : `Erst ${V.tage} Tage gemessen`)+std] : ["s", "Hypothese, noch nicht gemessen"];
-  /* Anteil der Zeit ab der Schwelle: für die eingestellte Schwelle, sonst für die nächste gerechnete */
-  const keys = Object.keys(V.anteil||{}).map(Number), Tk = keys.length ? keys.reduce((a,b)=>Math.abs(b-S.T)<Math.abs(a-S.T) ? b : a) : null;
-  const an = id => { const a = Tk!=null && V.anteil[Tk][id]; return a ? (a[0]===a[1] ? a[0] : a[0]+"–"+a[1])+" %" : "–"; };
-  const rows = C.LAKE.map(L=>{ const t = typ(L.id);
-    return `<tr><td><b>${L.name}</b></td><td class="n">${knTxt(t, t && !t.m)}</td>${Tk!=null?`<td class="n">${an(L.id)}</td>`:""}</tr>`; }).join("");
-  const ms = messstationen(), nm = V.a.filter(z=>ms.has(z[0])), gm = nm.filter(z=>z[3]).length;
-  const dat = d => d ? d.split("-").reverse().map(Number).join(".") : "";
-  const fuss = V.werte || V.anteil ? `Typisch: Median der Messwerte von 8 bis 22 Uhr, ${dat(DATA.von).replace(/\.\d{4}$/, ".")}–${dat(DATA.bis)}.`
-    : V.status==="s" ? "Schätzung, von Hand gesetzt." : "Aus einzelnen Tagen, von Hand gesetzt.";
-  const html = `<span class="wbstatus ${status[0]}">${status[1]}</span>
-    <p><b>${esc(l.name)}${l.vars.length>1 ? ": "+esc(V.label) : ""}.</b> ${esc(V.text)}</p>
-    <div class="tw"><table><tr><th>Spot</th><th class="n">typisch</th>${Tk!=null?`<th class="n">Zeit ab ${Tk} kn</th>`:""}</tr>${rows}</table></div>
-    <p>${besser(Tk)}</p>
-    <p class="wblegm"><span class="wbdot"></span>gemessen (Median) <span class="wbdot est"></span>geschätzt <span class="dim">· ${gm===nm.length ? `${nm.length} Messstationen` : `${gm} von ${nm.length} Messstationen gemessen`}, die Fläche dazwischen ist geschätzt</span></p>
-    ${hypListe()}
-    <small>${Tk!=null && Tk!==S.T ? `Der Anteil ist erst für ${Tk} kn gerechnet, nicht für deine ${S.T} kn. ` : ""}${fuss} Stand ${esc(dat(DATA.stand))}.</small>`;
-  /* nur schreiben, wenn sich etwas ändert: sonst liest ein Screenreader den Kasten bei jedem Auffrischen neu vor */
-  if(html!==panelHtml){ panelHtml = html; el.querySelector(".wbpanel").innerHTML = html; }
+  box.innerHTML = h;
 }
 /* Ohne Lage: Liegt die angezeigte Stärke (Messung und Modell gemischt, nie unter dem Modell) an jedem Spot mit Wert unter
    3 kn, heisst das «kaum Wind», nicht «keine Lage erkennbar» */
@@ -732,35 +616,26 @@ const kaum = () => { const v = ["vin","ips"].map(id=>BILD.ref[id]).filter(Boolea
 function head(){
   const h = HEUTE, hl = h.lage ? DATA.lagen.find(l=>l.id===h.lage) : null;
   /* «Jetzt» bei einer Messung, «Heute» bei der Prognose fürs Zeitfenster: Am Vormittag kann die Lage bis zum Abend drehen */
-  const wann = h.art==="messung" ? "Jetzt" : "Heute", zurueck = h.art==="messung" ? "Lage von jetzt" : "Lage von heute";
-  /* Startseite kurz: Lage und woher das Bild kommt; im Blatt «Erklärungen» mit Quelle */
+  const wann = h.art==="messung" ? "Jetzt" : "Heute";
+  /* kurz: Lage und woher das Bild kommt */
   const wie = BILD.art==="live" ? "live" : BILD.art==="modell" ? "Prognose" : "typisch";
   /* Bise am See, darüber anderer Wind (vorwahl, seeBise): «Jetzt: Bise am See · darüber Südwest (Chasseral 16 kn)» */
   const lname = (!hl ? "" : h.seeBise ? `<span><b>${esc(hl.name)}</b> am See</span>` : `<b>${esc(hl.name)}</b>`)
     /* Lage vom See, Prognose fürs Fenster anders (heute, v36): «Jetzt: Bise · Abend: West oder Süd (Prognose)» */
     + (hl && h.fenster ? ` · ${h.fenster.wort}: <b>${esc(h.fenster.name)}</b> <span class="dim">(Prognose)</span>` : "");
   const ueber = h.ueber ? ` · darüber ${esc(h.ueber.name)} (Chasseral ${h.ueber.kn} kn)` : "";
-  el.querySelector(".wbtoday").innerHTML = !ST.full && ST.h>0
+  el.querySelector(".wbtoday").innerHTML = ST.h>0
     ? `${esc(zeit(BILD.T))}: ${BILD.lage ? `<b>${esc(BILD.name)}</b>` : kaum() ? "kaum Wind" : "keine Lage erkennbar"} <span class="dim">· ${BILD.aus==="messung" ? "Messung fortgeschrieben" : BILD.aus==="wechsel" ? "Prognose sagt Wechsel" : "Prognose"}${BILD.lage && BILD.quote!=null ? `, stimmt ~${BILD.quote} %` : ""}</span>`
-    : !ST.full ? (hl ? `${wann}: ${lname} <span class="dim">${ueber ? ueber.slice(3)+" · " : "· "}${wie}${h.unsicher ? ", Chasseral fehlt" : ""}</span>`
-      : `<span class="dim">${esc(h.grund)}${h.unsicher ? " Chasseral misst nicht." : ""}</span>`)
-    : `<b>${esc(lageOf().name)}</b> <span class="dim">· Muster ${datum(DATA.von).replace(/\.\d{4}$/, ".")}–${datum(DATA.bis)}</span>`;
+    : hl ? `${wann}: ${lname} <span class="dim">${ueber ? ueber.slice(3)+" · " : "· "}${wie}${h.unsicher ? ", Chasseral fehlt" : ""}</span>`
+    : `<span class="dim">${esc(h.grund)}${h.unsicher ? " Chasseral misst nicht." : ""}</span>`;
   const rg = el.querySelector(".wbtime input"); if(rg){ if(+rg.value!==ST.h) rg.value = ST.h; rg.setAttribute("aria-valuetext", ST.h>0 ? zeit(BILD.T)+", Prognose" : "jetzt"); }
   el.querySelector(".wbtoday").dataset.quelle = h.quelle || "";
-  el.querySelectorAll(".wblagen button").forEach(c=>{ const on = c.dataset.t===ST.type, today = !ST.full && c.dataset.t===h.lage;
-    c.setAttribute("aria-pressed", on); c.classList.toggle("today", today);
-    c.setAttribute("aria-label", c.textContent.trim() + (today ? ", "+zurueck : "")); });
-  const l = lageOf(), V = varOf(), vb = el.querySelector(".wbvars");
-  vb.hidden = l.vars.length<2;
-  vb.innerHTML = l.vars.length<2 ? "" : l.vars.map(v=>`<button data-k="${v.key}" aria-pressed="${v.key===V.key}">${esc(v.label)}${v.status==="s"?" <i>Hypothese</i>":""}</button>`).join("");
-  vb.querySelectorAll("button").forEach(b2=>b2.addEventListener("click", ()=>{ ST.auto = false; ST.vk[l.id] = b2.dataset.k; update();
-    const again = el.querySelector(`.wbvars button[data-k="${b2.dataset.k}"]`); if(again) again.focus(); }));
+  const l = lageOf(), V = varOf();
   el.querySelectorAll(".wbviews button").forEach(b3=>b3.setAttribute("aria-pressed", b3.dataset.v===ST.view));
   mapEl.setAttribute("aria-label", !BILD.lage ? `Karte ${VIEWS[ST.view].name}: keine Lage erkannt, nur der Wind an den Stationen.` : `Karte ${VIEWS[ST.view].name}: ${BILD.art==="typisch" ? "typischer" : BILD.art==="modell" ? "vorhergesagter" : "an der Messung ausgerichteter"} Wind bei ${BILD.name||l.name}${l.vars.length>1 && !ST.h ? ", "+V.label : ""}${V.status==="s" ? ", geschätzt" : ""}. ${["ips","vin"].map(id=>{ const n = BILD.ref[id], t = typ(id), nm = id==="ips" ? "Ipsach " : "Vingelz ";
     if(BILD.art!=="typisch") return nm+(n ? (BILD.art==="modell" ? "Modell " : "gemessen ")+r0(n.kn)+" kn "+card(n.dir) : "ohne Wert");
     return nm+(t ? (t.m ? "" : "geschätzt ")+r0(t.kn)+" kn "+card(t.dir) : "ohne Wert"); }).join(", ")}.`);
-  const hb = el.querySelector(".wbhyb"); if(hb) hb.hidden = !hypFor().length;
-  const est = el.querySelector(".wbest"); est.textContent = BILD.art==="modell" ? "Prognose" : ST.full ? "Hypothese" : "geschätzt";
+  const est = el.querySelector(".wbest"); est.textContent = BILD.art==="modell" ? "Prognose" : "geschätzt";
   est.hidden = !(BILD.art==="modell" || (BILD.lage && V.status==="s"));
   el.querySelector(".wbthr").style.left = `calc(${Math.min(S.T, KN_MAX)/KN_MAX*100}% - 1px)`;
   el.querySelector(".wbthrt").textContent = `Strich: ${S.T} kn`;
@@ -768,26 +643,19 @@ function head(){
 function build(){
   const g = []; for(let s=0;s<=KN_MAX;s++) g.push(`${rgb(col(s))} ${s/KN_MAX*100}%`);
   el.innerHTML = `<div class="wbtoday"></div>
-    <div class="wblagen" role="group" aria-label="Windlage">${DATA.lagen.map(l=>{ const t = l.vars.reduce((n,v)=>n+(v.tage||0), 0);
-      return `<button class="chip" data-t="${l.id}">${esc(l.name)}<i>${t ? t+(t===1 ? " Tag" : " Tage") : "Hypothese"}</i></button>`; }).join("")}</div>
-    <div class="wbbar"><div class="wbseg wbvars" role="group" aria-label="Variante" hidden></div>
-      <button class="btn2 wbhyb" type="button" aria-pressed="true" hidden>Hypothesen</button>
-      <div class="wbseg wbviews" role="group" aria-label="Ausschnitt">${Object.keys(VIEWS).map(k=>`<button data-v="${k}">${VIEWS[k].name}</button>`).join("")}</div></div>
+    <div class="wbbar"><div class="wbseg wbviews" role="group" aria-label="Ausschnitt">${Object.keys(VIEWS).map(k=>`<button data-v="${k}">${VIEWS[k].name}</button>`).join("")}</div></div>
     <div class="wbmap" role="img"><div class="wbpan"><canvas></canvas><canvas></canvas><div class="wbbadges"></div></div><div class="wbtip"></div>
       <div class="wbest" hidden>geschätzt</div><div class="wbnote">Schematisch · Tippen zeigt den Wert</div>
       <button class="wbreset" type="button" hidden>Ganze Karte</button></div>
     <div class="wbtime"><input type="range" min="0" max="24" step="1" value="${ST.h}" aria-label="Vorspulen: Stunden ab jetzt">
       <div class="wbtl"><span>jetzt</span><span>+6 h</span><span>+12 h</span><span>+18 h</span><span>+24 h</span></div></div>
     <div class="wbleg"><span>kn</span><div class="wbscale"><div class="wbramp" style="background:linear-gradient(90deg,${g.join(",")})"></div>
-      <div class="wbticks">${[0,5,10,15,20,25,30,35].map(s=>`<span style="left:${s/KN_MAX*100}%">${s}</span>`).join("")}</div><div class="wbthr"></div></div><span class="wbthrt"></span></div>
-    <div class="note wbpanel" aria-live="polite"></div>`;
+      <div class="wbticks">${[0,5,10,15,20,25,30,35].map(s=>`<span style="left:${s/KN_MAX*100}%">${s}</span>`).join("")}</div><div class="wbthr"></div></div><span class="wbthrt"></span></div>`;
   mapEl = el.querySelector(".wbmap"); [base, flow] = mapEl.querySelectorAll("canvas"); bctx = base.getContext("2d"); fctx = flow.getContext("2d");
-  el.querySelectorAll(".wblagen button").forEach(b=>b.addEventListener("click", ()=>{ ST.auto = false; ST.type = b.dataset.t; update(); }));
   el.querySelectorAll(".wbviews button").forEach(b=>b.addEventListener("click", ()=>{ Z = null; ST.view = b.dataset.v; try{ localStorage.setItem(V_KEY, ST.view); }catch(e){} update(); }));
   el.querySelector(".wbtime input").addEventListener("input", e=>{ ST.h = +e.target.value; update(); });
   const tip = el.querySelector(".wbtip"); let tt;
   zoomen();
-  el.querySelector(".wbhyb").addEventListener("click", e=>{ ST.hyp = !ST.hyp; e.currentTarget.setAttribute("aria-pressed", ST.hyp); badges(); panelHtml = ""; panel(); });
   el.querySelector(".wbreset").addEventListener("click", e=>{ e.stopPropagation(); Z = null; update(); });
   mapEl.addEventListener("click", e=>{
     if(Date.now()-gesteEnde < 400) return;
@@ -886,8 +754,6 @@ function update(){
   if(!DATA){
     /* nach einem Fehler frühestens nach einer Minute erneut versuchen (beim nächsten Auffrischen) */
     if(!LOADING && Date.now()-FAILED > 60000){ LOADING = true;
-      /* Hypothesen sind eine Zugabe: fehlen sie, zeigt die Karte das Muster ohne sie */
-      C.fetchHypothesen().then(j=>{ if(j && Array.isArray(j.hyp)){ HYP = j; if(DATA){ drawn = ""; update(); } } }).catch(()=>{});
       setTimeout(()=>C.fetchWindbild().then(j=>{ pruefe(j); DATA = j; build(); update(); })
         .catch(e=>{ FAILED = Date.now(); el.innerHTML = `<div class="note">Das Windbild ist gerade nicht abrufbar (${esc(e.message||"Fehler")}).</div>`; })
         .then(()=>{ LOADING = false; }), 0); }
@@ -895,10 +761,9 @@ function update(){
   }
   HEUTE = heute();
   const bekannt = id => id && DATA.lagen.some(l=>l.id===id);
-  if(ST.full || ST.h===0){
-    if(!ST.full && ST.auto && bekannt(HEUTE.lage)){ ST.type = HEUTE.lage; if(HEUTE.vk) ST.vk[HEUTE.lage] = HEUTE.vk; }
-    if(ST.full) BILD = {art:"typisch", lage:ST.type, ref:{}, name:lageOf().name};
-    else { const ref = liveRef(); BILD = {art:Object.keys(ref).length ? "live" : "typisch", lage:bekannt(HEUTE.lage) ? HEUTE.lage : null, ref, name:lageOf().name}; }
+  if(ST.h===0){
+    if(bekannt(HEUTE.lage)){ ST.type = HEUTE.lage; if(HEUTE.vk) ST.vk[HEUTE.lage] = HEUTE.vk; }
+    const ref = liveRef(); BILD = {art:Object.keys(ref).length ? "live" : "typisch", lage:bekannt(HEUTE.lage) ? HEUTE.lage : null, ref, name:lageOf().name};
   } else {
     const r = stunde(ST.h, HEUTE);
     if(bekannt(r.lage)){ ST.type = r.lage; if(r.vk) ST.vk[r.lage] = r.vk; }
@@ -909,19 +774,10 @@ function update(){
   const key = [BILD.art, BILD.lage, ST.type, varOf().key, ST.view, ST.h, refKey, isDark(), reduce(), Math.round(mapEl.getBoundingClientRect().width)].join("|");
   const zk = Z ? [Z.s.toFixed(3), Z.cx.toFixed(3), Z.cy.toFixed(3)].join("/") : "";
   const rs = el.querySelector(".wbreset"); if(rs) rs.hidden = !Z;
-  const nt = el.querySelector(".wbnote"); if(nt) nt.textContent = Z ? `Schematisch · ${Z.s<1 ? Z.s.toFixed(2) : Z.s.toFixed(1)}×` : ST.full ? "Typisches Muster · Tippen zeigt den Punkt" : "Schematisch · Tippen zeigt den Wert · Zoom mit zwei Fingern"; mapEl.classList.toggle("zoomed", !!Z);
+  const nt = el.querySelector(".wbnote"); if(nt) nt.textContent = Z ? `Schematisch · ${Z.s<1 ? Z.s.toFixed(2) : Z.s.toFixed(1)}×` : "Schematisch · Tippen zeigt den Wert · Zoom mit zwei Fingern"; mapEl.classList.toggle("zoomed", !!Z);
   if(key+"|"+zk!==drawn){ drawn = key+"|"+zk; requestAnimationFrame(()=>{ try{ fit(); setAnchors(); drawBase(); seed(); badges(); if(!G) zeige(); play(); }catch(e){ drawn = ""; } }); }
   else badges();
-  panel();
 }
-/* Startseite: nur die Lage von heute (ohne Filter, ohne Tabelle). Blatt «Erklärungen»: alle Lagen und Varianten mit Tabelle.
-   Zurück auf der Startseite gilt wieder die Lage von heute. */
-function mode(full){
-  Z = null; G = null;
-  ST.full = !!full; if(!ST.full) ST.auto = true;
-  el = el || $("#wb"); if(el) el.classList.toggle("wbfull", ST.full);
-  drawn = ""; update();
-}
-return {update, vorwahl, mischLage, mischKn, quote, mode, ausrichten, state:ST};
+return {update, vorwahl, mischLage, mischKn, quote, ausrichten};
 })();
 function wbUpdate(){ try{ WB.update(); }catch(e){ const b = $("#wb"); if(b) b.innerHTML = `<div class="note">Windbild: ${esc(e.message)}</div>`; } }

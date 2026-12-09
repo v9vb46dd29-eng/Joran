@@ -48,7 +48,6 @@ const MODELS = [
   {id:"icon_d2",             name:"ICON-D2",  note:"DWD 2 km"},
   {id:"meteofrance_arome_france_hd", name:"AROME", note:"Météo-France 1.3 km"}
 ];
-const ENS_IDS = ["icon_d2_eps","icon_d2"];
 
 const DIRS = [
   {id:"n",     name:"Nord",     a:340, b:20},
@@ -66,13 +65,13 @@ const LEVELS = ["unwahrscheinlich","knapp","möglich","wahrscheinlich","sehr wah
 const UPWIND = [
   {abk:"crm", name:"Cressier",  sys:["joran","w"],  f:0.85, role:"Jurasüdfuss, 10 km westlich", alt:431},
   {abk:"cha", name:"Chasseral", sys:["joran","n"],  f:1.15, role:"Jurakamm 1594 m, Höhenwind", alt:1594},
-  /* Joran zählt in Neuchâtel erst, wenn der Rückblick die Station als verlässlich ausweist (extraSys) */
+  /* Joran zählt in Neuchâtel erst, wenn eine Kalibrierung die Station als verlässlich ausweist (extraSys) */
   {abk:"neu", name:"Neuchâtel", sys:["w","s","joran"], f:0.85, role:"Neuenburgersee, 25 km SW", extraSys:["joran"]},
   {abk:"pay", name:"Payerne",   sys:["w","s","so"], f:0.8,  role:"Broyetal, 35 km SW"},
   {abk:"gre", name:"Grenchen",  sys:["bise","n"],   f:0.8,  role:"Jurasüdfuss, 15 km NO"},
   {abk:"wyn", name:"Wynau",     sys:["bise"],       f:0.75, role:"Aaretal, 40 km NO"},
   {abk:"mub", name:"Mühleberg", sys:["s","so"],     f:0.75, role:"Mittelland, 25 km S"},
-  /* Erweiterung für Joran. extra = zählt erst, wenn der Rückblick sie als verlässlich ausweist. */
+  /* Erweiterung für Joran. extra = zählt erst, wenn eine Kalibrierung sie als verlässlich ausweist (Modell v2, inaktiv). */
   {abk:"chm", name:"Chaumont",  sys:["joran","w"],  f:1.0,  role:"erster Jurakamm 1136 m, 25 km SW", extra:true},
   {abk:"cdf", name:"La Chaux-de-Fonds", sys:["joran","w"], f:0.7, role:"Jurahochfläche 1018 m, 30 km WNW", extra:true},
   /* Weiter westlich: Ein Front-Joran (dynamique) zieht mit der Kaltfront von West nach Ost und erreicht sie früher. Startwerte geschätzt. */
@@ -80,7 +79,7 @@ const UPWIND = [
   {abk:"brl", name:"La Brévine", sys:["joran","w"], f:0.7, role:"Jurahochtal 1042 m, 50 km W", extra:true},
   /* Taubenlöchler: abends fliesst Luft talabwärts durchs Vallon de St-Imier und die Taubenlochschlucht und kommt in der
      Bielerbucht aus Nord/Nordost an. In Courtelary weht sie entlang der Talachse aus WSW (eigener Stationssektor sec).
-     Kalibriert nur an Tagen, die im Rückblick als «Taubenlöchler» markiert sind. */
+     Kalibriert nur an Tagen, die in eval/truth.json als «Taubenlöchler» markiert sind. */
   {abk:"coy", name:"Courtelary", sys:["n","bise"], f:0.6, role:"Vallon de St-Imier 695 m, Talwind Richtung Taubenloch",
    extra:true, tl:true, sec:[220,280], hrs:[15,22]},
   /* Seestationen als Upwind (meteoBase, Werte aus der Seemessreihe, see = id in LAKE_X): West zieht der Seeachse entlang
@@ -98,12 +97,12 @@ const LAKE_LEVEL = ["crm","neu","gre","pay"];     /* für die Sturm-/Böenfront-
    Temperatursturz, sprunghaft zunehmender Mittelwind und kräftige Böen. Böenfaktor allein ist an Landstationen alltäglich. */
 const FRONT = {dT:3, jump:8, gust:30};
 const REGEL_E = {sector:[270,350], min:10, foil:12};
-/* Joran-Zutaten aus dem Modell: Hinweis, nicht kalibriert (siehe Methode) */
+/* Anzeichen für Joran aus dem Modell: Hinweis, noch nicht geprüft (siehe Methode) */
 const JORAN_X = {crestSector:[270,360], crest:12, dpRise:0.5, cape:500, bn:2};
 /* Joran-Typ eines Tages aus Messwerten (Erfahrungswerte, nicht kalibriert; siehe joranType) */
 const JTYP = {dp:1.5, dT:3, sw:8, swSec:[215,280], months:[5,8]};
 
-/* Fest für alle (Simon, 14.11.2026): Ein Tag zählt ab «wahrscheinlich» (Anzeige, Push, Rückblick); Sturm ab 35 kn Mittel
+/* Fest für alle (Simon, 14.11.2026): Ein Tag zählt ab «wahrscheinlich» (Anzeige und Push); Sturm ab 35 kn Mittel
    oder 45 kn Böen. merge() und sanitizeCfg() überschreiben ältere Werte aus users/*.json und dem Zwischenspeicher. */
 const FEST = {cut:3, maxMean:35, maxGust:45};
 /* «Noch kein Wind» steht erst, wenn die Modelle mindestens diese Stufe zeigen (2 = «möglich»). Nur Anzeige. */
@@ -111,6 +110,6 @@ const NKW_AB = 2;
 const DEF = {T:14, maxMean:FEST.maxMean, maxGust:FEST.maxGust, win:"abend", minH:1, dirs:{n:1,bise:1,so:1,s:1,w:1,joran:1}, spots:{vin:1,ips:1,mit:1},
   k:1, kDir:{}, cut:FEST.cut, st:{}, push:false, pushForecast:true, pushLive:true};
 
-return {SPOTS, JURA, CREST, BES, NEUP, LAKE, LAKE_X, LAKE_ALL, LAKE_KEEP_H, KN, MODELS, ENS_IDS, DIRS, WINS, LEVELS, UPWIND, TL,
+return {SPOTS, JURA, CREST, BES, NEUP, LAKE, LAKE_X, LAKE_ALL, LAKE_KEEP_H, KN, MODELS, DIRS, WINS, LEVELS, UPWIND, TL,
   LAKE_LEVEL, FRONT, REGEL_E, JORAN_X, JTYP, FEST, NKW_AB, DEF};
 });

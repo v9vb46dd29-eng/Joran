@@ -12,20 +12,15 @@ const SILOS = {
     dayLabel`,
   modell: "CAL MODEL modelOf HOEHE LAGE",
   see: "parseMeteobase mergeLake lakeRows lakeXNow seeStation lakeNow lakeDay LAKE_COVER lakeStorm",
-  prognose: "joranCheck lageTag evalHours evalDay levelOf windWindow summarize clsOf ensShare hoeheDay hoeheOk describe",
+  prognose: "joranCheck lageTag evalHours evalDay levelOf windWindow summarize clsOf hoeheDay hoeheOk describe",
   messung: `joranType isExtra frontCheck fresh ruleE stTs stTrust stRel isTrusted stSecFn upwindNow nowcast nochKeinWind
     lageHint chaWest lapseRate`,
-  kalibrierung: "contingency calibrate fitModel evOf isEv stationDayMax calibrateStation",
-  daten: `getJSON ortszeit fetchModel updateLake fetchLake fetchLakeNow fetchEnsemble fetchJura fetchHistory
-    fetchStation fetchStations fetchAll parseSMN fetchHoehe fetchWindbild fetchHypothesen fetchPunkt`,
+  kalibrierung: "fitModel evOf isEv stationDayMax calibrateStation",
+  daten: `getJSON ortszeit fetchModel updateLake fetchLake fetchLakeNow fetchJura fetchHistory
+    fetchStation fetchStations fetchAll parseSMN fetchHoehe fetchWindbild fetchPunkt`,
   einstellungen: "PUSH_FIELDS pushCfg sanitizeCfg cleanId",
 };
 const node = typeof module!=="undefined" && module.exports;
-/* Übergang von v18: Eine Seite aus dem Zwischenspeicher lädt diese Datei noch ohne Silos. Einmal neu laden holt die neue Seite. */
-if(!node && !root.Joran && root.location && root.sessionStorage){
-  let once = false; try{ once = !root.sessionStorage.getItem("joran.neu"); root.sessionStorage.setItem("joran.neu", "1"); }catch(e){}
-  if(once) root.location.reload();
-}
 const api = {};
 Object.keys(SILOS).forEach(s=>{
   const silo = node ? require("./core/"+s+".js") : root.Joran && root.Joran[s];

@@ -1,6 +1,6 @@
 /* Joran — Oberfläche «see». Karten «Am See jetzt»: Messung Vingelz und Ipsach, darunter die weiteren Seestationen.
    Klassisches Skript: teilt sich die Namen mit den anderen Dateien unter app/. Reihenfolge in index.html:
-   basis, see, live, einstellungen, push, rueckblick, windbild, start. Aufbau und Regeln: ARCHITEKTUR.md */
+   basis, see, live, einstellungen, push, windbild, start. Aufbau und Regeln: ARCHITEKTUR.md */
 "use strict";
 function ago(t){ const m = Math.round((Date.now()-t)/60000); return m<1 ? "gerade" : m<60 ? `vor ${m} min` : `vor ${Math.floor(m/60)} h ${m%60} min`; }
 function spark(rows){

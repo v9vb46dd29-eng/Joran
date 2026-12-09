@@ -1,6 +1,6 @@
 /* Joran — Oberfläche «start». Abläufe und Start: Daten holen und auffrischen, Zwischenspeicher, Bedienelemente verdrahten, erste Anzeige. Muss als letzte Datei geladen werden.
    Klassisches Skript: teilt sich die Namen mit den anderen Dateien unter app/. Reihenfolge in index.html:
-   basis, see, live, einstellungen, push, rueckblick, windbild, start. Aufbau und Regeln: ARCHITEKTUR.md */
+   basis, see, live, einstellungen, push, windbild, start. Aufbau und Regeln: ARCHITEKTUR.md */
 "use strict";
 /* Refresh: Modelle und ALLE Messstationen (Upwind + See) frisch laden, erst dann auswerten */
 function liveStatus(){
@@ -15,7 +15,7 @@ let BUSY = false;
    die Messungen (Stationen, See) werden bei jedem Refresh immer frisch geholt. */
 const M_KEY = "joran.models.v1", M_MAX = 20*60000;
 function loadMCache(){ try{ const c = JSON.parse(localStorage.getItem(M_KEY)); if(c && c.models){ c.mt = new Date(c.mt); return c; } }catch(e){} return null; }
-function saveMCache(){ try{ localStorage.setItem(M_KEY, JSON.stringify({models:D.models, err:D.err, ens:D.ens, jura:D.jura, hoehe:D.hoehe, mt:D.mt})); }catch(e){} }
+function saveMCache(){ try{ localStorage.setItem(M_KEY, JSON.stringify({models:D.models, err:D.err, jura:D.jura, hoehe:D.hoehe, mt:D.mt})); }catch(e){} }
 let rT = null;
 /* Während des Ladens keine neue Bewertung aus halben Daten: alter Stand bleibt ausgegraut, nur der Fortschritt zählt hoch.
    Die Seekacheln (reine Messwerte) dürfen sofort erscheinen. */
@@ -29,9 +29,9 @@ async function run(full){
   if(!D){ const c = loadMCache(); D = c ? Object.assign(c, {stations:{}, at:new Date()}) : null; }
   const needModels = full!==false && (!D || Date.now()-D.mt > M_MAX);
   const first = !D;
-  if(!D){ D = {models:{}, err:{}, ens:null, jura:null, hoehe:null, stations:{}, mt:new Date(0), at:new Date()}; $("#now").innerHTML = `<div class="skel">Modelle und Messwerte werden geholt …</div>`; }
+  if(!D){ D = {models:{}, err:{}, jura:null, hoehe:null, stations:{}, mt:new Date(0), at:new Date()}; $("#now").innerHTML = `<div class="skel">Modelle und Messwerte werden geholt …</div>`; }
   else if(!$("#now .verdict")){ try{ renderLive(); }catch(e){} }   /* letzter Stand aus dem Speicher, ausgegraut */
-  DONE = 0; TOTAL = 2 + (needModels ? MODELS.length + 3 : 0);
+  DONE = 0; TOTAL = 2 + (needModels ? MODELS.length + 2 : 0);
   if(!first) progress();
   const jobs = [
     C.fetchStations().then(st=>{ D.stations = st; D.at = new Date(); }).then(renderSoon, renderSoon),
@@ -40,7 +40,6 @@ async function run(full){
   const N = {models:{}, err:{}};
   if(needModels){
     jobs.push(...MODELS.map(m=>C.fetchModel(m).then(x=>{ N.models[m.id] = x; }).catch(e=>{ N.err[m.id] = e.message||"Fehler"; }).then(renderSoon)));
-    jobs.push(C.fetchEnsemble().then(x=>{ D.ens = x; delete D.err.ens; }).catch(e=>{ D.err.ens = e.message||"Fehler"; }).then(renderSoon));
     jobs.push(C.fetchJura().then(x=>{ D.jura = x; }).catch(()=>{}).then(renderSoon));
     jobs.push(C.fetchHoehe().then(x=>{ D.hoehe = x; }).catch(()=>{}).then(renderSoon));
   }
@@ -48,7 +47,7 @@ async function run(full){
     await Promise.allSettled(jobs);
     if(needModels){
       /* Modelle nur ersetzen, wenn der neue Lauf nicht schlechter ist; sonst alten Stand behalten und Fehler zeigen */
-      if(Object.keys(N.models).length >= Object.keys(D.models).length || Date.now()-D.mt > 3*3600e3){ D.models = N.models; D.err = Object.assign({}, N.err, D.err.ens?{ens:D.err.ens}:{}); D.mt = new Date(); }
+      if(Object.keys(N.models).length >= Object.keys(D.models).length || Date.now()-D.mt > 3*3600e3){ D.models = N.models; D.err = Object.assign({}, N.err); D.mt = new Date(); }
       else Object.assign(D.err, N.err);
       saveMCache();
     }
@@ -63,32 +62,11 @@ async function run(full){
     BUSY = false;
   }
 }
-async function runHist(){
-  const b = $("#hgo"); b.disabled = true; b.textContent = "Lade Archiv …";
-  const N = {models:{}, err:{}, days:45};
-  await Promise.allSettled(MODELS.map(m=>C.fetchHistory(m, N.days).then(x=>N.models[m.id]=x).catch(e=>N.err[m.id]=e.message||"Fehler")));
-  H = N;
-  if(!Object.keys(H.models).length) $("#hout").innerHTML = `<div class="note bad">Das Prognosearchiv ist nicht erreichbar: ${esc(Object.values(H.err).join("; "))}</div>`;
-  else renderHist();
-  b.disabled = false; b.textContent = "Rückblick neu laden";
-}
-async function runStations(){
-  const sg = $("#sgo"); if(sg){ sg.disabled = true; sg.textContent = "Lade Stationsarchiv …"; }
-  const N = {rows:{}, err:{}};
-  /* Seestationen (see) haben kein Archiv bei SwissMetNet: Sie werden mit eval/measure.cjs aus dem Seearchiv geprüft */
-  UPWIND.filter(up=>up.see).forEach(up=>{ N.err[up.abk] = "Seestation, wird aus dem Seearchiv geprüft"; });
-  await Promise.allSettled(UPWIND.filter(up=>!up.see).map(up=>C.fetchStation(up.abk, "h", "recent").then(r=>N.rows[up.abk]=r).catch(e=>N.err[up.abk]=e.message||"Fehler")));
-  HS = N; renderHist();
-}
-
 /* ================= Start ================= */
 function debounce(f, ms){ let t; return ()=>{ clearTimeout(t); t = setTimeout(f, ms); }; }
 $("#go").addEventListener("click", run);
-$("#hgo").addEventListener("click", runHist);
 $("#thr").addEventListener("input", e=>{ S.T = +e.target.value; $("#thrNum").innerHTML = `${S.T}<span>kn</span>`; });
-$("#thr").addEventListener("input", debounce(()=>{ saveS(); if(D) renderLive(); if(H) renderHist(); renderPush(); }, 120));
-$("#kSl").addEventListener("input", e=>{ S.k = +e.target.value; $("#kVal").textContent = S.k.toFixed(2); });
-$("#kSl").addEventListener("change", ()=>{ saveS(); renderAll(); });
+$("#thr").addEventListener("input", debounce(()=>{ saveS(); if(D) renderLive(); renderPush(); }, 120));
 $("#reset").addEventListener("click", ()=>{ const p = S.push; S = C.merge(null); S.push = p; saveS(); renderAll(); });
 /* Darstellung: Automatisch → Hell → Dunkel */
 const TH_KEY = "joran.theme.v1";
@@ -122,15 +100,10 @@ const openSheet = () => openDlg(sheet), closeSheet = () => closeDlg(sheet);
   d.addEventListener("close", ()=>{ if(!sheet.open && !info.open) document.body.style.overflow = ""; });
   d.addEventListener("click", e=>{ if(e.target===d) closeDlg(d); });
 });
-/* Die Karte zieht beim Öffnen ins Blatt «Erklärungen» und zeigt dort alle Lagen mit Filtern; beim Schliessen kommt sie zurück
-   auf die Startseite und zeigt wieder die Lage von heute. */
 function openInfo(k){
   if(k!=null && k!==""){ SEL = +k; if(D) renderLive(); }
-  const wb = $("#wb"); if(wb) $("#wbSlot").appendChild(wb);
   openDlg(info); info.querySelector(".shb").scrollTop = 0;
-  WB.mode(true);
 }
-info.addEventListener("close", ()=>{ const wb = $("#wb"); if(wb) $("#wbHome").appendChild(wb); WB.mode(false); });
 $("#menu").addEventListener("click", openSheet);
 $("#done").addEventListener("click", closeSheet);
 info.querySelector(".done").addEventListener("click", ()=>closeDlg(info));

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Joran — Messung des Prognosemodells gegen die Seemessung. Derselbe Befehl misst jeden Stand.
 
-   Wahrheit: Archiv der Seestationen Vingelz/Ipsach (archive/JJJJ-MM-TT.json im Repo und im Branch «live»), foilbar nach
+   Wahrheit: Archiv der Seestationen Vingelz/Ipsach (archive/JJJJ-MM-TT.json im Branch «live»), foilbar nach
    core.lakeDay (Zeitfenster und Mindestdauer aus den Einstellungen, Schwelle T als Parameter). eval/truth.json überstimmt die
    automatische Wahrheit; jede Abweichung wird ausgewiesen.
    Modell: Das Live-Signal der App wird in 10-min-Schritten nachgespielt (core.nowcast, Push-Bedingung wie push/check.cjs,
@@ -89,7 +89,7 @@ function loadArchive(dirs, useGit){
   const src = [], files = {};
   const add = (name, txt, where) => { try{ src.push(JSON.parse(txt)); files[name] = where; }
     catch(e){ console.error(`Archiv ${where}/${name}: nicht lesbar — übersprungen`); } };
-  [path.join(ROOT,"archive")].concat(dirs||[]).forEach(dir=>{
+  (dirs||[]).forEach(dir=>{
     if(!fs.existsSync(dir)) return;
     fs.readdirSync(dir).filter(f=>DAYF.test(f)).forEach(f=>add(f, fs.readFileSync(path.join(dir,f),"utf8"), path.relative(ROOT,dir)||dir));
   });

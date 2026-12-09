@@ -1,14 +1,12 @@
 /* Joran — Seemessung (alle Seestationen, C.LAKE_ALL) zusätzlich als eine Datei pro Tag ablegen: Branch «live», archive/JJJJ-MM-TT.json.
    Liest lake.json dieses Laufs und die bisherigen Tagesdateien aus origin/live, ergänzt nur die betroffenen Tage und
    schreibt den neuen Archiv-Baum (git tree) nach ARCHIVE_TREE. Der Schritt «Messreihe veröffentlichen» hängt ihn ein.
-   Jeder Fehler bricht nur das Archivieren ab: Dann bleibt der bisherige Archiv-Baum unverändert, der Push-Lauf läuft weiter.
-   Startbestand: Tagesdateien im Ordner archive/ des Repos, die im Branch «live» noch fehlen. */
+   Jeder Fehler bricht nur das Archivieren ab: Dann bleibt der bisherige Archiv-Baum unverändert, der Push-Lauf läuft weiter. */
 "use strict";
-const fs = require("fs"), path = require("path"), {execFileSync} = require("child_process");
+const fs = require("fs"), {execFileSync} = require("child_process");
 const C = require("../core.js");
 
 const git = (args, input) => execFileSync("git", args, {encoding:"utf8", input, stdio:["pipe","pipe","pipe"], timeout:20000});
-const DAY = /^\d{4}-\d{2}-\d{2}\.json$/;
 
 /* Reine Funktion: Zeilen einer Station aus alter Tagesdatei und lake.json vereinigen (Zeitstempel eindeutig) */
 function mergeDay(prev, lake, day){
@@ -43,9 +41,7 @@ function main(){
     try{ tree = git(["rev-parse","-q","--verify",base+":archive"]).trim(); }catch(e){}
     if(tree) git(["ls-tree", tree]).split("\n").filter(Boolean).forEach(l=>{ old[l.split("\t")[1]] = l; });
   }
-  const repoDir = path.join(__dirname, "..", "archive");
-  const seed = fs.existsSync(repoDir) ? fs.readdirSync(repoDir).filter(f=>DAY.test(f) && !old[f]) : [];
-  const days = [...new Set(lakeDays(lake).concat(seed.map(f=>f.slice(0,10))))].sort();
+  const days = lakeDays(lake);
   const lines = Object.assign({}, old);
   let changed = 0;
   for(const day of days){
@@ -55,8 +51,6 @@ function main(){
       /* vorhandene Datei muss lesbar sein, sonst bleibt sie unangetastet */
       try{ prev = JSON.parse(git(["cat-file","blob",old[f].split(/\s+/)[2]])); }
       catch(e){ console.log(`Archiv: ${f} nicht lesbar — bleibt unverändert.`); continue; }
-    } else if(seed.includes(f)){
-      try{ prev = JSON.parse(fs.readFileSync(path.join(repoDir, f), "utf8")); }catch(e){ prev = null; }
     }
     const next = mergeDay(prev, lake, day);
     if(old[f] && nRows(next)===nRows(prev)) continue;          /* nichts Neues */
