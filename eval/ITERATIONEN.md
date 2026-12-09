@@ -951,6 +951,9 @@ Aus der App entfernt:
   Push mit Faktor 1, ohne Richtungsfaktoren und mit den Startwerten der Stationen (`loadS` setzt `k:1, kDir:{}, st:{}`).
   Werte, die eine ältere Version gespeichert hat, wirken nicht mehr.
 - Ensemble (`fetchEnsemble`, `ensShare`, `ENS_IDS`): ein Abruf weniger bei jedem Laden.
+- Einstellungen: Nur noch Schwelle und Zeitfenster sind einstellbar. «Windrichtungen, die zählen», «Spots» und
+  «Mindestdauer» sind weg; die App hält alle Richtungen, alle drei Spots und 1 Stunde fest (`loadS`), wie Simons Push
+  in `users/simon.json`. Der Kern rechnet weiter mit `dirs`, `spots` und `minH`.
 - Push für andere: Anmeldung per Issue, Verwaltung, `push/users.cjs`, `joran-users.yml`, Issue-Vorlage. Push gibt es
   nur für Simon (`users/simon.json`). `push/check.cjs` rechnet unverändert, es übergibt `fetchAll` nur kein `ens:false` mehr.
 - Altlasten: Reload-Hack aus v18 in `core.js`; Startarchiv `archive/` im Repo samt Code in `push/archive.cjs` und
@@ -965,6 +968,8 @@ Texte:
 - «Messung gegen Modell» heisst «Stimmen die Modelle gerade?». Der Text sagt, dass bei zwei Spots der Mittelwert zählt
   und woher die Zahlen kommen.
 - Höhenwind: Höhe, Zeitfenster und Modell genannt; klarer, wann der Wind bis auf den See kommt; als Hinweis gekennzeichnet.
+- «Kein Modell zeigt Wind aus deinen Richtungen» heisst «Kein Modell zeigt Wind im Zeitfenster». Die Methode nennt die
+  drei Spots und dass ein Modell trifft, wenn es mindestens 1 Stunde am Stück die Schwelle erreicht.
 - Methode ohne das Entfernte.
 
 Nachweis, alles gegen origin/main 88d4180:
@@ -979,4 +984,4 @@ Nachweis, alles gegen origin/main 88d4180:
   veraltet (Wingreis und St-Blaise als Spots in See und Region; der Test war deshalb auf origin/main rot) und sind nachgeführt.
 - Ganze App im Browser, hell und dunkel, mit Einstellungen, Push und Erklärungen: keine Konsolenfehler.
 
-Umfang: 36 Dateien, 315 Zeilen neu, 1096 Zeilen weg (`app/windbild.js` 927 → 783 Zeilen).
+Umfang: 36 Dateien, 333 Zeilen neu, 1114 Zeilen weg (`app/windbild.js` 927 → 783 Zeilen).

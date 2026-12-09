@@ -25,7 +25,7 @@ funktionieren. Seine Hypothesen prüft er mit Auswertungen unter `eval/` (zum Be
 ## Product Purpose
 
 Joran sagt voraus, ob es am Bielersee (Vingelz, Ipsach, Seemitte) genug Wind zum Wingfoilen gibt: heute, morgen und
-an den nächsten Tagen, nach der Schwelle, den Windrichtungen, den Spots und dem Zeitfenster jeder Person.
+an den nächsten Tagen, nach Schwelle und Zeitfenster.
 
 Joran verbindet drei Quellen:
 

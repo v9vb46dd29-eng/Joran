@@ -18,9 +18,11 @@ function arrow(dir){
 const winTxt = w => w ? `${w.from}–${w.to} Uhr` : "";
 
 /* ================= Speicher ================= */
-/* Modellfaktor und Stationsschwellen gibt es in der App nicht mehr (v49): wie der Push immer Faktor 1 und die Startwerte */
+/* Einstellbar sind seit v49 nur Schwelle und Zeitfenster. Alles andere hat den Startwert wie im Push: Faktor 1,
+   Startwerte der Stationen, alle Windrichtungen, alle drei Spots, mindestens 1 Stunde */
 function loadS(){ let s; try{ s = C.merge(JSON.parse(localStorage.getItem(S_KEY))); }catch(e){ s = C.merge(null); }
-  return Object.assign(s, {k:1, kDir:{}, st:{}}); }
+  const d = C.merge(null);
+  return Object.assign(s, {k:1, kDir:{}, st:{}, dirs:d.dirs, spots:d.spots, minH:d.minH}); }
 function saveS(){ try{ localStorage.setItem(S_KEY, JSON.stringify(S)); }catch(e){} }
 function repoFromURL(){
   const h = location.hostname, p = location.pathname.split("/").filter(Boolean);

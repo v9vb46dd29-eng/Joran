@@ -27,7 +27,7 @@ function renderLive(){
 /* Eine Zeile Prognose: Zeit · Stärke Richtung · Modelle */
 function progLine(s){
   if(s.level<0) return "Keine Modelldaten für diesen Tag.";
-  if(!s.top) return "Kein Modell zeigt Wind aus deinen Richtungen.";
+  if(!s.top) return "Kein Modell zeigt Wind im Zeitfenster.";
   return [s.win ? winTxt(s.win) : `stärkster um ${s.top.hr} Uhr`, `${r0(s.top.v)} kn ${card(s.top.d)}`, `${s.hits}/${s.n} Modell${s.n>1?"e":""}`].join(" · ");
 }
 /* Eine Zeile Upwind: nur die Stationen, die ein Signal geben */
@@ -185,7 +185,7 @@ function verdictHTML(cur, hour, nc){
     why = s.win ? `Ab ${S.T} kn von ${winTxt(s.win)}${s.win.consensus?"":" (nur einzelne Modelle)"}. ` : "";
     if(s.level===1) why += `Kein Modell hält ${S.T} kn lange genug, das stärkste liegt höchstens 3 kn darunter. `;
     why += `${s.hits} von ${s.n} Modellen treffen. Stärkstes: ${r0(s.top.v)} kn ${dn?dn.name:card(s.top.d)} in ${spotName(s.top.spot)} um ${s.top.hr} Uhr (${s.topM.name}).`;
-  } else why = "Kein Modell zeigt Wind aus deinen Richtungen.";
+  } else why = "Kein Modell zeigt Wind im Zeitfenster.";
   if(s.n===1) why += " Nur ein Modell reicht so weit, die Aussage ist unsicher.";
   basis = cur.ab!=null ? `Prognose für den Rest des Tages (ab ${cur.ab} Uhr), ${WINS[S.win][2]}` : `Prognose, ${WINS[S.win][2]}`;
   const vt = vorbeiTxt(cur, hour), whyM = why;

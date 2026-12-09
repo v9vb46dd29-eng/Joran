@@ -61,14 +61,7 @@
           <div class="sl"><input type="range" id="thr" min="10" max="30" step="1" value="14" aria-label="Schwelle in Knoten">
           <div class="scale"><span>10</span><span>15</span><span>20</span><span>25</span><span>30</span></div></div></div>
       </div>
-      <div class="it"><div class="lab">Windrichtungen, die zählen</div><div class="chips" id="setDir"></div></div>
-      <div class="it"><div class="lab">Spots<small>Es reicht, wenn einer die Schwelle erreicht</small></div><div class="chips" id="setSpot"></div></div>
-    </div>
-
-    <h2>Prognose</h2>
-    <div class="grp">
       <div class="it"><div class="lab">Zeitfenster</div><div class="chips" id="setWin"></div></div>
-      <div class="it"><div class="lab">Mindestdauer über der Schwelle</div><div class="chips" id="setMin"></div></div>
     </div>
 
     <h2>Mehr</h2>
@@ -93,7 +86,7 @@
     <div id="detail"><div class="skel">Noch keine Daten.</div></div>
     <h2>Methode und Quellen</h2>
     <div class="note meth">
-<p><b>Prognose.</b> Vier Wettermodelle rechnen den Wind über dem See (ICON-CH1, ICON-CH2, ICON-D2, AROME). Je Stunde zählt der stärkste deiner Spots.</p>
+<p><b>Prognose.</b> Vier Wettermodelle rechnen den Wind über dem See (ICON-CH1, ICON-CH2, ICON-D2, AROME). Je Stunde zählt der stärkste der drei Spots (Vingelz, Ipsach, Seemitte). Ein Modell trifft, wenn es im Zeitfenster mindestens 1 Stunde am Stück deine Schwelle erreicht.</p>
 <p><b>Wie sicher?</b> Ein Modell «trifft», wenn es deine Schwelle im Zeitfenster lange genug hält. «Sehr wahrscheinlich»: mindestens drei Viertel der Modelle treffen (und mindestens zwei). «Wahrscheinlich»: die Hälfte. «Möglich»: eines. «Knapp»: keines hält die Schwelle lange genug, aber das stärkste liegt höchstens 3 kn darunter. Ein Tag zählt ab «wahrscheinlich»: Erst dann kommt der Push am Vortag. Ab übermorgen rechnet nur noch ICON-CH2.</p>
 <p><b>Wann?</b> Angezeigt werden die Stunden, in denen mindestens die Hälfte der Modelle deine Schwelle erreicht. Gibt es keine, zählen Stunden mit einem einzelnen Modell («nur einzelne Modelle»).</p>
 <p><b>Am See jetzt.</b> Messwerte von Vingelz und Ipsach (meteoBase.ch), alle 10 Minuten. Ist deine Schwelle erreicht, werden Windzahl und Verlauf der Kachel blau. Im Tagesdiagramm stehen die Messwerte als Punkte.</p>

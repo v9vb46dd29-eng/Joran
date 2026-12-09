@@ -85,6 +85,11 @@ ihm dient, ist bis zur Überprüfung stehen geblieben. Wird dabei **nichts** dav
   `kalibrierung`, und `--fit` in `eval/measure.cjs`.
 - Die Einstellungen `k`, `kDir` und `st` (`DEF`, `merge`, `sanitizeCfg`, `kFor`, `users/simon.json`) und in
   `app/basis.js` das Erzwingen von Faktor 1.
+- Die Einstellungen `dirs`, `spots` und `minH`: In der App seit v49 fest auf alle Richtungen, alle drei Spots und
+  1 Stunde (`app/basis.js`). Im Kern hängen daran `dirOn`, die Filter in `core/prognose.js`, `core/see.js` und
+  `core/messung.js`, `PUSH_FIELDS` und `sanitizeCfg`; in eval die Variante «Nachmittag ohne West» in `eval/gleich.cjs`.
+  Am besten im selben Umbau wie der Punkt davor, weil beide `DEF`, `merge` und `sanitizeCfg` ändern. `DIRS` bleibt,
+  es beschreibt die Windsektoren.
 - Die Erweiterungsstationen, die erst mit einer Kalibrierung zählen (`extra`: Chaumont, La Chaux-de-Fonds,
   Bullet/La Frétaz, La Brévine, Courtelary; `extraSys` Joran in Neuchâtel), wenn sie bis dahin nicht verlässlich sind.
 
