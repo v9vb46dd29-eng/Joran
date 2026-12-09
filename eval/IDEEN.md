@@ -27,8 +27,8 @@ betrachten. Daraus soll später eine Aussage je Spot werden («Joran kommt, Ipsa
 
 **Vorgehen:** `node eval/joran.cjs --bis JJJJ-MM-TT` laufen lassen (nur Tage, die nicht zum Holdout gehören), Episoden nach
 Typ trennen (`core.joranType`), je Typ den mittleren Verlauf von Richtung und Stärke für Vingelz und Ipsach bilden. Erst
-danach eine Hypothese für das Modell formulieren und durch den Build-Review-Loop schicken. Markierungen im Rückblick
-(`sys:Tag` = `joran`, `jtyp:Tag`) helfen bei der Zuordnung.
+danach eine Hypothese für das Modell formulieren und durch den Build-Review-Loop schicken. Markierungen in `eval/truth.json`
+(`sys:Tag` = `joran`, `jt:Tag`) helfen bei der Zuordnung.
 
 ## Bieler Bucht: Joran-Äste, Taubenloch und Seewind (Simon, 12.11.2026)
 
@@ -121,8 +121,8 @@ liefert derzeit keine Werte; Faoug am Murtensee (faoug.meteobase.ch) wäre eine 
    - Drehende Winde: Zu welchen Lagen und Tageszeiten gehören die Phasen mit stark verschiedenen Richtungen? Sind sie
      kurz (Übergang zwischen zwei Lagen) oder halten sie Stunden (eigenes Muster der Bucht)?
 
-In der App (seit v41) stehen die Hypothesen auf der Musterkarte im Blatt «Erklärungen», bei der Lage, zu der sie gehören. Daten:
-`data/hypothesen.json` (Wege, Urteil, Befund); nach jeder Auswertung dort nachführen.
+Die Hypothesen stehen nur hier und werden mit `node eval/bucht.cjs` geprüft. Von v41 bis v48 zeigte die App sie auf einer
+Musterkarte; seit v49 nicht mehr (Einfachheit).
 
 Visualisiert in der Karte «Wind in der Bieler Bucht» (Artefakt in Claude), Joran mit Varianten Abend- und Front-Joran,
 Nordlage mit Weg durchs Taubenloch, Thermik mit Seewind am Tag und Landwind am Abend (geschätzt).

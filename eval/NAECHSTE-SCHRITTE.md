@@ -1,7 +1,7 @@
 # Nächste Schritte
 
-Stand 11.11.2026 (v19), Windbild nachgeführt am 14.11.2026 (v36). Verlauf und Zahlen: `eval/ITERATIONEN.md`. Ideen: `eval/IDEEN.md`.
-Übergabe für einen neuen Chat: `eval/UEBERGABE-v35.md`.
+Stand 11.11.2026 (v19), Windbild nachgeführt am 14.11.2026 (v36), App aufgeräumt am 9.12.2026 (v49). Verlauf und Zahlen:
+`eval/ITERATIONEN.md`. Ideen: `eval/IDEEN.md`.
 
 ## Was läuft
 
@@ -34,8 +34,8 @@ Stand 11.11.2026 (v19), Windbild nachgeführt am 14.11.2026 (v36). Verlauf und Z
 6. H3 und H4 an den neuen Tagen prüfen: Hat die Kopplung einen foilbaren Abend gesperrt? Hält der Faktor auf 850 hPa?
    Die Zeile «H3/H4 je Block» zeigt, was die Daten je Block hergeben.
 7. Vor dem PR: `node eval/aufbau.cjs` und `node eval/selftest.cjs`. Version in `index.html` an allen Stellen hochzählen.
-8. `node eval/bucht.cjs` laufen lassen und die Tabelle zu H-B1 bis H-B8 in `eval/IDEEN.md` nachführen. Befund, Urteil
-   und Stand auch in `data/hypothesen.json` übernehmen: Die Musterkarte im Blatt «Erklärungen» zeichnet sie ein.
+8. `node eval/bucht.cjs` laufen lassen und die Tabelle zu H-B1 bis H-B8 in `eval/IDEEN.md` nachführen (Befund, Urteil,
+   Stand). Die App zeigt die Hypothesen seit v49 nicht mehr.
 9. `node eval/windbild.cjs --pruefen` laufen lassen: rechnet `data/windbild.json` für die Sektion «Windbild» neu (nach
    Schritt 2, damit der neue Holdout ungelesen bleibt) und vergleicht mit `eval/schichten.cjs`. Die Datei kommt in den PR.
    Hat eine Lage aus der Vorlage (`eval/windbild.vorlage.json`, «fest») inzwischen genug Tage, dort eine Regel eintragen.
@@ -48,7 +48,7 @@ Stand 11.11.2026 (v19), Windbild nachgeführt am 14.11.2026 (v36). Verlauf und Z
     (13.11.2026: 2,5 h)? Erkennt «max(Mischung, Modell)» an Ipsach ab 12 kn mindestens so viele Stunden wie das Modell?
 12. `node eval/regel-e.cjs`, danach `node eval/joran-prognose.cjs`. Das zweite Skript hängt die Läufe von ICON-CH2 an
     `eval/data/joran_prognose.json` an. Das Archiv der API reicht nur 92 Tage zurück: spätestens alle drei Monate laufen
-    lassen, sonst entsteht eine Lücke. Joran-Typ aus den Markierungen (`jt:` im Rückblick) mit `joranType` vergleichen.
+    lassen, sonst entsteht eine Lücke. Joran-Typ aus den Markierungen (`jt:` in `eval/truth.json`) mit `joranType` vergleichen.
 13. `node eval/lage-faktor.cjs` und `node eval/lage-faktor.cjs --fest` (vorher `eval/data/prognose_vortag.json` und
     `stunde_prognose.json` neu laden): Lage-Faktor (`core.LAGE`, inaktiv). Recall darf in keiner Zeile sinken, auch
     nicht bei den Einstellungen der Nutzer (Stand 14.11.: bei 13 kn, Fenster Tag, geht der 2.11. verloren). Ist Südost
@@ -68,9 +68,27 @@ Stand 11.11.2026 (v19), Windbild nachgeführt am 14.11.2026 (v36). Verlauf und Z
     die Spots dort mit eigener Wahrheit prüfen (Entscheid Simon). Die Messung führt Erlach
     und Twann als Upwind-Stationen (`extra`, Werte aus dem Seearchiv). Prüfen: Vorlauf und Fehlalarme bei West (Erlach,
     Twann) und beim Front-Joran (Twann). Mörigen in `eval/bucht.cjs` aufnehmen (Biel Hafen und Nidau Strandbad sind seit v48 drin) (H-B1 Ast b Richtung Nidau,
-    H-B3, H-B7). Mit genug Tagen auch in `eval/windbild.cjs` als gemessene Stützpunkte (`pt` in `LAKE_X`), dann erscheinen
-    sie auf der Musterkarte. Ob eine Seestation je als Wahrheit zählt (heute nur Vingelz und Ipsach), entscheidet Simon.
+    H-B3, H-B7). Mit genug Tagen auch in `eval/windbild.cjs` als gemessene Stützpunkte (`pt` in `LAKE_X`), dann stützen
+    sie das Windbild. Ob eine Seestation je als Wahrheit zählt (heute nur Vingelz und Ipsach), entscheidet Simon.
 18. Bericht mit Tabelle je Seestation und je Upwind-Station, PR auf `main`, nicht mergen.
+
+## Aufräumen nach der Überprüfung (ab 28.12.2026)
+
+Seit v49 rechnet die App wie der Push mit Faktor 1 und den Startwerten der Stationen. Das Modell v2 und alles, was nur
+ihm dient, ist bis zur Überprüfung stehen geblieben. Wird dabei **nichts** davon aktiviert, kann weg (mit
+`node eval/gleich.cjs --erlaubt …` und `node eval/measure.cjs` vor und nach dem Umbau):
+
+- `MODEL` mit Stationsfaktoren, H3 (Kopplung) und H4 (Höhenwind in der Prognose) in `core/modell.js`, dazu `modelOf`,
+  `modelF` und `hoeheOk` sowie die Zweige dafür in `core/messung.js` und `core/prognose.js`.
+- `LAGE` (Lage-Faktor), `lageTag` und `eval/lage-faktor.cjs`; in `app/live.js` die Notiz «Lage-Faktor».
+- `CAL` (Recall-Regel), `fitModel`, `calibrateStation`, `stationDayMax`, `isEv`, `evOf`, also das ganze Silo
+  `kalibrierung`, und `--fit` in `eval/measure.cjs`.
+- Die Einstellungen `k`, `kDir` und `st` (`DEF`, `merge`, `sanitizeCfg`, `kFor`, `users/simon.json`) und in
+  `app/basis.js` das Erzwingen von Faktor 1.
+- Die Erweiterungsstationen, die erst mit einer Kalibrierung zählen (`extra`: Chaumont, La Chaux-de-Fonds,
+  Bullet/La Frétaz, La Brévine, Courtelary; `extraSys` Joran in Neuchâtel), wenn sie bis dahin nicht verlässlich sind.
+
+Wird ein Teil aktiviert (zum Beispiel Modell v2 nur für West), bleibt genau dieser Teil, der Rest kann trotzdem weg.
 
 ## Windbild: offen nach v35 (Simon, 14.11.2026: «für später»)
 
@@ -99,9 +117,9 @@ Ziel von Simon: die Prognose kurzfristig schlagen, Kette Messung → Regeln → 
 |---|---|---|
 | Modell v2 für West aktivieren | 10 West-Abende (heute 4) | Ende Dezember 2026 |
 | Bise: eigener Faktor, Fehlalarme senken | 10 Bise- oder Nord-Abende (heute 1) | Sommer 2027 |
-| Lage-Faktor aktivieren (`core.LAGE`, `node eval/lage-faktor.cjs`): Bise senkt Seemitte, Nordlage hebt Ipsach | Recall in jeder Zeile und jeder Nutzer-Einstellung unverändert (heute nicht erfüllt: 2.11. bei 13 kn, Tag); Nordlage 10 Tage (heute 2). Vor der Aktivierung Kammprognose überall übergeben: Push-Lauf (`fetchAll` mit `jura`), Rückblick, `calibrate` | offen |
+| Lage-Faktor aktivieren (`core.LAGE`, `node eval/lage-faktor.cjs`): Bise senkt Seemitte, Nordlage hebt Ipsach | Recall in jeder Zeile und jeder Nutzer-Einstellung unverändert (heute nicht erfüllt: 2.11. bei 13 kn, Tag); Nordlage 10 Tage (heute 2). Vor der Aktivierung Kammprognose überall übergeben: Push-Lauf (`fetchAll` mit `jura`) | offen |
 | Joran: Faktoren, H3 im Sommer prüfen, Drehung Vingelz/Ipsach (`node eval/joran.cjs`) | 10 Joran-Episoden (heute 1) | Juni bis Juli 2027 |
-| Taubenlöchler | Markierungen `tl:` im Rückblick und Abende mit Nord/Bise am See | offen |
+| Taubenlöchler | Markierungen `tl:` in `eval/truth.json` und Abende mit Nord/Bise am See | offen |
 | Bieler Bucht: Joran-Äste, Taubenloch, Nordlage, Seewind (H-B1 bis H-B8 in `eval/IDEEN.md`, `node eval/bucht.cjs`) | Joran-Episoden je Typ, Nordlage-Abende, Seemessung im Sommer | Sommer 2027 |
 | Joran in der Prognose: Kamm-Schwelle und Druckzeichen kalibrieren (`node eval/joran-prognose.cjs`) | 15–20 Abende mit Regel E im Archiv der Läufe (heute 7) | Sommer 2027 |
 | Südost: eigene Werte am See statt der Schätzung (heute 3 Tage) | 4 Tage Südost auf dem Chasseral | laufend |
@@ -111,8 +129,8 @@ Ziel von Simon: die Prognose kurzfristig schlagen, Kette Messung → Regeln → 
 
 - Entschieden am 11.11.2026: Die Regel «10 Ereignistage» gilt je Windsystem einzeln. Simon hat den Entscheid delegiert;
   er lässt sich jederzeit umstossen. Aktiviert wird weiterhin nur über einen PR und Simons «merge».
-- Markierungen im Rückblick ablegen: «Fürs Modell speichern» (mit Token) schreibt `eval/truth.json`. Sie gehen der
-  automatischen Wahrheit vor. Vor allem Joran- und Taubenlöchler-Abende helfen.
+- Markierungen ablegen: Simon nennt foilbare Tage, Claude trägt sie in `eval/truth.json` ein (Format in
+  `eval/README.md`). Sie gehen der automatischen Wahrheit vor. Vor allem Joran- und Taubenlöchler-Abende helfen.
 
 ## Technische Restpunkte
 

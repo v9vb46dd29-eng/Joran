@@ -27,16 +27,15 @@ Baseline (Standard: Branch `baseline-2026-11-10`). `--offline` nutzt nur den Cac
 - **Seemessung:** Die Action «Joran Push» legt Vingelz und Ipsach als `archive/JJJJ-MM-TT.json` im Branch `live` ab
   (`push/archive.cjs`), seit v47 (29.11.2026) auch Biel Hafen, Mörigen, Twann und Erlach (`LAKE_X`). Die Wahrheit
   kommt weiter nur aus Vingelz und Ipsach. Erlach und Twann sind zudem Upwind-Stationen (`see` in `UPWIND`): Das Skript
-  liest ihre Reihen aus dem Archiv statt von SwissMetNet. Das Skript liest das Archiv aus der lokalen Kopie von `origin/live` und aus `archive/`.
+  liest ihre Reihen aus dem Archiv statt von SwissMetNet. Das Skript liest das Archiv aus der lokalen Kopie von `origin/live` (weitere Ordner mit `--archive`).
   Das Archiv beginnt am 15.10.2026. meteoBase gibt keine älteren Werte frei (Diagrammdaten nur 24 h und mit Schlüssel
   geschützt). Vor dem 16.10.2026 gibt es deshalb keine Wahrheit [OFFEN].
 - **Upwind-Stationen:** SwissMetNet, 10-min-Werte (`t_recent` ab 1.1. des Jahres und `t_now`). Das Skript holt sie selbst und
   speichert sie in `eval/cache/` (nicht im Repo).
-- **Markierungen:** `eval/truth.json` im Format von «Markierungen kopieren» (`"JJJJ-MM-TT":"y"|"n"|"k"`, `"tl:JJJJ-MM-TT":1`,
+- **Markierungen:** `eval/truth.json` im Format `"JJJJ-MM-TT":"y"|"n"|"k"`, `"tl:JJJJ-MM-TT":1`,
   `"sys:JJJJ-MM-TT":"joran"|"w"|…`). Sie überstimmen die automatische Wahrheit, jede Abweichung wird ausgewiesen.
-  Die Datei fehlt im Repo, bisher gilt nur die automatische Wahrheit. Ablegen: im Rückblick «Fürs Modell speichern»
-  (mit Token, schreibt `eval/truth.json` ins Repo) oder «Markierungen kopieren» und den Text als Datei ablegen. Das
-  Skript prüft die Einträge und meldet, was es nicht verwendet.
+  Die Datei fehlt im Repo, bisher gilt nur die automatische Wahrheit. Ablegen: Simon nennt die Tage, Claude trägt sie
+  ein (die App hat seit v49 keinen Rückblick mehr). Das Skript prüft die Einträge und meldet, was es nicht verwendet.
 - **Modellprognosen:** nicht gemessen. Die Prognose-Stufe der App (Open-Meteo) liesse sich über die Previous Runs API
   nachspielen; am 10.11.2026 war das Tageskontingent von Open-Meteo erschöpft [OFFEN].
 
@@ -76,7 +75,7 @@ Ausgabe zeigt den Stand je System.
 
 ### Grenze der Stufe und Push am Vortag (seit 14.11.2026)
 
-Ein Tag zählt fest ab «wahrscheinlich» (`FEST.cut` in `core/konstanten.js`), für Anzeige, Push am Vortag und Rückblick.
+Ein Tag zählt fest ab «wahrscheinlich» (`FEST.cut` in `core/konstanten.js`), für Anzeige und Push am Vortag.
 Eine Änderung an der Stufe oder an dieser Grenze wird angenommen, wenn gilt:
 
 1. **Live (hart):** Der Recall des Live-Pushs («Wind kommt», «Am See erreicht») sinkt bei keiner Schwelle (12, 13, 14 kn)
@@ -90,4 +89,4 @@ Eine Änderung an der Stufe oder an dieser Grenze wird angenommen, wenn gilt:
 Vorrang bleibt: Ein verpasster Abend wiegt schwerer als ein Fehlalarm. Neu zählt, ob der Abend am Ende verpasst wird,
 nicht nur, ob ihn die Prognose vom Vortag ankündigt.
 
-Iterationen und Reviewer-Entscheide: `eval/ITERATIONEN.md`. Entscheide des Laufs vom 16.10.2026: `eval/REVIEW.md`.
+Iterationen und Reviewer-Entscheide: `eval/ITERATIONEN.md`.

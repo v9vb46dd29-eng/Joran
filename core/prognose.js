@@ -1,5 +1,5 @@
-/* Joran — Silo «prognose». Modellprognose auswerten: Stunden und Tage je Modell, Stufe über alle Modelle, Ensemble,
-   Joran-Zutaten, Höhenwind (H4), Text der Prognose-Nachricht.
+/* Joran — Silo «prognose». Modellprognose auswerten: Stunden und Tage je Modell, Stufe über alle Modelle,
+   Anzeichen für Joran, Höhenwind (H4), Text der Prognose-Nachricht.
    Hängt ab von: konstanten, helfer, modell. Aufbau und Regeln: ARCHITEKTUR.md */
 (function(root, make){
   const dep = n => typeof module!=="undefined" && module.exports ? require("./"+n+".js") : root.Joran[n];
@@ -33,7 +33,7 @@ function hoeheOk(hd, St){
   return hd.coupled && hd.v>=P.f*St.T;
 }
 
-/* Ein Modell (oder Ensemble-Mitglied), ein Tag: stärkster aktiver Spot pro Stunde */
+/* Ein Modell, ein Tag: stärkster aktiver Spot pro Stunde */
 function evalHours(spots, day, St, h0, h1){
   const hours = []; let any = false, capeMax = 0;
   for(let hr=h0; hr<=h1; hr++){
@@ -124,14 +124,7 @@ function summarize(modelSpots, day, St, kamm, opt){
   return res;
 }
 const clsOf = (lv, St) => lv<0 ? 0 : lv>=St.cut ? (lv>=4?4:3) : lv>=2 ? 2 : lv===1 ? 1 : 0;
-function ensShare(ens, day, St, ab){
-  if(!ens) return null;
-  let n = 0, hit = 0;
-  ens.members.forEach(sp=>{ const e = evalDay(sp, day, St, ab); if(e){ n++; if(e.hit) hit++; } });
-  return n ? {n, hit} : null;
-}
-
-/* Joran-Zutaten für einen Tag (ab 14 Uhr bis Fensterende): NW-Strömung auf Kammhöhe,
+/* Anzeichen für Joran an einem Tag (ab 14 Uhr bis Fensterende): NW-Strömung auf Kammhöhe,
    steigendes Druckgefälle Jura → See, Gewitterneigung. Reiner Hinweis, verändert die Stufe nicht. */
 function joranCheck(J, day, St, capeMax){
   if(!J) return null;
@@ -165,6 +158,6 @@ function describe(s, St){
   return `${r0(s.top.v)} kn ${dn?dn.name:card(s.top.d)}, ${w}, bester Spot ${spotName(s.top.spot)} (${s.hits} von ${s.n} Modellen ≥ ${St.T} kn)`;
 }
 
-return {hoeheDay, hoeheOk, lageTag, evalHours, evalDay, levelOf, windWindow, summarize, clsOf, ensShare, joranCheck,
+return {hoeheDay, hoeheOk, lageTag, evalHours, evalDay, levelOf, windWindow, summarize, clsOf, joranCheck,
   describe};
 });

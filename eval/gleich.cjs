@@ -10,7 +10,7 @@
      --erlaubt …    öffentliche Namen, deren Quelltext sich mit Absicht geändert hat. Sie fallen nur aus dem
                     Quelltextvergleich; rechnen sie anders, meldet der Verhaltensteil das weiterhin.
    Grenzen: Innere Helfer werden nur über ihr Verhalten erfasst, nicht über ihren Quelltext. Nicht aufgerufen werden der
-   Datenabruf samt Parsern, joranCheck, ensShare, calibrate und joranType. Die Daten enthalten bisher nur West und Bise,
+   Datenabruf samt Parsern, joranCheck und joranType. Die Daten enthalten bisher nur West und Bise,
    Joran-Zweige werden kaum erreicht. Wer dort umbaut, prüft zusätzlich von Hand.
    Braucht den Cache aus eval/measure.cjs und das Archiv (git fetch origin live). Der Holdout wird nicht gelesen.
    Ende mit Fehlercode 1, sobald etwas abweicht. */

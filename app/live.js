@@ -1,6 +1,6 @@
-/* Joran — Oberfläche «live». Startseite: «Wind kommt?» und die nächsten 4 Tage, je kurz. Blatt «Erklärungen»: Tagesauswahl, Urteil mit Begründung, Diagramm, Warnungen, Messung gegen Modell, Joran-Zutaten, Höhenwind, Modelle im Detail, Upwind-Stationen, Quellen und Diagnose.
+/* Joran — Oberfläche «live». Startseite: «Wind kommt?» und die nächsten 4 Tage, je kurz. Blatt «Erklärungen»: Tagesauswahl, Urteil mit Begründung, Diagramm, Warnungen, Modelle gegen Messung, Anzeichen für Joran, Höhenwind, Modelle im Detail, Upwind-Stationen, Quellen und Diagnose.
    Klassisches Skript: teilt sich die Namen mit den anderen Dateien unter app/. Reihenfolge in index.html:
-   basis, see, live, einstellungen, push, rueckblick, windbild, start. Aufbau und Regeln: ARCHITEKTUR.md */
+   basis, see, live, einstellungen, push, windbild, start. Aufbau und Regeln: ARCHITEKTUR.md */
 "use strict";
 /* Startseite: «Wind kommt?» (heute, nach dem Zeitfenster morgen) und die nächsten 4 Tage, je kurz.
    Alles Ausführliche steht im Blatt «Erklärungen» (#detail). */
@@ -10,7 +10,6 @@ function renderLive(){
   days.forEach(x=>{
     const r = x.k===0 ? ab : undefined;
     x.s = summarize(D.models, x.day, S, D.jura, {ab:r});
-    x.ens = x.k<=1 ? ensShare(D.ens, x.day, S, r) : null;
     /* Restprognose: dazu die Prognose fürs ganze Zeitfenster, für den Satz «Erwartet war …» */
     if(r!=null){ x.ab = r; x.full = summarize(D.models, x.day, S, D.jura); }
   });
@@ -44,7 +43,7 @@ function sigLine(nc, live, h0, k){
   return "Kein Upwind-Signal";
 }
 /* Restprognose für heute: Ab Fensterbeginn zählen nur die Stunden ab der laufenden (v33). Vorher und nach dem Fenster das
-   ganze Fenster. Nur Anzeige: Push, Rückblick und Messung rechnen das ganze Fenster. */
+   ganze Fenster. Nur Anzeige: Push und Messung rechnen das ganze Fenster. */
 const restAb = hour => { const [w0,w1] = WINS[S.win]; return hour>=w0 && hour<=w1 ? hour : undefined; };
 /* Stärkster Modellwind (bester Spot, aktive Richtung) in den Stunden from bis to−1 */
 function fensterMax(day, from, to){
@@ -152,10 +151,9 @@ function renderDetail(days, hour, nc){
 
   h += `<details class="sub"><summary>Quellen und Diagnose</summary><div class="chips">`;
   MODELS.forEach(m=>{ const d = D.err[m.id]; h += `<span class="chip ${d?"fail":"ok"}">${m.name}${d?": "+esc(d):""}</span>`; });
-  h += `<span class="chip ${D.ens?"ok":"fail"}">Ensemble${D.ens?" ("+D.ens.members.length+" Läufe)":": "+esc(D.err.ens||"fehlt")}</span>`;
   C.LAKE_ALL.forEach(L=>{ const ok = LK && LK.st[L.id] && LK.st[L.id].rows.length; h += `<span class="chip ${ok?"ok":"fail"}">${L.name}${ok?"":": nicht abrufbar"}</span>`; });
   UPWIND.filter(s=>!s.see).forEach(s=>{ const d = D.stations[s.abk]; h += `<span class="chip ${d&&!d.err?"ok":"fail"}">${s.name}${d&&d.err?": "+esc(d.err):""}</span>`; });
-  h += `<span class="chip ${D.jura?"ok":"fail"}">Joran-Zutaten</span><span class="chip ${D.hoehe?"ok":"fail"}">Höhenwind</span></div>`;
+  h += `<span class="chip ${D.jura?"ok":"fail"}">Anzeichen für Joran</span><span class="chip ${D.hoehe?"ok":"fail"}">Höhenwind</span></div>`;
   h += `<div class="chips" style="margin-top:10px">
     <a class="chip" href="https://www.windguru.cz/56996" target="_blank" rel="noopener">Windguru</a>
     <a class="chip" href="https://www.meteoschweiz.admin.ch/service-und-publikationen/applikationen/niederschlag.html" target="_blank" rel="noopener">Radar</a></div>`;
@@ -188,7 +186,6 @@ function verdictHTML(cur, hour, nc){
     if(s.level===1) why += `Kein Modell hält ${S.T} kn lange genug, das stärkste liegt höchstens 3 kn darunter. `;
     why += `${s.hits} von ${s.n} Modellen treffen. Stärkstes: ${r0(s.top.v)} kn ${dn?dn.name:card(s.top.d)} in ${spotName(s.top.spot)} um ${s.top.hr} Uhr (${s.topM.name}).`;
   } else why = "Kein Modell zeigt Wind aus deinen Richtungen.";
-  if(cur.ens) why += ` Ensemble: ${cur.ens.hit} von ${cur.ens.n} Läufen erreichen die Schwelle.`;
   if(s.n===1) why += " Nur ein Modell reicht so weit, die Aussage ist unsicher.";
   basis = cur.ab!=null ? `Prognose für den Rest des Tages (ab ${cur.ab} Uhr), ${WINS[S.win][2]}` : `Prognose, ${WINS[S.win][2]}`;
   const vt = vorbeiTxt(cur, hour), whyM = why;
@@ -240,7 +237,6 @@ function modelTable(cur){
   h += `</table></div>`;
   if(cur.s.lage){ const f = C.LAGE.f[cur.s.lage]||{};
     h += `<div class="note">Lage-Faktor (${cur.s.lage==="nord"?"Nordlage":"Bise"} nach der Kammprognose): ${esc(Object.keys(f).filter(id=>f[id]!==1).map(id=>`${spotName(id)} × ${f[id]}`).join(", "))}.</div>`; }
-  if(cur.ens) h += `<div class="note">ICON-D2-Ensemble: <b>${cur.ens.hit} von ${cur.ens.n}</b> Läufen erreichen ${S.T} kn. ${cur.ens.hit/cur.ens.n>=0.5?"Die Läufe sind sich weitgehend einig.":cur.ens.hit>0?"Nur ein Teil der Läufe zeigt das Signal.":"Kein Lauf zeigt das Signal."}</div>`;
   return h;
 }
 
@@ -249,13 +245,13 @@ function warnings(cur){
   const cape = Math.max(0, ...s.ok.map(x=>x.e.capeMax||0));
   if(cape>=1000) w.push({short:"Gewitter möglich", text:`CAPE bis ${Math.round(cape)} J/kg: Gewitter möglich. Eine Böenfront zeigt sich an den Upwind-Stationen zuerst (Temperatursturz, Windsprung).`});
   const gMax = Math.max(0, ...s.ok.map(x=>x.e.top && x.e.top.g!=null ? x.e.top.g : 0));
-  if(gMax*S.k >= S.maxGust) w.push({short:`Böen bis ${r0(gMax*S.k)} kn`, text:`Böen bis ${r0(gMax*S.k)} kn möglich (mit Modellfaktor), ab der Sturmgrenze von ${S.maxGust} kn.`});
+  if(gMax >= S.maxGust) w.push({short:`Böen bis ${r0(gMax)} kn`, text:`Böen bis ${r0(gMax)} kn möglich, ab der Sturmgrenze von ${S.maxGust} kn.`});
   const tops = s.ok.filter(x=>x.e.top).map(x=>x.e.top.v);
   if(tops.length>1 && Math.max(...tops)-Math.min(...tops)>=6) w.push({short:"", text:`Modelle uneinig: ${r0(Math.max(...tops)-Math.min(...tops))} kn Spannweite.`});
   return w;
 }
 
-/* Abgleich: letzte Stunde gemessen am See vs. Modelle (gleicher Spot, gleiche Stunde) */
+/* Abgleich: Mittel der letzten Stunde am See gegen das Mittel der Modelle für die laufende Stunde (gleicher Spot) */
 function abgleich(day){
   const lk = C.lakeNow(LK, S).filter(x=>x.fresh && S.spots[x.L.id]);
   if(!lk.length) return "";
@@ -265,40 +261,46 @@ function abgleich(day){
     const meas = x.rows.filter(r=>Date.now()-r.t < 60*60000); if(!meas.length) return;
     const m = meas.reduce((a,r)=>a+r.mean,0)/meas.length;
     const mv = MODELS.map(md=>{ const sp = D.models[md.id] && D.models[md.id].find(z=>z.id===x.L.id); const i = sp && sp.idx[key];
-      return i!=null && sp.h.ws[i]!=null ? sp.h.ws[i]*C.kFor(sp.h.wd[i],S) : null; }).filter(v=>v!=null);
+      return i!=null && sp.h.ws[i]!=null ? sp.h.ws[i] : null; }).filter(v=>v!=null);
     if(!mv.length) return;
     const mm = mv.reduce((a,v)=>a+v,0)/mv.length;
     rows.push({n:x.L.name, m, mm, d:m-mm});
   });
   if(!rows.length) return "";
   const d = rows.reduce((a,r)=>a+r.d,0)/rows.length;
-  const txt = Math.abs(d)<2 ? "Die Modelle liegen gerade richtig." : d>0 ? `Am See weht es ${r0(d)} kn mehr als im Modell. Die Prognose für die nächsten Stunden eher höher lesen.` : `Am See weht es ${r0(-d)} kn weniger als im Modell. Die Prognose für die nächsten Stunden eher tiefer lesen.`;
-  return `<div class="note"><b>Messung gegen Modell, ${hr}–${hr+1} Uhr</b><br>${rows.map(r=>`${r.n}: gemessen ${r0(r.m)} kn, Modelle ${r0(r.mm)} kn`).join(" · ")}<br>${txt}</div>`;
+  /* bei zwei Spots zählt der Mittelwert: Das sagt der Text dazu */
+  const wo = rows.length>1 ? "Im Mittel der Spots" : "Am See";
+  const txt = Math.abs(d)<2 ? `${wo} weniger als 2 kn Unterschied: Die Prognose trifft gerade.`
+    : d>0 ? `${wo} weht es ${r0(d)} kn mehr, als die Modelle rechnen. Die Prognose für die nächsten Stunden eher etwas höher lesen.`
+    : `${wo} weht es ${r0(-d)} kn weniger, als die Modelle rechnen. Die Prognose für die nächsten Stunden eher etwas tiefer lesen.`;
+  return `<div class="note"><b>Stimmen die Modelle gerade?</b><br>${rows.map(r=>`${r.n}: gemessen ${r0(r.m)} kn, Modelle ${r0(r.mm)} kn`).join(" · ")}<br>${txt}
+    <small>Gemessen: Mittel der letzten Stunde. Modelle: Mittel der Modelle für ${hr} Uhr.</small></div>`;
 }
 function joranHTML(jc, cur, nc){
   const live = cur.k===0;
   const li = [];
-  li.push(`<li class="${jc.crestOk?"y":""}">Nordwest auf dem Chasseral: ${jc.crest?`${r0(jc.crest.v)} kn um ${jc.crest.hr} Uhr`:"nein"}${jc.crestOk?"":` <span class="dim">(nötig: ${C.JORAN_X.crest} kn)</span>`}</li>`);
-  li.push(`<li class="${jc.dpOk?"y":""}">Druck über dem Jura steigt: ${jc.rise!=null?`${jc.rise>=0?"+":""}${r1(jc.rise)} hPa seit Mittag`:"keine Angabe"}</li>`);
+  li.push(`<li class="${jc.crestOk?"y":""}">Wind aus West bis Nord auf dem Chasseral: ${jc.crest?`${r0(jc.crest.v)} kn um ${jc.crest.hr} Uhr`:"keiner"}${jc.crestOk?"":` <span class="dim">(zählt ab ${C.JORAN_X.crest} kn)</span>`}</li>`);
+  li.push(`<li class="${jc.dpOk?"y":""}">Auf dem Jura steigt der Druck gegenüber dem See: ${jc.rise!=null?`${jc.rise>=0?"+":""}${r1(jc.rise)} hPa seit Mittag`:"keine Angabe"}${jc.dpOk||jc.rise==null?"":` <span class="dim">(zählt ab +${C.JORAN_X.dpRise} hPa)</span>`}</li>`);
   if(live){
     const cdf = D.stations.cdf, neu = D.stations.neu;
     const lq = r => r && !r.err && r.rows.length ? r.rows[r.rows.length-1] : null;
     const a = lq(cdf), b = lq(neu);
     if(a && b && a.qff!=null && b.qff!=null && C.fresh(cdf.rows) && C.fresh(neu.rows))
-      li.push(`<li>Gemessen um ${hhmm(a.t)}: Druck Jura − See ${a.qff-b.qff>=0?"+":""}${r1(a.qff-b.qff)} hPa</li>`);
+      li.push(`<li>Gemessen um ${hhmm(a.t)}: In La Chaux-de-Fonds ist der Druck ${r1(Math.abs(a.qff-b.qff))} hPa ${a.qff>=b.qff?"höher":"tiefer"} als in Neuchâtel</li>`);
   }
-  if(jc.bn!=null) li.push(`<li class="${jc.bnOk?"y":""}">Kaltluft westlich des Juras: ${jc.bn>0?"+":""}${r1(jc.bn)} hPa um ${jc.bnHr} Uhr${jc.bnOk?"":` <span class="dim">(nötig: +${C.JORAN_X.bn} hPa)</span>`}</li>`);
+  if(jc.bn!=null) li.push(`<li class="${jc.bnOk?"y":""}">Kaltluft staut sich westlich des Juras: Druck in Besançon ${r1(Math.abs(jc.bn))} hPa ${jc.bn>=0?"höher":"tiefer"} als in Neuchâtel um ${jc.bnHr} Uhr${jc.bnOk?"":` <span class="dim">(zählt ab ${C.JORAN_X.bn} hPa höher)</span>`}</li>`);
   if(jc.storm) li.push(`<li class="w">Gewitter möglich: Joran kann als Böenfront kommen</li>`);
-  const hint = jc.bnOk ? `<br><b>Front-Joran möglich.</b> Er kommt von Westen; Bullet, La Brévine und Neuchâtel melden ihn zuerst.`
-    : jc.n===2 && cur.s.level<S.cut ? `<br><b>Beide Zeichen sind da, die Modelle zeigen wenig.</b> Abend-Joran wird oft unterschätzt: ab 16 Uhr die Messung beobachten.`
-    : jc.n===0 && cur.s.top && dirOf(cur.s.top.d) && dirOf(cur.s.top.d).id==="joran" ? `<br>Die Modelle zeigen Joran, die Zeichen fehlen. Eher vorsichtig sein.` : "";
-  return `<div class="note"><b>Joran-Zutaten</b> <span class="dim">(Hinweis)</span><ul class="ing">${li.join("")}</ul>${hint}</div>`;
+  const hint = jc.bnOk ? `<br><b>Front-Joran möglich.</b> Er kommt mit der Kaltfront von Westen; Bullet, La Brévine und Neuchâtel messen ihn zuerst.`
+    : jc.n===2 && cur.s.level<S.cut ? `<br><b>Wind auf dem Chasseral und Druckanstieg sind da, die Modelle zeigen aber wenig Wind am See.</b> Den Abend-Joran unterschätzen die Modelle oft: ab 16 Uhr die Messung beobachten.`
+    : jc.n===0 && cur.s.top && dirOf(cur.s.top.d) && dirOf(cur.s.top.d).id==="joran" ? `<br>Die Modelle zeigen Joran, aber weder Wind auf dem Chasseral noch Druckanstieg. Die Prognose eher vorsichtig lesen.` : "";
+  return `<div class="note"><b>Anzeichen für Joran</b> <span class="dim">(noch nicht geprüft)</span><br>Joran fällt vom Jura auf den See, die Modelle unterschätzen ihn oft. Diese Zeichen aus dem Modell ICON-CH2 sprechen für ihn; ein blauer Punkt heisst: Zeichen ist da.<ul class="ing">${li.join("")}</ul>${hint}
+    <small>Die Schwellen sind Erfahrungswerte, an der Seemessung noch nicht geprüft. Sie ändern die Bewertung nicht.</small></div>`;
 }
-/* Höhenwind auf 850 hPa und Schichtung: Hinweis zur Lage, ändert die Bewertung nicht */
+/* Höhenwind auf 850 hPa (rund 1500 m) und Schichtung, Mittel von 2 h vor dem Zeitfenster bis zu dessen Ende: Hinweis, ändert die Bewertung nicht */
 function hoeheHTML(cur){
   const hd = D.hoehe ? C.hoeheDay(D.hoehe, cur.day, S) : null; if(!hd) return "";
   const dn = hd.d!=null ? dirOf(hd.d) : null, wo = hd.d==null ? "Wind" : dn ? dn.name : card(hd.d);
-  let txt = hd.coupled==null ? "" : hd.coupled ? "Luft durchmischt: Der Wind kann bis auf den See." : "Luft stabil geschichtet: Der Wind bleibt eher oben.";
+  let txt = hd.coupled==null ? "" : hd.coupled ? "Die Luft ist durchmischt: Dieser Wind kann bis auf den See hinunterkommen." : "Die Luft ist stabil geschichtet: Dieser Wind bleibt eher oben, am See kommt weniger an.";
   if(hd.coupled && dn && dn.id==="bise") txt += " Bei Bise kommt am See oft viel weniger an.";
   if(hd.coupled && dn && dn.id==="w") txt += " Bei West hat Ipsach meist mehr als Vingelz.";
   let now = "";
@@ -307,9 +309,11 @@ function hoeheHTML(cur){
     const lp = C.lapseRate(D.stations, up, ref, new Date());
     /* die Messung nur nennen, wenn sie dem Modell widerspricht */
     const mix = lp!=null ? lp>=C.MODEL.kopplung.min : null;
-    if(mix!=null && hd.coupled!=null && mix!==hd.coupled) now = `<br><b>Die Messung zeigt es anders:</b> zwischen Cressier und Chasseral jetzt ${mix?"durchmischt":"stabil geschichtet"}.`;
+    if(mix!=null && hd.coupled!=null && mix!==hd.coupled) now = `<br><b>Die Messung zeigt es anders:</b> Zwischen Cressier und Chasseral ist die Luft jetzt ${mix?"durchmischt":"stabil geschichtet"}.`;
   }
-  return `<div class="note"><b>Höhenwind</b> <span class="dim">(1500 m, Hinweis)</span><br>${esc(wo)} ${r0(hd.v)} kn. ${txt}${now}</div>`;
+  const [w0, w1] = WINS[S.win];
+  return `<div class="note"><b>Höhenwind</b><br>In rund 1500 m: ${esc(wo)} ${r0(hd.v)} kn (${Math.max(0, w0-2)}–${w1} Uhr, Modell ICON-EU). ${txt}${now}
+    <small>Nur ein Hinweis, er ändert die Bewertung nicht.</small></div>`;
 }
 
 function chartHTML(day){
@@ -391,7 +395,6 @@ function stationsHTML(nc){
     h += `<div class="note${e.front.length?" bad":""}"><b>Joran-Regel E in Cressier:</b> ${e.ok?"ausgelöst":"nicht ausgelöst"}.
       ${e.ok?`Mittelwind über 30 min ${r1(e.mean30)} kn, gehalten seit ${e.since?hhmm(e.since):"–"}.`:`<ul>${e.fail.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`}</div>`;
   }
-  if(!Object.keys(S.st||{}).length) h += `<div class="note">Die Stationsschwellen sind Startwerte. Im Rückblick kannst du sie an deinen markierten Tagen kalibrieren.</div>`;
   return h;
 }
 

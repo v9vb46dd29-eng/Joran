@@ -1,6 +1,6 @@
 # Aufbau der App
 
-Stand v48 (29.11.2026). Joran kommt ohne Build und ohne Abhängigkeiten aus: GitHub Pages liefert die Dateien, wie sie im
+Stand v49 (9.12.2026). Joran kommt ohne Build und ohne Abhängigkeiten aus: GitHub Pages liefert die Dateien, wie sie im
 Repo liegen, die Action und die Auswertung laden denselben Rechenkern mit `require`.
 
 ## Wozu der Umbau
@@ -21,17 +21,17 @@ Reihenfolge ist die der Abhängigkeit: Ein Silo darf nur Silos brauchen, die wei
 
 | Silo | Aufgabe | braucht | Zeilen |
 |---|---|---|---|
-| `konstanten` | Spots, Seestationen (`LAKE` Vingelz und Ipsach, `LAKE_X` weitere, `LAKE_ALL`), Upwind-Stationen (auch Seestationen mit `see`), Windsysteme, Zeitfenster, Grenzwerte, Standard-Einstellungen | – | 116 |
+| `konstanten` | Spots, Seestationen (`LAKE` Vingelz und Ipsach, `LAKE_X` weitere, `LAKE_ALL`), Upwind-Stationen (auch Seestationen mit `see`), Windsysteme, Zeitfenster, Grenzwerte, Standard-Einstellungen | – | 115 |
 | `helfer` | Runden, Richtungen, Zeit in Europe/Zurich | konstanten | 42 |
 | `modell` | Parameter des Prognosemodells (Modell v2, H3, H4, Lage-Faktor `LAGE`), `MODEL.active`, `LAGE.active` | – | 67 |
 | `see` | Seemessung auswerten: Lage jetzt, Sturm, Wahrheit eines Tages (nur `LAKE`), weitere Seestationen jetzt (`lakeXNow`), Seestation als Upwind-Reihe (`seeStation`) | konstanten, helfer | 113 |
-| `prognose` | Modellprognose auswerten: Stufe, Ensemble, Joran-Zutaten, Höhenwind, Lage des Tages (`lageTag`), Restprognose für heute (`opt.ab`) | konstanten, helfer, modell | 170 |
+| `prognose` | Modellprognose auswerten: Stufe, Anzeichen für Joran, Höhenwind, Lage des Tages (`lageTag`), Restprognose für heute (`opt.ab`) | konstanten, helfer, modell | 163 |
 | `messung` | Live-Signal: Upwind-Regel, Regel E, Böenfront, Kopplung, `nowcast`, `nochKeinWind` | konstanten, helfer, modell, see | 195 |
-| `kalibrierung` | Parameter aus der Vergangenheit bestimmen (`fitModel`, Rückblick) | alle oben | 220 |
-| `daten` | Alles, was ins Netz geht (Open-Meteo, SwissMetNet, meteoBase, `data/windbild.json`, `data/hypothesen.json`); `ortszeit` stellt die Zeit der Open-Meteo-Reihen richtig | konstanten, see | 264 |
-| `einstellungen` | Push-Einstellungen prüfen (`users/<name>.json`) | konstanten, helfer | 38 |
+| `kalibrierung` | Parameter aus der Vergangenheit bestimmen: Modell v2 (`fitModel`) und Schwelle je Station (`calibrateStation`), beide nur für `eval/` und inaktiv bis zur Prüfung am 28.12.2026 | alle oben | 178 |
+| `daten` | Alles, was ins Netz geht (Open-Meteo, SwissMetNet, meteoBase, `data/windbild.json`); `ortszeit` stellt die Zeit der Open-Meteo-Reihen richtig | konstanten, see | 243 |
+| `einstellungen` | Push-Einstellungen prüfen (`users/simon.json`) | konstanten, helfer | 38 |
 
-`core.js` ist nur noch die Fassade. Sie führt die 108 öffentlichen Namen auf (80 Funktionen, 28 Konstanten) und fasst sie zu einem Objekt zusammen
+`core.js` ist nur noch die Fassade. Sie führt die 103 öffentlichen Namen auf (75 Funktionen, 28 Konstanten) und fasst sie zu einem Objekt zusammen
 (`JoranCore` im Browser, `require("./core.js")` in Node). `push/`, `eval/` und die Oberfläche kennen nur die Fassade.
 Für sie hat sich nichts geändert.
 
@@ -44,15 +44,14 @@ Jedes Silo hat denselben Rahmen aus fünf Zeilen. Er lädt die gebrauchten Silos
 
 | Datei | Inhalt | Zeilen |
 |---|---|---|
-| `app.css` | Darstellung (hell, dunkel, automatisch) | 373 |
-| `basis.js` | Kurzformen, Speicher im Browser, Gesamt-Rendern | 50 |
+| `app.css` | Darstellung (hell, dunkel, automatisch) | 313 |
+| `basis.js` | Kurzformen, Speicher im Browser (Modellfaktor fest 1, Stationsschwellen fest auf Startwert, wie im Push), Gesamt-Rendern | 44 |
 | `see.js` | Karten «Am See jetzt», darunter die Zeile der weiteren Seestationen (`renderLakeX`) | 76 |
-| `live.js` | Startseite: «Wind kommt?» und die nächsten 4 Tage, kurz. Für heute ab Fensterbeginn die Restprognose (`restAb`, `vorbeiTxt`). Blatt «Erklärungen»: Urteil mit Begründung, Diagramm, Hinweise, Stationen, Quellen | 408 |
+| `live.js` | Startseite: «Wind kommt?» und die nächsten 4 Tage, kurz. Für heute ab Fensterbeginn die Restprognose (`restAb`, `vorbeiTxt`). Blatt «Erklärungen»: Urteil mit Begründung, Diagramm, Hinweise («Stimmen die Modelle gerade?», «Anzeichen für Joran», «Höhenwind»), Stationen, Quellen | 409 |
 | `einstellungen.js` | Einstellungsblatt | 16 |
-| `push.js` | Push für mehrere Nutzer, Verwaltung, GitHub-API | 159 |
-| `rueckblick.js` | Tage markieren, kalibrieren, Markierungen ablegen | 114 |
-| `windbild.js` | Sektion «Windbild»: Karte der Bieler Bucht. Startseite: Lage von jetzt, an den Messungen ausgerichtet, Zahlen nur, wo gemessen wird (Chasseral in See und Bucht); Ausschnitt Region mit allen Upwind-Stationen und Mathod, Feld über der ganzen Region (live mit allen gemessenen Stationen als Stützpunkten, `regionRef`); La Neuveville in See und Region als Modellmittel (`fetchPunkt`, als «Modell» gekennzeichnet); weitere Spots ohne Messung (`SPOTS_KARTE`: Wingreis, St-Blaise; auf der Musterkarte auch La Neuveville) als Schätzung aus dem Feld (`spotsGeschaetzt`); erscheinen in jedem Ausschnitt, sobald sie im Bild sind; Lage von jetzt zuerst aus der Messung (Chasseral, bei schwachem Chasseral der See), dann aus der Prognose; bei einer Lage vom See (Chasseral schwach) daneben die abweichende Lage fürs Zeitfenster aus der Prognose («Abend: … (Prognose)»); Regler 24 h in drei Phasen: Messung führt (`FUEHRT`: Chasseral 2 h, nur See 0 h), dann Kombination, dann Prognose (`mischLage`, `mischKn`, `quote`). Zoom mit zwei Fingern, Trackpad oder Ctrl + Mausrad (`zoomen`, `Z`: Massstab und Mitte, `fit` zeichnet scharf neu), herauszoomen bis zur ganzen Region (`ZMIN`, Detailstufe `T.z` nach Massstab). Blatt «Erklärungen»: typisches Muster jeder Lage mit Filtern (`WB.mode`), ohne Live-Werte, nur die Messstationen aus `DATA.stationen` (`musterPos`, `messstationen`; neue Stationen erscheinen nach dem nächsten Lauf von `eval/windbild.cjs` von selbst), Varianten ohne Messung als «Hypothese»; weitere Seestationen (`LAKE_X`) ersetzen live ihren geschätzten Stützpunkt (`pt`, `liveRef`) und stehen mit Zahl in See und Bucht (`seeX`), Erlach und Twann in der Region als Upwind-Stationen; misst Wingreis oder La Neuveville, zeigt der Spot die Messung statt Schätzung oder Modell (`spotsGeschaetzt`, `neuvGemessen`); Hypothesen H-B1 bis H-B8 aus `data/hypothesen.json` als Pfeile und Kreise mit Urteil (`hypSchicht`, `hypListe`, Knopf «Hypothesen») | 927 |
-| `start.js` | Daten holen, auffrischen, Blätter Einstellungen und Erklärungen, Bedienelemente verdrahten | 166 |
+| `push.js` | Push für Simon: Stand aus `users/simon.json`, mit Token speichern und Testlauf, GitHub-API | 79 |
+| `windbild.js` | Sektion «Windbild»: Karte der Bieler Bucht auf der Startseite. Lage von jetzt, an den Messungen ausgerichtet, Zahlen nur, wo gemessen wird (Chasseral in See und Bucht); Ausschnitt Region mit allen Upwind-Stationen und Mathod, Feld über der ganzen Region (live mit allen gemessenen Stationen als Stützpunkten, `regionRef`); La Neuveville als Modellmittel (`fetchPunkt`, als «Modell» gekennzeichnet); weitere Spots ohne Messung (`SPOTS_KARTE`: Wingreis, St-Blaise) als Schätzung aus dem Feld (`spotsGeschaetzt`), sobald sie im Bild sind; Lage von jetzt zuerst aus der Messung (Chasseral, bei schwachem Chasseral der See), dann aus der Prognose; bei einer Lage vom See (Chasseral schwach) daneben die abweichende Lage fürs Zeitfenster aus der Prognose («Abend: … (Prognose)»); Regler 24 h in drei Phasen: Messung führt (`FUEHRT`: Chasseral 2 h, nur See 0 h), dann Kombination, dann Prognose (`mischLage`, `mischKn`, `quote`). Zoom mit zwei Fingern, Trackpad oder Ctrl + Mausrad (`zoomen`, `Z`: Massstab und Mitte, `fit` zeichnet scharf neu), herauszoomen bis zur ganzen Region (`ZMIN`, Detailstufe `T.z` nach Massstab). Weitere Seestationen (`LAKE_X`) ersetzen live ihren geschätzten Stützpunkt (`pt`, `liveRef`) und stehen mit Zahl in See und Bucht (`seeX`), Erlach und Twann in der Region als Upwind-Stationen; misst Wingreis oder La Neuveville, zeigt der Spot die Messung statt Schätzung oder Modell (`spotsGeschaetzt`, `neuvGemessen`) | 783 |
+| `start.js` | Daten holen, auffrischen, Blätter Einstellungen und Erklärungen, Bedienelemente verdrahten | 139 |
 
 Das sind klassische Skripte. Sie teilen sich ihre Namen und werden in dieser Reihenfolge geladen. Die Grenzen sind hier
 also Ordnung und keine Mauer: Eine Datei kann auf Funktionen einer anderen zugreifen.
@@ -66,7 +65,7 @@ also Ordnung und keine Mauer: Eine Datei kann auf Funktionen einer anderen zugre
 2. Nur `daten` geht ins Netz. Der Rechenkern kennt weder Seite noch Browser-Speicher.
 3. Action, Auswertung und Oberfläche brauchen nur die Fassade, nie ein Silo direkt.
 4. `index.html` lädt die Silos in der Reihenfolge der Fassade, danach `core.js`, danach `app/`, `start.js` zuletzt.
-5. Alle Dateien und die Kopfzeile tragen dieselbe Version (`?v=48`, «v48»). Bei jeder Änderung an allen Stellen
+5. Alle Dateien und die Kopfzeile tragen dieselbe Version (`?v=49`, «v49»). Bei jeder Änderung an allen Stellen
    gleich hochzählen, sonst mischt der Browser alte und neue Dateien.
 6. Nur `app/push.js` spricht mit der GitHub-API. Wetterdaten holt die Oberfläche nur über den Rechenkern.
 7. `MODEL.active` und `LAGE.active` sind `false`, bis Simon eine Aktivierung mergt.
@@ -84,7 +83,7 @@ also Ordnung und keine Mauer: Eine Datei kann auf Funktionen einer anderen zugre
 | Neue Datenquelle, anderer Abruf | `core/daten.js` |
 | Text oder Anzeige der Startseite und der Erklärungen | `app/live.js` |
 | Text «Methode und Quellen» | `index.html`, Blatt `#info` |
-| Rückblick, Markierungen | `app/rueckblick.js` |
+| Markierungen der Tage (Wahrheit für die Kalibrierung) | `eval/truth.json`, von Hand oder mit Claude |
 | Windbild: Karte, Vorwahl der Lage, Texte der Sektion | `app/windbild.js` |
 | Windbild: Zahlen und Stützpunkte je Lage | nie von Hand: `node eval/windbild.cjs` schreibt `data/windbild.json` |
 | Windbild: Texte, geschätzte Lagen, Faktoren der geschätzten Stützpunkte, Chasseral-Sektoren je Lage | `eval/windbild.vorlage.json` |
@@ -106,7 +105,7 @@ Zeile in der Fassade und ein `<script>` in `index.html`.
 | `node eval/lage-vorlauf.cjs` | Regler: Messung fortgeschrieben gegen Prognose und Mischregel, je Vorlauf; `--schreiben` legt die Quoten für `data/windbild.json` ab | bei Änderungen an `stunde()`, `mischLage()`, `mischKn()` und bei jeder Modellprüfung |
 | `node eval/kette.cjs` | Kette Messung → Regeln → Prognose: Lage von jetzt und Regler gegen die Prognose allein und gegen `origin/main`, je Quelle der Messung, Entwicklung, Holdout und danach getrennt; letzter Abschnitt: Abendlage neben der Lage vom See | bei Änderungen an `vorwahl()` (Reihenfolge), `mischLage()`, `FUEHRT` oder der Abendlage in `heute()` |
 | `node eval/windbild-stunde.cjs` | Lage je Stunde aus der Prognose (Regler) gegen die Messung auf dem Chasseral | bei Änderungen an `stunde()` oder `vorwahl()` und bei jeder Modellprüfung |
-| `python3 eval/windbild-test.py` | Sektion «Windbild» im Browser (390×844, hell und dunkel, künstliche Daten) | bei Änderungen an `app/windbild.js`; braucht Python-Playwright und Chrome |
+| `python3 eval/windbild-test.py` | Sektion «Windbild» im Browser (390×844, hell und dunkel, künstliche Daten) | bei Änderungen an `app/windbild.js`; braucht Python-Playwright und Chrome (Umgebungsvariable `CHROME`) |
 
 Ändert sich der Quelltext eines öffentlichen Namens mit Absicht, nennt man ihn: `node eval/gleich.cjs --erlaubt nowcast`.
 Rechnet er auch anders, meldet die Prüfung das weiterhin, und alles andere muss gleich bleiben. Ihre Grenzen stehen im
@@ -115,7 +114,7 @@ Kopf des Skripts: Datenabruf, Parser und Joran-Zweige deckt sie kaum ab.
 ## Bewusst nicht gemacht
 
 - **Kein Build, kein Bundler, kein TypeScript.** Die App läuft so, wie sie im Repo liegt, und das soll so bleiben. Der
-  Preis: Beim ersten Laden holt der Browser 21 Dateien statt 2. GitHub Pages liefert sie parallel und hält sie im
+  Preis: Beim ersten Laden holt der Browser 20 Dateien statt 2. GitHub Pages liefert sie parallel und hält sie im
   Zwischenspeicher. Fällt eine einzelne Datei aus, bleibt die Seite heute stumm stehen.
 - **Keine festen Grenzen in der Oberfläche.** Dafür bräuchte es Module mit `import`. Das lohnt sich erst, wenn die
   Oberfläche weiter wächst oder Tests bekommt.
@@ -125,7 +124,7 @@ Kopf des Skripts: Datenabruf, Parser und Joran-Zweige deckt sie kaum ab.
 
 ## Nächste Schritte, erst wenn sie gebraucht werden
 
-1. Eine sichtbare Meldung, wenn ein Skript nicht lädt. Bei 17 Skripten statt 2 ist ein Teilausfall wahrscheinlicher.
+1. Eine sichtbare Meldung, wenn ein Skript nicht lädt. Bei 18 Skripten statt 2 ist ein Teilausfall wahrscheinlicher.
 2. Reine Parser an einen Ort: `parseSMN` liegt in `daten`, `parseMeteobase` in `see`; `merge` gehört eher zu
    `einstellungen` als zu `helfer`.
 3. Die Push-Bedingung als eine Funktion im Silo `messung`, die Action und Messung gemeinsam brauchen. Dann misst die

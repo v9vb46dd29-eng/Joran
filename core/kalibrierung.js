@@ -1,6 +1,6 @@
-/* Joran — Silo «kalibrierung». Parameter aus der Vergangenheit bestimmen: Faktor der Prognose (Rückblick), Schwelle
-   je Station (Rückblick), Modell v2 aus der Seemessung (fitModel, nur eval/). Braucht die App im Betrieb nicht für
-   Push und Bewertung.
+/* Joran — Silo «kalibrierung». Parameter aus der Vergangenheit bestimmen: Schwelle je Station (calibrateStation) und
+   Modell v2 aus der Seemessung (fitModel). Beides nur für eval/, inaktiv bis zur Prüfung am 28.12.2026
+   (eval/NAECHSTE-SCHRITTE.md). Braucht die App im Betrieb nicht.
    Hängt ab von: konstanten, helfer, modell, see, prognose, messung. Aufbau und Regeln: ARCHITEKTUR.md */
 (function(root, make){
   const dep = n => typeof module!=="undefined" && module.exports ? require("./"+n+".js") : root.Joran[n];
@@ -8,59 +8,17 @@
   if(typeof module!=="undefined" && module.exports) module.exports = api; else (root.Joran = root.Joran || {}).kalibrierung = api;
 })(typeof self!=="undefined" ? self : this, function(dep){
 "use strict";
-const {WINS, UPWIND, FEST} = dep("konstanten");
+const {WINS, UPWIND} = dep("konstanten");
 const {dirOf, localHour, dayOfDate} = dep("helfer");
 const {MODEL, CAL} = dep("modell");
 const {lakeDay} = dep("see");
-const {hoeheDay, summarize} = dep("prognose");
+const {hoeheDay} = dep("prognose");
 const {stSecFn, inHrs, chaWest} = dep("messung");
 
-function contingency(days, St, models, truth){
-  const c = {tp:0, fn:0, fp:0, tn:0};
-  days.forEach(d=>{
-    const t = truth[d]; if(t!=="y" && t!=="n") return;
-    const s = summarize(models, d, St); if(!s.n) return;
-    const alarm = s.level>=St.cut;
-    if(t==="y") alarm ? c.tp++ : c.fn++; else alarm ? c.fp++ : c.tn++;
-  });
-  c.ev = c.tp+c.fn; c.nev = c.fp+c.tn;
-  c.pss = (c.ev && c.nev) ? c.tp/c.ev - c.fp/c.nev : null;
-  return c;
-}
-const K_GRID = (()=>{ const a=[]; for(let k=0.8;k<=2.0001;k+=0.05) a.push(Math.round(k*100)/100); return a; })();
 function plateauMid(rows){
   const max = Math.max(...rows.map(r=>r.c.pss==null?-9:r.c.pss));
   const pl = rows.filter(r=>r.c.pss!=null && Math.abs(r.c.pss-max)<1e-9);
   return pl.length ? Object.assign({max}, pl[Math.floor((pl.length-1)/2)]) : null;   /* Mitte des besten Bereichs = robuster */
-}
-function calibrate(days, St, models, truth){
-  const base = contingency(days, St, models, truth);
-  if(base.ev<3 || base.nev<3) return {base, best:null, perDir:{}};
-  let best = null;
-  for(const cut of [FEST.cut]){      /* Grenze fest ab «wahrscheinlich», gesucht wird nur der Faktor */
-    const m = plateauMid(K_GRID.map(k=>({k, c:contingency(days, Object.assign({}, St, {k, cut, kDir:{}}), models, truth)})));
-    if(m && (!best || m.max>best.c.pss+1e-9 || (Math.abs(m.max-best.c.pss)<1e-9 && cut>best.cut))) best = {k:m.k, cut, c:m.c};
-  }
-  /* Faktor je Windsystem, nur wo genug Tage vorhanden (≥ 3 Windtage und ≥ 3 ruhige Tage) */
-  const perDir = {};
-  if(best){
-    const St0 = Object.assign({}, St, {k:best.k, cut:best.cut, kDir:{}});
-    const groups = {};
-    days.forEach(d=>{
-      const t = truth[d]; if(t!=="y" && t!=="n") return;
-      const s = summarize(models, d, St0); if(!s.n || !s.top) return;
-      const g = dirOf(s.top.d); if(!g) return;
-      (groups[g.id] || (groups[g.id]={days:[], ev:0, nev:0})).days.push(d);
-      t==="y" ? groups[g.id].ev++ : groups[g.id].nev++;
-    });
-    Object.keys(groups).forEach(id=>{
-      const g = groups[id]; if(g.ev<3 || g.nev<3) return;
-      const m = plateauMid(K_GRID.map(k=>({k, c:contingency(g.days, Object.assign({}, St0, {kDir:{[id]:k}}), models, truth)})));
-      const b0 = contingency(g.days, St0, models, truth);
-      if(m && m.max>(b0.pss==null?-9:b0.pss)+0.05 && Math.abs(m.k-best.k)>=0.1) perDir[id] = {k:m.k, c:m.c, ev:g.ev, nev:g.nev};
-    });
-  }
-  return {base, best, perDir};
 }
 /* Stationsschwelle kalibrieren: bester Stunden-Mittelwind im Stationssektor, Fenster −2 h bis Ende */
 function stationDayMax(rows, up, St, cha){
@@ -216,5 +174,5 @@ function fitModel(data, opt){
     fitted:data.days.length ? [data.days[0], data.days[data.days.length-1]] : null, f:out};
 }
 
-return {contingency, calibrate, stationDayMax, isEv, evOf, calibrateStation, fitModel};
+return {stationDayMax, isEv, evOf, calibrateStation, fitModel};
 });

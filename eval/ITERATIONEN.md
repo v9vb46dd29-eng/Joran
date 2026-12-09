@@ -937,3 +937,46 @@ Offen, nicht blockierend: Ein ungeprüftes Signal von Erlach oder Twann blendet 
 übrigen `extra`-Stationen, nur Anzeige; im Nachspielen 2 Fälle); `eval/windbild-test.py` ist auf origin/main rot und
 braucht eine Nachführung.
 
+
+## v49 (9.12.2026): Aufräumen, nur was die App braucht
+
+Auftrag von Simon: Alles aus der App entfernen, was sie nicht braucht; Prinzip Einfachheit und Effizienz; die
+Prognosequalität bleibt mindestens gleich. In zwei Fragerunden geklärt.
+
+Aus der App entfernt:
+- Musterkarte mit Lagen-Filter, Varianten, Tabelle und Hypothesen (`data/hypothesen.json`, `fetchHypothesen`). Die
+  Hypothesen prüft `eval/bucht.cjs`, ihr Stand steht in `eval/IDEEN.md`. Die Karte auf der Startseite bleibt: Feld, Regler
+  24 h, geschätzte Spots, Zoom, Region/See/Bucht.
+- Rückblick mit Kalibrierung und Modellfaktor (`app/rueckblick.js`, `contingency`, `calibrate`). Die App rechnet wie der
+  Push mit Faktor 1, ohne Richtungsfaktoren und mit den Startwerten der Stationen (`loadS` setzt `k:1, kDir:{}, st:{}`).
+  Werte, die eine ältere Version gespeichert hat, wirken nicht mehr.
+- Ensemble (`fetchEnsemble`, `ensShare`, `ENS_IDS`): ein Abruf weniger bei jedem Laden.
+- Push für andere: Anmeldung per Issue, Verwaltung, `push/users.cjs`, `joran-users.yml`, Issue-Vorlage. Push gibt es
+  nur für Simon (`users/simon.json`). `push/check.cjs` rechnet unverändert, es übergibt `fetchAll` nur kein `ens:false` mehr.
+- Altlasten: Reload-Hack aus v18 in `core.js`; Startarchiv `archive/` im Repo samt Code in `push/archive.cjs` und
+  `eval/measure.cjs` (die zwei Tage liegen im Branch `live`); `eval/REVIEW.md` und `eval/UEBERGABE-v35.md`.
+
+Bleibt bis zur Überprüfung am 28.12.2026: das inaktive Modell v2 (`MODEL`, H3, H4), `LAGE`, `CAL` mit `fitModel` und
+`calibrateStation` (nur noch für eval). Was danach weg kann, steht in `NAECHSTE-SCHRITTE.md` unter «Aufräumen nach der
+Überprüfung».
+
+Texte:
+- «Joran-Zutaten» heisst «Anzeichen für Joran (noch nicht geprüft)». Jede Zeile sagt, was sie misst und ab wann sie zählt.
+- «Messung gegen Modell» heisst «Stimmen die Modelle gerade?». Der Text sagt, dass bei zwei Spots der Mittelwert zählt
+  und woher die Zahlen kommen.
+- Höhenwind: Höhe, Zeitfenster und Modell genannt; klarer, wann der Wind bis auf den See kommt; als Hinweis gekennzeichnet.
+- Methode ohne das Entfernte.
+
+Nachweis, alles gegen origin/main 88d4180:
+- `measure` bei 12 und 14 kn, auf den Entwicklungstagen (21) und auf allen 56 Tagen im Archiv (54 auswertbar, über
+  `--neu`): alle Kennzahlen gleich, nur die Kopfzeile anders. Die JSON-Ausgabe bei 12 kn ist byte-gleich.
+- `prognose.cjs` und `windbild.cjs --pruefen`: gleiche Ausgabe. Der Abschnitt «Lage von heute» in `app/windbild.js`, den
+  `kette`, `lage-vorlauf`, `windbild-stunde` und `windbild` herausschneiden, ist unverändert.
+- `gleich --erlaubt fetchAll`: 408 364 Vergleiche, mit `--voll` 1 088 964, je 0 Abweichungen. «NICHT GLEICH» kommt nur
+  von den fünf absichtlich entfernten Namen `ensShare`, `contingency`, `calibrate`, `fetchEnsemble`, `fetchHypothesen`.
+- `selftest` bestanden, `aufbau` in Ordnung (103 öffentliche Namen).
+- `eval/windbild-test.py` auf die Startseite ohne Musterkarte umgestellt: 0 Fehler. Zwei Erwartungen waren seit v48
+  veraltet (Wingreis und St-Blaise als Spots in See und Region; der Test war deshalb auf origin/main rot) und sind nachgeführt.
+- Ganze App im Browser, hell und dunkel, mit Einstellungen, Push und Erklärungen: keine Konsolenfehler.
+
+Umfang: 36 Dateien, 315 Zeilen neu, 1096 Zeilen weg (`app/windbild.js` 927 → 783 Zeilen).

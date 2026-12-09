@@ -24,14 +24,14 @@ Zu Modell v2, Kopplung der Luftschichten und Höhenwind siehe auch `eval/ITERATI
  Vingelz und Ipsach (meteoBase.ch, 10-Minuten-Mittel und -Spitze). Die Seiten erlauben keinen direkten Abruf aus dem Browser (CORS). Die App holt sie darum über einen öffentlichen CORS-Proxy (allorigins, codetabs, corsproxy — der erste, der antwortet) oder über einen eigenen Proxy, und ergänzt die Verlaufskurve aus dem Branch `live`, den die GitHub Action füllt. Werte, die die App selbst holt, merkt sie sich bis 18 Stunden in diesem Browser. Die Kachel ist blau, wenn die letzten zwei Werte deine Schwelle in einer aktiven Richtung erreichen. Dann gibt es auch einen Mess-Push «Am See». Im Tagesdiagramm erscheinen die Seewerte als Punkte — so siehst du direkt, wie gut die Modelle heute liegen.
 
 
-## Joran-Zutaten.
+## Anzeichen für Joran.
 
- Thermischer Joran entsteht, wenn auf Jurahöhe Luft aus Nordwest anliegt und am Abend die Luft auf der Jura-Hochfläche relativ zum See schwerer wird. Joran zeigt dazu aus ICON-CH2: Wind auf dem Chasseral-Kamm aus 270–360° ab 12 kn und den Anstieg des Druckgefälles La Chaux-de-Fonds → See seit Mittag um mindestens 0.5 hPa. Das sind Erfahrungswerte, nicht kalibriert; sie ändern die Stufe nicht, sondern sagen dir, wann sich der Blick auf die Messung lohnt.
+ Thermischer Joran entsteht, wenn auf Jurahöhe Luft aus Nordwest anliegt und am Abend die Luft auf der Jura-Hochfläche relativ zum See schwerer wird. Joran zeigt dazu aus ICON-CH2: Wind auf dem Chasseral-Kamm aus 270–360° ab 12 kn und den Anstieg des Druckgefälles La Chaux-de-Fonds → See seit Mittag um mindestens 0.5 hPa. Das sind Erfahrungswerte, noch nicht geprüft; sie ändern die Stufe nicht, sondern sagen dir, wann sich der Blick auf die Messung lohnt.
 
 
 ## Upwind-Messung.
 
- SwissMetNet, 10-Minuten-Werte. Eine Station meldet ein Signal, wenn der Wind 30 Minuten lang aus ihrem Windsystem kommt, im Mittel ihre Schwelle erreicht und nicht abnimmt. Die Schwelle je Station kalibriert der Rückblick; ohne Kalibrierung gilt ein Startwert (Anzeige «ungeprüft»). Zusätzlich gilt Regel E für Joran in Cressier (an 1030 Abenden geprüft).
+ SwissMetNet, 10-Minuten-Werte. Eine Station meldet ein Signal, wenn der Wind 30 Minuten lang aus ihrem Windsystem kommt, im Mittel ihre Schwelle erreicht und nicht abnimmt. Jede Station hat einen Startwert (Anzeige «ungeprüft»). Eine Schwelle je Station aus markierten Tagen (`calibrateStation`) ist vorbereitet, aber nicht aktiv. Zusätzlich gilt Regel E für Joran in Cressier (an 1030 Abenden geprüft).
 
 
 ## Kalibrierung der Stationen.
@@ -51,7 +51,7 @@ Zu Modell v2, Kopplung der Luftschichten und Höhenwind siehe auch `eval/ITERATI
 
 ## Zwei Arten Joran.
 
- Der *Joran dynamique* kommt mit einer Kaltfront: Westlich des Juras staut sich kalte Luft und fällt über den Kamm. Er tritt ganzjährig auf, oft schon tagsüber, und zieht mit der Front von West nach Ost. Joran zeigt dafür den Druckunterschied Besançon − Neuchâtel aus ICON-CH2 (wie MeteoSchweiz; Hinweis ab +2 hPa) und misst ihn früh an den westlichen Stationen Bullet/La Frétaz, La Brévine und Neuchâtel. Der *Joran statique* entsteht abends nach ruhigen, warmen Tagen (Mai–August) oder als Gewitter-Fallwind lokal an den Jurahöhen; ihn zeigen die beiden Zutaten oben sowie Chasseral und Chaumont. Die neuen Stationen und Joran in Neuchâtel lösen erst Push aus, wenn der Rückblick sie als verlässlich ausweist. Die Messung (`eval/measure.cjs`) ordnet jeden Joran-Tag einem Typ zu, um später zu prüfen, ob sich getrennte Schwellen lohnen. Grenzwerte sind Erfahrungswerte, nicht kalibriert.
+ Der *Joran dynamique* kommt mit einer Kaltfront: Westlich des Juras staut sich kalte Luft und fällt über den Kamm. Er tritt ganzjährig auf, oft schon tagsüber, und zieht mit der Front von West nach Ost. Joran zeigt dafür den Druckunterschied Besançon − Neuchâtel aus ICON-CH2 (wie MeteoSchweiz; Hinweis ab +2 hPa) und misst ihn früh an den westlichen Stationen Bullet/La Frétaz, La Brévine und Neuchâtel. Der *Joran statique* entsteht abends nach ruhigen, warmen Tagen (Mai–August) oder als Gewitter-Fallwind lokal an den Jurahöhen; ihn zeigen die beiden Zutaten oben sowie Chasseral und Chaumont. Die neuen Stationen und Joran in Neuchâtel lösen erst Push aus, wenn eine Kalibrierung sie als verlässlich ausweist (vorbereitet, nicht aktiv). Die Messung (`eval/measure.cjs`) ordnet jeden Joran-Tag einem Typ zu, um später zu prüfen, ob sich getrennte Schwellen lohnen. Grenzwerte sind Erfahrungswerte, nicht kalibriert.
 
 
 ## Joran am See.
@@ -61,7 +61,7 @@ Zu Modell v2, Kopplung der Luftschichten und Höhenwind siehe auch `eval/ITERATI
 
 ## Taubenlöchler.
 
- Abends fliesst kühle Luft das Vallon de St-Imier hinunter und durch die Taubenlochschlucht in die Bielerbucht (dort aus Nord/Nordost). Die Station Courtelary misst diesen Talwind entlang der Talachse (220–280°), Signal nur ab 15 Uhr und nicht bei Westwind auf dem Chasseral (ab 15 kn aus 200–290°), weil dann grossräumiger Westwind im Tal ebenfalls talabwärts weht. Courtelary zählt erst, wenn der Rückblick an Tagen mit Markierung «TL» einen Peirce-Score ab 0.25 ergibt (nach der neuen Regel: wenn eine Schwelle mindestens 85 % dieser Tage erkennt). Grenzwerte sind Erfahrungswerte, nicht kalibriert.
+ Abends fliesst kühle Luft das Vallon de St-Imier hinunter und durch die Taubenlochschlucht in die Bielerbucht (dort aus Nord/Nordost). Die Station Courtelary misst diesen Talwind entlang der Talachse (220–280°), Signal nur ab 15 Uhr und nicht bei Westwind auf dem Chasseral (ab 15 kn aus 200–290°), weil dann grossräumiger Westwind im Tal ebenfalls talabwärts weht. Courtelary zählt erst, wenn eine Kalibrierung an Tagen mit Markierung «TL» (`eval/truth.json`) einen Peirce-Score ab 0.25 ergibt (nach der neuen Regel: wenn eine Schwelle mindestens 85 % dieser Tage erkennt). Grenzwerte sind Erfahrungswerte, nicht kalibriert.
 
 
 ## Sturm

@@ -8,9 +8,9 @@ web
 
 ## Users
 
-Simon und ein kleiner Kreis von Wingfoil-Kolleg/-innen am Bielersee. Simon schaltet sie für Push frei
-(ntfy-Thema im Secret `NTFY_TOPICS`, Einstellungen in `users/<name>.json`). Die App ist öffentlich erreichbar, die
-Zielgruppe ist aber dieser Kreis, nicht die ganze Szene.
+Simon und ein kleiner Kreis von Wingfoil-Kolleg/-innen am Bielersee. Push bekommt nur Simon (ntfy-Thema im Secret
+`NTFY_TOPICS`, Einstellungen in `users/simon.json`). Die App ist öffentlich erreichbar, die Zielgruppe ist aber dieser
+Kreis, nicht die ganze Szene.
 
 Sie öffnen Joran am Handy, meist in zwei Momenten:
 
@@ -20,7 +20,7 @@ Sie öffnen Joran am Handy, meist in zwei Momenten:
 Dazwischen kommt die Push-Nachricht (Vortag ab «wahrscheinlich», am Tag selbst bei Messung oder Upwind-Signal).
 
 Simon nutzt Joran zudem, um aus den Messdaten in `eval/` zu lernen, wie Joran und die anderen Winde in der Bucht
-funktionieren. Seine Hypothesen will er dafür grafisch sehen, getrennt von dem, was schon gemessen ist.
+funktionieren. Seine Hypothesen prüft er mit Auswertungen unter `eval/` (zum Beispiel `eval/bucht.cjs`), nicht in der App.
 
 ## Product Purpose
 
@@ -50,13 +50,14 @@ Jede Regel ist belegt oder als vorläufig markiert (`eval/METHODE.md`, `eval/ITE
 - **Am Handy, kurz:** Die App wird meist kurz am Handy geöffnet, die Antwort muss im ersten Bildschirm stehen. Die
   Startseite zeigt der Reihe nach «Am See jetzt», «Wind kommt?», das Windbild und die nächsten 4 Tage. Begründungen und
   Methode stehen im Blatt «Erklärungen».
-- **Push:** Eine GitHub Action prüft zwischen 6 und 21 Uhr alle 10 Minuten dieselben Regeln mit den Einstellungen
-  jeder Person und schickt die Nachricht über ntfy.
+- **Push:** Eine GitHub Action prüft zwischen 6 und 21 Uhr alle 10 Minuten dieselben Regeln mit Simons
+  Push-Einstellungen und schickt die Nachricht über ntfy.
 - **Datenquellen:** Open-Meteo (ICON-CH1, ICON-CH2, ICON-D2, AROME; CC BY 4.0), MeteoSchweiz SwissMetNet (OGD) und
   meteoBase.ch (Vingelz, Ipsach; dazu seit v47 Biel Hafen, Mörigen, Twann und Erlach, seit v48 Nidau Strandbad,
   Wingreis und La Neuveville, die Ende November 2026 noch keinen Wind liefern). Vingelz und Ipsach gehen im
   Browser über einen eigenen Cloudflare Worker (`proxy/`), die weiteren Seestationen kommen aus der Messreihe der Action.
-- **Rückblick:** Simon markiert foilbare Tage im Rückblick. Joran kalibriert daraus Modellfaktor und Stationsschwellen.
+- **Markierungen:** Foilbare Tage stehen in `eval/truth.json` (von Hand oder mit Claude). Die Auswertung unter `eval/`
+  misst und kalibriert damit; die App selbst kalibriert nichts.
 
 ## Capabilities and Constraints
 
@@ -67,14 +68,13 @@ Jede Regel ist belegt oder als vorläufig markiert (`eval/METHODE.md`, `eval/ITE
 - Urteil in Stufen: sehr wahrscheinlich, wahrscheinlich, möglich, knapp.
 - Upwind-Signale und Regel E in Cressier.
 - Sturmwarnung ab 35 kn Mittelwind oder 45 kn Böen und bei einer Böenfront.
-- Joran-Zutaten und Höhenwind als Hinweise.
+- Hinweise «Stimmen die Modelle gerade?», «Anzeichen für Joran» (noch nicht geprüft) und «Höhenwind».
 - Windbild der Bucht und der Region mit einem Regler über 24 Stunden und Zoom mit zwei Fingern.
-- Musterkarte jeder Lage im Blatt «Erklärungen», ohne Live-Werte. Sie zeigt nur die Messstationen (lesbar, neue
-  kommen mit der Auswertung von selbst dazu) und die Messtage je Lage. Varianten ohne Messung sind als Hypothese markiert. Quelle: `data/windbild.json` aus
-  `eval/windbild.cjs`.
-- Simons Hypothesen zur Bucht (H-B1 bis H-B8) als Pfeile und Kreise auf der Musterkarte, gefärbt nach Urteil (passt,
-  teilweise, offen), mit Aussage und Befund. Quelle: `data/hypothesen.json`, gepflegt aus `eval/IDEEN.md`.
-- Vorschau auf 4 Tage, Rückblick mit Kalibrierung, Push für mehrere Personen.
+  Das typische Muster je Lage kommt aus `data/windbild.json` (`eval/windbild.cjs`).
+- Vorschau auf 4 Tage, Push für Simon.
+
+Seit v49 nicht mehr in der App (Einfachheit): Musterkarte mit Hypothesen, Rückblick mit Kalibrierung und Modellfaktor,
+ICON-D2-Ensemble, Push-Anmeldung für weitere Personen. Hypothesen und Kalibrierung laufen über `eval/`.
 
 **Technische Grenzen** (Details in `ARCHITEKTUR.md`)
 

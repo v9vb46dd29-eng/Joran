@@ -1,4 +1,4 @@
-/* Joran — Silo «daten». Alles, was ins Netz geht: Open-Meteo (Modelle, Ensemble, Höhenwind, Jura, Archiv),
+/* Joran — Silo «daten». Alles, was ins Netz geht: Open-Meteo (Modelle, Höhenwind, Jura, Archiv),
    SwissMetNet (Upwind-Stationen), meteoBase (Seestationen), Messreihe aus dem Branch live, Windbild (data/windbild.json). Einziger Ort mit fetch.
    Hängt ab von: konstanten, see. Aufbau und Regeln: ARCHITEKTUR.md */
 (function(root, make){
@@ -7,7 +7,7 @@
   if(typeof module!=="undefined" && module.exports) module.exports = api; else (root.Joran = root.Joran || {}).daten = api;
 })(typeof self!=="undefined" ? self : this, function(dep){
 "use strict";
-const {SPOTS, JURA, CREST, BES, NEUP, LAKE, LAKE_ALL, LAKE_KEEP_H, KN, MODELS, ENS_IDS, UPWIND} = dep("konstanten");
+const {SPOTS, JURA, CREST, BES, NEUP, LAKE, LAKE_ALL, LAKE_KEEP_H, KN, MODELS, UPWIND} = dep("konstanten");
 const {parseMeteobase} = dep("see");
 
 async function getJSON(url, ms){
@@ -76,22 +76,6 @@ async function fetchModel(m){
   if(!sp.length) throw new Error("keine Stundenwerte");
   return sp;
 }
-async function fetchEnsemble(){
-  let lastErr = null;
-  for(const id of ENS_IDS){
-    try{
-      const u = "https://ensemble-api.open-meteo.com/v1/ensemble?" + coordQ()
-        + `&hourly=wind_speed_10m,wind_direction_10m&models=${id}&wind_speed_unit=kn&timezone=Europe%2FZurich&forecast_days=3&cell_selection=sea`;
-      const j = await getJSON(u);
-      const arr = Array.isArray(j) ? j : [j];
-      const keys = Object.keys(arr[0].hourly||{}).filter(k=>/^wind_speed_10m(_member\d+)?$/.test(k));
-      if(keys.length<5) throw new Error("zu wenige Mitglieder");
-      const members = keys.map(k=>normSpots(arr, k.replace("wind_speed_10m",""))).filter(x=>x.length);
-      return {id, members};
-    }catch(e){ lastErr = e; }
-  }
-  throw lastErr || new Error("kein Ensemble");
-}
 /* Höhenwind (ICON-EU, Punkt Seemitte): Wind auf 850 hPa (rund 1500 m) und Temperatur dort und auf 2 m, je Stunde.
    ICON-CH2 liefert im Archiv keine Druckflächen; ICON-EU ist deshalb auch die Grundlage der Auswertung (eval/hoehenwind.cjs). */
 async function fetchHoehe(){
@@ -101,7 +85,7 @@ async function fetchHoehe(){
   if(!h || !h.time || !h.wind_speed_850hPa) throw new Error("kein Höhenwind");
   return Object.assign({}, h, {time:ortszeit(h.time, j.utc_offset_seconds)});
 }
-/* Joran-Zutaten (ICON-CH2): Druck Jurahochfläche minus See, Wind auf dem Chasseral-Kamm, je Stunde */
+/* Anzeichen für Joran (ICON-CH2): Druck Jurahochfläche minus See, Wind auf dem Chasseral-Kamm, je Stunde */
 async function fetchJura(){
   const P = [JURA, CREST, SPOTS[2], BES, NEUP];
   const u = "https://api.open-meteo.com/v1/forecast"
@@ -236,10 +220,6 @@ async function fetchLake(owner, repo){
 async function fetchWindbild(){
   return getJSON("data/windbild.json?t=" + Math.floor(Date.now()/3600e3), 15000);
 }
-/* Hypothesen zur Bieler Bucht (von Hand gepflegt aus eval/IDEEN.md) für die Musterkarte im Blatt «Erklärungen» */
-async function fetchHypothesen(){
-  return getJSON("data/hypothesen.json?t=" + Math.floor(Date.now()/3600e3), 15000);
-}
 
 /* Alle Upwind-Stationen von SwissMetNet frisch holen (für jeden Refresh). Seestationen (see) liest nowcast aus der Seemessreihe. */
 async function fetchStations(){
@@ -249,16 +229,15 @@ async function fetchStations(){
 }
 async function fetchAll(St, opts){
   opts = opts||{};
-  const N = {models:{}, stations:{}, err:{}, ens:null, jura:null, at:new Date()};
+  const N = {models:{}, stations:{}, err:{}, jura:null, at:new Date()};
   const jobs = [];
   MODELS.forEach(m=>jobs.push(fetchModel(m).then(x=>N.models[m.id]=x).catch(e=>N.err[m.id]=e.message||"Fehler")));
-  if(opts.ens!==false) jobs.push(fetchEnsemble().then(x=>N.ens=x).catch(e=>N.err.ens=e.message||"Fehler"));
   if(opts.stations!==false) jobs.push(fetchStations().then(x=>N.stations=x));
   if(opts.jura!==false) jobs.push(fetchJura().then(x=>N.jura=x).catch(()=>{}));
   await Promise.allSettled(jobs);
   return N;
 }
 
-return {getJSON, ortszeit, fetchModel, fetchEnsemble, fetchHoehe, fetchJura, fetchHistory, fetchPunkt, fetchStation, parseSMN, updateLake,
-  fetchLakeNow, fetchLake, fetchStations, fetchAll, fetchWindbild, fetchHypothesen};
+return {getJSON, ortszeit, fetchModel, fetchHoehe, fetchJura, fetchHistory, fetchPunkt, fetchStation, parseSMN, updateLake,
+  fetchLakeNow, fetchLake, fetchStations, fetchAll, fetchWindbild};
 });

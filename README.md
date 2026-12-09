@@ -6,12 +6,10 @@ Die Seemessung (Vingelz und Ipsach, dazu weitere Stationen rund um den See; mete
 
 **App:** https://v9vb46dd29-eng.github.io/Joran/
 
-## Push erhalten
-1. App **ntfy** installieren und ein zufälliges Thema abonnieren.
-2. Dem Repo-Besitzer privat deinen Namen (bei GitHub-Konto: GitHub-Namen) und dein Thema schicken.
-3. Nach der Freischaltung in der App unter «Push-Benachrichtigung» Namen und Schwelle einstellen und speichern.
+## Push
 
-Deine Einstellungen stehen öffentlich lesbar in `users/<name>.json`, dein ntfy-Thema nicht.
+Push gibt es nur für Simon. Die GitHub Action liest `users/simon.json` und schickt die Nachricht an das ntfy-Thema aus
+dem Secret `NTFY_TOPICS`. Speichern und Testlauf gehen in der App unter «Push-Benachrichtigung» mit einem GitHub-Token.
 
 ## Code
 
