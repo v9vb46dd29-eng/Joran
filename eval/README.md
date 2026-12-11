@@ -78,7 +78,7 @@ Ausgabe zeigt den Stand je System.
 Ein Tag zählt fest ab «wahrscheinlich» (`FEST.cut` in `core/konstanten.js`), für Anzeige und Push am Vortag.
 Eine Änderung an der Stufe oder an dieser Grenze wird angenommen, wenn gilt:
 
-1. **Live (hart):** Der Recall des Live-Pushs («Wind kommt», «Am See erreicht») sinkt bei keiner Schwelle (12, 13, 14 kn)
+1. **Live (hart):** Der Recall des Live-Pushs («Upwind-Signal», bis v51 «Wind kommt»; «Am See erreicht») sinkt bei keiner Schwelle (12, 13, 14 kn)
    und in keinem Fenster.
 2. **Vortag:** Bei Simons Einstellung (`users/simon.json`) sinkt der Recall nicht. Bei 12 und 14 kn darf ein Tag nur
    wegfallen, wenn der Live-Push ihn mindestens 30 min vor dem Wind am See erkennt. Jeder verlorene Tag steht mit Datum

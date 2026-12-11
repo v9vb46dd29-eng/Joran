@@ -7,7 +7,7 @@
   if(typeof module!=="undefined" && module.exports) module.exports = api; else (root.Joran = root.Joran || {}).messung = api;
 })(typeof self!=="undefined" ? self : this, function(dep){
 "use strict";
-const {UPWIND, TL, LAKE_LEVEL, FRONT, REGEL_E, JTYP, NACH_WIND_MIN, DEF} = dep("konstanten");
+const {UPWIND, TL, LAKE_LEVEL, FRONT, REGEL_E, JTYP, DEF} = dep("konstanten");
 const {r1, inArc, dirOf, over, localHour, dayOfDate} = dep("helfer");
 const {modelOf, CAL} = dep("modell");
 const {lakeStorm, seeStation} = dep("see");
@@ -147,11 +147,12 @@ function nowcast(stations, St, now, lk){
   const joran = !!St.dirs.joran && (eOk || trusted.some(s=>s.u.sys && s.u.sys.id==="joran"));
   return {sig, trusted, e, eOk, front, upSys: joran ? "joran" : null};
 }
-/* «Noch kein Wind»: Am See ist es ruhig und keine Upwind-Station meldet etwas. lake = Ergebnis von lakeNow (gefiltert
-   nach Spots). Gibt die frischen Seewerte zurück, sonst null. Ob die Prognose schon Wind erwartet, prüft die Oberfläche.
-   Nur Anzeige: Push und Stufe bleiben, wie sie sind (Entscheid Simon, 14.11.2026). */
+/* «Noch kein Wind»: Am See ist es ruhig und kein Sturm. lake = Ergebnis von lakeNow (gefiltert nach Spots). Gibt die
+   frischen Seewerte zurück, sonst null. Ob die Prognose schon Wind erwartet, prüft die Oberfläche. Nur Anzeige: Push und
+   Stufe bleiben, wie sie sind (Entscheid Simon, 14.11.2026). Ein Upwind-Signal hält «Noch kein Wind» seit v52 nicht mehr
+   auf: Es ist ein Hinweis, keine Ankündigung (Entscheid Simon 11.12.2026, eval/wind-kommt.cjs). */
 function nochKeinWind(nc, lake, St){
-  if(!nc || nc.front.length || nc.eOk || nc.sig.length) return null;
+  if(!nc || nc.front.length) return null;
   const f = (lake||[]).filter(x=>x.fresh && x.last && x.last.mean!=null);
   if(!f.length || f.some(x=>x.ok || over(x.last.mean, St))) return null;     /* gerundet, wie angezeigt */
   return f;
@@ -168,25 +169,9 @@ function lageHint(nc, lake){
   return `Ipsach misst jetzt ${Math.round(diff)} kn mehr als Vingelz. Vom Hafen Vingelz lohnt sich das Rausfahren auch, wenn Vingelz wenig zeigt.`;
 }
 
-/* Nach dem Wind (v51, Entscheid Simon 11.12.2026): War der See heute schon foilbar und liegt das Ende dieses Zeitraums mehr
-   als NACH_WIND_MIN Minuten zurück, haben die Signale, die schon vor dem Ende standen (since ≤ ende), den Wind angekündigt.
-   In der Anzeige heissen sie nicht mehr «Wind kommt»; ein Signal, das danach neu einsetzt, zählt wieder. Nur Anzeige: Push
-   und Messung rechnen wie bisher. ende = windHeute(…).ende oder null, now = Zeitpunkt (Standard jetzt), warte = Minuten
-   (Standard NACH_WIND_MIN, nur für eval/nach-wind.cjs). Gibt zurück, was noch zählt ({eOk, trusted}), und die verbrauchten
-   Signale (alt: [{name, since}], Regel E als «Regel E Cressier») mit dem Ende des Winds (ende, nur wenn alt nicht leer ist). */
-function nachWind(nc, ende, now, warte){
-  if(ende && ((now||new Date()) - ende) <= (warte!=null ? warte : NACH_WIND_MIN)*60000) ende = null;
-  const neu = since => !ende || !since || since > ende;
-  const eOk = !!(nc && nc.eOk && neu(nc.e.since));
-  const trusted = nc ? nc.trusted.filter(x=>neu(x.u.since)) : [];
-  const alt = nc ? nc.trusted.filter(x=>!neu(x.u.since)).map(x=>({name:x.up.name, since:x.u.since})) : [];
-  if(nc && nc.eOk && !eOk) alt.unshift({name:"Regel E Cressier", since:nc.e.since});
-  return {eOk, trusted, alt, ende: alt.length ? ende : null};
-}
 /* Name des Windsystems eines Signals für die Anzeige (v51): Nordwest auf dem Chasseral heisst ohne Regel E «Nordwest auf dem
    Kamm», nicht «Joran/NW». Im Archiv seit 15.10. folgte am See meist West oder kein Wind, Joran nur einmal, mit Regel E
-   (eval/ITERATIONEN.md, v50). Die
-   Kennung des Systems bleibt «joran», es rechnet nichts anders. s = Signal aus nowcast().sig, nc = nowcast(). */
+   (eval/ITERATIONEN.md, v50). Die Kennung des Systems bleibt «joran», es rechnet nichts anders. s = Signal aus nowcast().sig, nc = nowcast(). */
 function sysName(s, nc){
   const y = s && s.u && s.u.sys; if(!y) return "";
   return s.up.abk==="cha" && y.id==="joran" && !(nc && nc.eOk) ? "Nordwest auf dem Kamm" : y.name;
@@ -215,5 +200,5 @@ function joranType(onset, S){
 }
 
 return {frontCheck, fresh, ruleE, stTs, stTrust, stRel, stSecFn, inHrs, chaWest, upwindNow, isExtra, isTrusted,
-  lapseRate, nowcast, nochKeinWind, lageHint, nachWind, sysName, joranType};
+  lapseRate, nowcast, nochKeinWind, lageHint, sysName, joranType};
 });

@@ -18,9 +18,6 @@ function renderLive(){
   const nc = C.nowcast(D.stations, S, undefined, LK);
   nc.lake = C.lakeNow(LK, S, undefined, nc.upSys).filter(x=>S.spots[x.L.id]);
   nc.hint = C.lageHint(nc, nc.lake);
-  /* Nach dem Wind (v51): Signale, die schon vor dem Wind von heute standen, heissen nicht mehr «Wind kommt» */
-  const wh = C.windHeute(LK, S);
-  nc.nach = C.nachWind(nc, wh && wh.ende);
   $("#now").innerHTML = nowHTML(days[k0], hour, nc);
   $("#days").innerHTML = days.map(dayRow).join("");
   renderDetail(days, hour, nc);
@@ -33,19 +30,21 @@ function progLine(s){
   if(!s.top) return "Kein Modell zeigt Wind im Zeitfenster.";
   return [s.win ? winTxt(s.win) : `stärkster um ${s.top.hr} Uhr`, `${r0(s.top.v)} kn ${card(s.top.d)}`, `${s.hits}/${s.n} Modell${s.n>1?"e":""}`].join(" · ");
 }
-/* Signale, die zählen: nach dem Wind von heute nur die, die danach einsetzen (v51, C.nachWind) */
-const zaehlt = nc => nc.nach || nc;
-/* Verbrauchte Signale: «Chasseral seit 01:00: hat den Wind bis 11:47 angekündigt, zählt nicht mehr» */
-const altTxt = nw => `${nw.alt.map(x=>x.name+(x.since?" seit "+hhmm(x.since):"")).join(", ")}: ${nw.alt.length>1?"haben":"hat"} den Wind bis ${hhmm(nw.ende)} angekündigt, ${nw.alt.length>1?"zählen":"zählt"} nicht mehr`;
+/* Upwind-Signale als Tatsache, ohne Urteil (v52, Entscheid Simon 11.12.2026): «Wind kommt» soll heissen «Wind in den
+   nächsten 30 bis 90 min». Nach einem Signal kam am See im Archiv 16.10.–11.12. selten innert 90 min foilbarer Wind
+   (eval/wind-kommt.cjs). Das Signal bestimmt darum das Urteil nicht, es steht als Hinweis darunter. lang: mit «(ungeprüft)». */
+function sigParts(nc, lang){
+  const a = [];
+  if(nc.eOk) a.push(`Cressier ${lang ? r1(nc.e.mean30) : r0(nc.e.mean30)} kn Joran (Regel E)${nc.e.since?" seit "+hhmm(nc.e.since):""}`);
+  nc.trusted.forEach(x=>{ if(nc.eOk && x.up.abk==="crm") return;
+    a.push(`${x.up.name} ${r0(x.u.mean30)} kn${x.u.sys?" "+C.sysName(x, nc):""}${x.u.since?" seit "+hhmm(x.u.since):""}${lang && x.u.trust==null && x.u.rel===undefined?" (ungeprüft)":""}`); });
+  return a;
+}
 /* Eine Zeile Upwind: nur die Stationen, die ein Signal geben */
 function sigLine(nc, live, h0, k){
   if(!live) return `Upwind-Signale ${k===1?"morgen ":""}ab ${h0-2} Uhr`;
-  const nw = zaehlt(nc), a = [];
-  if(nw.eOk) a.push(`Cressier ${r0(nc.e.mean30)} kn Joran${nc.e.since?" seit "+hhmm(nc.e.since):""}`);
-  nw.trusted.forEach(x=>{ if(nw.eOk && x.up.abk==="crm") return;
-    a.push(`${x.up.name} ${r0(x.u.mean30)} kn${x.u.sys?" "+C.sysName(x, nc):""}${x.u.since?" seit "+hhmm(x.u.since):""}`); });
-  if(a.length) return `Signal: ${a.slice(0,2).join(", ")}${a.length>2?` (+${a.length-2})`:""}`;
-  if(nw.alt && nw.alt.length) return altTxt(nw);
+  const a = sigParts(nc);
+  if(a.length) return `Upwind-Signal: ${a.slice(0,2).join(", ")}${a.length>2?` (+${a.length-2})`:""}`;
   const weak = nc.sig.filter(x=>!nc.trusted.includes(x));
   if(weak.length) return `Ungeprüftes Signal: ${weak.slice(0,2).map(x=>x.up.name).join(", ")}`;
   return "Kein Upwind-Signal";
@@ -78,7 +77,7 @@ function vorbeiTxt(x, hour){
 }
 /* «Noch kein Wind»: Die Modelle erwarten Wind spätestens in der nächsten Stunde (ab C.NKW_AB, «möglich») und das
    Prognosefenster läuft noch, oder es ist vor höchstens einer Stunde zu Ende gegangen (Spielraum, wenn der Wind etwas
-   später kommt; die Stufe rechnet dann schon ohne). Am See ruhig, kein Upwind-Signal. Nur Anzeige, Stufe und Push
+   später kommt; die Stufe rechnet dann schon ohne). Am See ruhig; ein Upwind-Signal ändert daran nichts (v52). Nur Anzeige, Stufe und Push
    bleiben. Gibt {rows: frische Seewerte, spiel} zurück, sonst null. */
 function nochKein(cur, hour, live, nc){
   const s = cur.s, f = cur.full;
@@ -92,7 +91,8 @@ const levelWord = lv => lv<0 ? "Keine Daten" : LEVELS[lv].charAt(0).toUpperCase(
 function nowHTML(cur, hour, nc){
   const s = cur.s, today = cur.k===0, [h0,h1] = WINS[S.win];
   const live = today && hour>=h0-2 && hour<=h1;
-  let cls = "c"+clsOf(s.level,S), word = levelWord(s.level), l1 = progLine(s), l2 = sigLine(nc, live, h0, cur.k);
+  let cls = "c"+clsOf(s.level,S), word = levelWord(s.level), l1 = progLine(s), l2 = sigLine(nc, live, h0, cur.k), l3 = "";
+  const sig = live && !nc.front.length && sigParts(nc).length>0;
   if(live && nc.front.length){
     cls = "danger"; word = "Nicht rausfahren";
     l1 = "Sturm: " + nc.front.map(x=>x.up.name+" "+x.f.join(", ")).join("; ");
@@ -103,22 +103,19 @@ function nowHTML(cur, hour, nc){
       cls = "c4"; word = "Jetzt foilbar";
       l2 = l1;
       l1 = lakeOk.map(x=>`${x.L.name} ${r0(x.last.mean)} kn ${card(x.last.dir)} seit ${hhmm(x.since)}`).join(", ");
-    } else if(live && (zaehlt(nc).eOk || zaehlt(nc).trusted.length)){
-      const strong = zaehlt(nc).eOk || zaehlt(nc).trusted.some(x=>x.u.trust!=null || x.u.rel===1);
-      cls = strong ? "c4" : "c3";
-      word = "Wind kommt";
     } else {
       const ruhig = nochKein(cur, hour, live, nc), vt = vorbeiTxt(cur, hour);
       if(ruhig){
         cls = "c0"; word = "Noch kein Wind";
+        if(sig) l3 = l2;
         l2 = ruhig.spiel && vt ? vt : "Modelle: " + l1;
-        l1 = `${ruhig.rows.map(x=>`${x.L.name} ${r0(x.last.mean)} kn`).join(", ")} · kein Upwind-Signal`;
-      } else if(vt) l2 = vt;
+        l1 = `${ruhig.rows.map(x=>`${x.L.name} ${r0(x.last.mean)} kn`).join(", ")}${sig ? "" : " · kein Upwind-Signal"}`;
+      } else if(vt){ if(sig) l3 = l2; l2 = vt; }
     }
   }
   return `<div class="verdict ${cls}"><div class="vtop"><span class="when">${today?"Heute":"Morgen"} · ${esc(WINS[S.win][2])}</span>
       <button class="thrchip" data-open="sheet">${S.T} kn<span class="chev" aria-hidden="true"></span></button><button class="thrchip" data-info="${cur.k}">Details<span class="chev" aria-hidden="true"></span></button></div>
-    <span class="word">${esc(word)}</span><div class="why">${esc(l1)}</div><div class="why">${esc(l2)}</div></div>`;
+    <span class="word">${esc(word)}</span><div class="why">${esc(l1)}</div><div class="why">${esc(l2)}</div>${l3 ? `<div class="why">${esc(l3)}</div>` : ""}</div>`;
 }
 /* Ein Tag in der Liste: Stufe, darunter die Begründung in einer Zeile */
 function dayRow(x){
@@ -205,26 +202,17 @@ function verdictHTML(cur, hour, nc){
       <div class="why">${esc("Gemessen am See: " + lakeOk.map(x=>`${x.L.name} ${r0(x.last.mean)} kn ${x.viaUp?"Joran (am See umgelenkt, "+card(x.last.dir)+")":dirOf(x.last.dir)?dirOf(x.last.dir).name:card(x.last.dir)}, Böen ${r0(x.last.gust)} kn, seit ${hhmm(x.since)}`).join("; ") + ". " + why + (nc.hint?" "+nc.hint:""))}</div>
       <div class="basis">Messung am See plus Prognose</div>${thrChip()}</div>`;
   }
-  const nw = zaehlt(nc), kommt = live && (nw.eOk || nw.trusted.length);
-  if(kommt){
-    const parts = [];
-    if(nw.eOk) parts.push(`Joran-Regel E in Cressier: ${r1(nc.e.mean30)} kn seit ${nc.e.since?hhmm(nc.e.since):"–"}`);
-    nw.trusted.forEach(x=>{ if(nw.eOk && x.up.abk==="crm") return;
-      parts.push(`${x.up.name} ${r0(x.u.mean30)} kn ${x.u.sys?C.sysName(x, nc):""}${x.u.since?" seit "+hhmm(x.u.since):""}${x.u.trust==null&&x.u.rel===undefined?" (ungeprüft)":""}`); });
-    const strong = nw.eOk || nw.trusted.some(x=>x.u.trust!=null || x.u.rel===1);
-    cls = strong ? "c4" : "c3";
-    word = "Wind kommt";
-    why = `Messung: ${parts.join("; ")}. ` + why;
-    basis = "Messung an Upwind-Stationen plus Prognose";
-  } else if(live && nw.alt && nw.alt.length) why = `Nach dem Wind: ${altTxt(nw)}. ` + why;
+  /* Upwind-Signal: Hinweis, keine Ankündigung (v52) */
+  const parts = live ? sigParts(nc, true) : [];
+  const sigTxt = parts.length ? `Upwind-Signal: ${parts.join("; ")}. Ein Hinweis, keine Ankündigung: Nach einem Signal kam bisher selten innert 90 min Wind am See.` : "";
   const ruhig = nochKein(cur, hour, live, nc);
-  if(ruhig && !kommt){
+  if(ruhig){
     cls = "c0"; word = "Noch kein Wind";
-    why = `Gemessen am See: ${ruhig.rows.map(x=>`${x.L.name} ${r0(x.last.mean)} kn ${card(x.last.dir)}`).join(", ")}. Kein Upwind-Signal. `
+    why = `Gemessen am See: ${ruhig.rows.map(x=>`${x.L.name} ${r0(x.last.mean)} kn ${card(x.last.dir)}`).join(", ")}. ${sigTxt || "Kein Upwind-Signal."} `
       + (ruhig.spiel ? `${vt ? vt + " " : ""}Die Modelle sagten «${LEVELS[cur.full.level]}», für den Rest des Tages «${LEVELS[s.level]}».`
         : `Die Modelle sagen «${LEVELS[s.level]}»: ` + whyM + (vt ? " " + vt : ""));
     basis = "Messung am See und an den Upwind-Stationen. Die Prognose ist noch nicht eingetroffen.";
-  }
+  } else if(sigTxt) why += " " + sigTxt;
   if(today && hour>h1) why += " Dein Zeitfenster heute ist vorbei.";
   if(live && nc.hint) why += " " + nc.hint;
   return `<div class="verdict ${cls}"><span class="word">${esc(word)}</span>

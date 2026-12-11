@@ -1091,3 +1091,47 @@ Joran-Zeichen» gewählt hat. Lage, Karte und Spots bleiben die der Joran-Lage.
 
 Prüfungen: `node eval/aufbau.cjs` in Ordnung, `node eval/selftest.cjs` bestanden (14 neue Fälle zu `windHeute`,
 `nachWind`, `sysName`), `node eval/gleich.cjs --erlaubt lageHint` wie oben, `node eval/windbild.cjs --pruefen`.
+
+## v52 (11.12.2026): Kein «Wind kommt» mehr aus Upwind-Signalen
+
+Simon, 11.12.: «Das Wording muss logisch sein! ‹Wind kommt› sollte bedeuten: Wind kommt in den nächsten ~30 bis 90 Minuten.»
+
+**Messung** `node eval/wind-kommt.cjs` (16.10.–11.12., 57 Tage, Simons Fenster Tag 9–21, Mindestdauer 1 h, Schritte 10 min,
+Verzug 10 min, 91 Werte je Station wie die App). Gemessen ist die Regel bis v50: «Wind kommt», sobald Regel E oder ein
+Push-fähiges Upwind-Signal steht und der See noch nicht foilbar ist. Wahrheit: Beginn eines foilbaren Zeitraums an Vingelz
+oder Ipsach. Beschreibend, keine Anpassung; der Holdout ist mitgelesen.
+
+| | 12 kn | 14 kn |
+|---|---|---|
+| Ankündigungen (zusammenhängende Strecken mit «Wind kommt») | 161 an 32 Tagen | 131 an 26 Tagen |
+| foilbarer Wind innert 30 min / 30–90 min | 9 / 10 | 11 / 4 |
+| nach 90–180 min / später | 11 / 13 | 6 / 9 |
+| kein foilbarer Wind am selben Tag | 118 (73 %) | 101 (77 %) |
+| Schritte mit «Wind kommt», Wind innert 90 min | 14 % (467) | 8 % (377) |
+| davon Signal höchstens 60 min alt | 20 % (128) | 12 % (99) |
+
+Je Station bei 12 kn (Ankündigungen, Wind innert 90 min, kein Wind am Tag): Chasseral 67, 6, 48; Grenchen 57, 3, 50;
+Wynau 25, 2, 18; Payerne 6, 5, 0; Neuchâtel 3, 2, 1; Cressier 3, 1, 1.
+
+**Folgerung.** Nach Simons Definition stimmte «Wind kommt» fast nie. Das Alter des Signals trennt nicht: Eine Altersgrenze
+von 90 min lässt 19 % richtige Schritte übrig (ohne Grenze 14 %) und streicht dabei 31 richtige. Die Aussage «Messstationen
+in Anströmrichtung zeigen den Wind oft 30 bis 90 Minuten früher» in der Methode war nicht belegt; sie ist ersetzt.
+
+**Entscheid Simon (11.12.):** Variante «Modellwort und Signalzeile». Verworfen: eigenes Wort «Upwind-Signal» als Urteil;
+«Wind kommt» vorläufig nur für West-Stationen (zu wenige Tage, Regel: 10 Ereignistage).
+
+**Geändert, nur Anzeige und Text:**
+- Startseite und Urteil: Ein Upwind-Signal bestimmt das Wort nicht mehr. Das Wort kommt aus Sturm, Seemessung («Jetzt
+  foilbar», «Noch kein Wind») und Modellen. Das Signal steht als eigene Zeile «Upwind-Signal: Chasseral 35 kn Nordwest auf
+  dem Kamm seit 01:00», im Urteil mit «Ein Hinweis, keine Ankündigung».
+- `nochKeinWind`: Ein Signal hält «Noch kein Wind» nicht mehr auf (vorher: jedes Signal, auch ungeprüft). Sturm geht vor.
+- Push: Titel «Upwind-Signal — Messung» statt «Wind kommt — Messung». Bedingung, Zeitpunkt und Priorität unverändert;
+  `eval/measure.cjs` misst den Push wie bisher.
+- Methode (`index.html`): Abschnitt «Upwind-Signal» mit den Zahlen oben statt «oft 30 bis 90 Minuten früher».
+- v51 «nach dem Wind» zurückgenommen (`windHeute`, `nachWind`, `NACH_WIND_MIN`, `eval/nach-wind.cjs`; in Commit b2bf679
+  erhalten): Ohne Versprechen gibt es nichts, das nach dem Wind veralten könnte. Der Text «hat den Wind bis 11:47
+  angekündigt» war zudem selbst unlogisch (Signal seit 01:00, Wind ab 09:46). `sysName` aus v51 bleibt.
+- Neu `eval/IDEEN.md`: H-W1, West-Stationen als Kandidaten für ein echtes «Wind kommt».
+
+**Offen.** Push-Priorität 4 (hoch) für einen Hinweis; Simons Push ist aus. Die Farbe des Urteils kommt jetzt immer aus den
+Modellen, auch wenn ein Signal steht.

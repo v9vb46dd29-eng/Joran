@@ -126,3 +126,18 @@ Musterkarte; seit v49 nicht mehr (Einfachheit).
 
 Visualisiert in der Karte «Wind in der Bieler Bucht» (Artefakt in Claude), Joran mit Varianten Abend- und Front-Joran,
 Nordlage mit Weg durchs Taubenloch, Thermik mit Seewind am Tag und Landwind am Abend (geschätzt).
+
+## «Wind kommt» wieder verdienen: Welches Upwind-Signal kündigt Wind in 30–90 min an? (Simon, 11.12.2026)
+
+**Ziel (Simon):** «Wind kommt» soll heissen: Wind am See in den nächsten rund 30 bis 90 Minuten. Seit v52 steht das Wort
+nicht mehr, weil kein Signal das bisher leistet (`node eval/wind-kommt.cjs`, 16.10.–11.12.2026, 12 kn: 161 Ankündigungen,
+19 mit foilbarem Wind innert 90 min, 118 ohne Wind am selben Tag).
+
+**H-W1 (offen, zu wenig Daten):** Die West-Stationen nahe am See (Payerne, Neuchâtel, Cressier mit Regel E) kündigen
+Wind am See in 30–90 min an. Bisher 12 Ankündigungen bei 12 kn, 8 davon mit Wind innert 90 min, 2 ohne Wind am selben Tag.
+Chasseral, Grenchen und Wynau (149 Ankündigungen) taugen dafür nicht: 11 mit Wind innert 90 min, 116 ohne Wind am selben Tag.
+
+**Prüfen, sobald 10 Ereignistage je Station vorliegen:** `node eval/wind-kommt.cjs --T 12` und `--T 14`, je Station
+Ankündigungen mit Wind innert 30–90 min und ohne Wind am selben Tag. Erst wenn eine Station die Aussage in der grossen
+Mehrheit erfüllt, für sie wieder «Wind kommt» anzeigen; mit Holdout und Reviewer (Skill modell-messen). Daneben prüfen,
+ob «Wind heute noch möglich» (Vorlauf Stunden) für Chasseral und Grenchen besser stimmt als die Modelle.

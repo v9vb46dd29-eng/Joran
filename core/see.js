@@ -1,6 +1,5 @@
 /* Joran — Silo «see». Seemessung auswerten: Seite von meteoBase lesen, Messreihe aller Seestationen führen, Lage
-   jetzt, Sturm am See, Wahrheit eines Tages (foilbar oder ruhig; nur Vingelz und Ipsach), foilbarer Zeitraum heute
-   (windHeute), weitere Seestationen.
+   jetzt, Sturm am See, Wahrheit eines Tages (foilbar oder ruhig; nur Vingelz und Ipsach), weitere Seestationen.
    Hängt ab von: konstanten, helfer. Aufbau und Regeln: ARCHITEKTUR.md */
 (function(root, make){
   const dep = n => typeof module!=="undefined" && module.exports ? require("./"+n+".js") : root.Joran[n];
@@ -97,28 +96,6 @@ function lakeDay(lk, day, St){
   });
   return out;
 }
-/* Foilbarer Zeitraum heute bis now, über den ganzen Tag (nicht nur im Zeitfenster): an einer aktiven Seestation mindestens
-   minH Stunden jeder Wert ≥ T, Lücke höchstens 20 min, wie lakeDay. Gibt {onset, ende} des Zeitraums zurück, der zuletzt
-   zu Ende ging oder noch läuft (ende = letzter Wert ≥ T), sonst null. Für die Anzeige nach dem Wind (nachWind, v51). */
-function windHeute(lk, St, now){
-  St = St || DEF; now = now || new Date();
-  const day = dayOfDate(now), span = St.minH*3600e3, need = St.minH*6*LAKE_COVER;
-  let out = null;
-  LAKE.forEach(L=>{
-    if(!St.spots[L.id]) return;
-    const rows = lakeRows(lk, L.id).filter(r=>r.mean!=null && r.t<=now && dayOfDate(r.t)===day);
-    let a = -1;
-    const fertig = b => { if(a<0) return; const r0 = rows[a], r1 = rows[b];
-      if(r1.t - r0.t + 10*60000 >= span && b-a+1 >= need && (!out || r1.t > out.ende)) out = {onset:r0.t, ende:r1.t}; };
-    rows.forEach((r,i)=>{
-      if(!over(r.mean, St)){ fertig(i-1); a = -1; return; }
-      if(a>=0 && r.t - rows[i-1].t > 20*60000){ fertig(i-1); a = i; return; }
-      if(a<0) a = i;
-    });
-    fertig(rows.length-1);
-  });
-  return out;
-}
 /* Seestationen: 10-min-Spitze bzw. -Mittel über den eigenen Grenzen */
 function lakeStorm(lk, St, now){
   const out = [];
@@ -132,5 +109,5 @@ function lakeStorm(lk, St, now){
   return out;
 }
 
-return {parseMeteobase, mergeLake, lakeRows, lakeXNow, seeStation, lakeNow, LAKE_COVER, lakeDay, windHeute, lakeStorm};
+return {parseMeteobase, mergeLake, lakeRows, lakeXNow, seeStation, lakeNow, LAKE_COVER, lakeDay, lakeStorm};
 });
