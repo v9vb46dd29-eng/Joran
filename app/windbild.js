@@ -75,12 +75,12 @@ const CANALS = [
   [[47.056,7.184],[47.052,7.215],[47.048,7.250],[47.045,7.285],[47.043,7.32]],
   [[47.127,7.241],[47.135,7.262],[47.146,7.285],[47.158,7.31],[47.17,7.335]]
 ];
-/* Ortsnamen: [Name, lat, lon, ab Ausschnitt (1 See, 2 Bucht), Art] */
+/* Ortsnamen: [Name, lat, lon, ab Ausschnitt (1 See, 2 Bucht), Art]. Dörfer ohne Station erst in der Bucht (v58: See aufgeräumt) */
 const LABELS = [
   ["Bielersee",47.074,7.178,1,"lakeB"],["Biel/Bienne",47.142,7.247,1,"town"],["Nidau",47.1225,7.2475,1,"town"],
   ["La Neuveville",47.069,7.086,1,"town"],["Twann",47.0995,7.1515,1,"town"],["Erlach",47.037,7.093,1,"town"],
-  ["Sutz",47.1015,7.2285,1,"town"],["Tüscherz",47.1135,7.1785,1,"town"],["Alfermée",47.1215,7.1915,2,"town"],
-  ["Ligerz",47.0895,7.1275,1,"town"],["Lüscherz",47.0395,7.157,1,"town"],["Hagneck",47.0515,7.195,1,"town"],
+  ["Sutz",47.1015,7.2285,2,"town"],["Tüscherz",47.1135,7.1785,2,"town"],["Alfermée",47.1215,7.1915,2,"town"],
+  ["Ligerz",47.0895,7.1275,2,"town"],["Lüscherz",47.0395,7.157,2,"town"],["Hagneck",47.0515,7.195,2,"town"],
   ["Mörigen",47.0845,7.223,1,"town"],["Magglingen",47.1395,7.2085,2,"town"],["Chasseral",47.1395,7.075,1,"peak"],
   ["St. Petersinsel",47.058,7.112,1,"lake"],
   ["Bielersee",47.085,7.165,0,"lakeR"],["Neuenburgersee",46.905,6.900,0,"lakeR"],["Murtensee",46.928,7.155,0,"lakeR"]
@@ -347,8 +347,8 @@ function liveRef(){
   C.LAKE_X.forEach(L=>{ const m = station(L.id); if(m && m.kn!=null && m.dir!=null) ref[L.pt] = {kn:m.kn, dir:m.dir}; });
   return ref;
 }
-/* weitere Seestationen mit dem Wind von jetzt (Mittel der letzten halben Stunde), ohne die, die schon als Upwind-Station stehen */
-const seeX = ohneUp => C.LAKE_X.filter(L=>!(ohneUp && STAT[L.id]) && !SPOTS_KARTE.some(sp=>sp.id===L.id)).map(L=>({id:L.id, name:L.name, ll:L.ll, w:station(L.id), sig:"", voll:`${L.name} (Seestation, ${L.role})`}))
+/* weitere Seestationen mit dem Wind von jetzt (Mittel der letzten halben Stunde), ohne die Spots (eigene Liste) */
+const seeX = () => C.LAKE_X.filter(L=>!SPOTS_KARTE.some(sp=>sp.id===L.id)).map(L=>({id:L.id, name:L.name, ll:L.ll, w:station(L.id), sig:"", voll:`${L.name} (Seestation, ${L.role})`}))
   .filter(z=>z.w);
 
 /* ---------- Feld: Stützpunkte, Interpolation mit inversen Distanzen (kein Strömungsmodell) ---------- */
@@ -439,8 +439,8 @@ function sample(px, py){
 }
 function drawBase(){
   const dark = isDark(), z = T.z, feld = ANCH.length>0;
-  const K = dark ? {land:"#1b2229", lake:"#1c3345", shore:"#5a7a92", ridge:"rgba(120,138,155,.05)", crest:"rgba(190,205,218,.22)", canal:"rgba(120,165,195,.6)", ink:"rgba(228,235,240,.9)", inkL:"rgba(200,225,240,.85)", halo:"rgba(10,14,18,.75)", dot:"#fff", dotE:"#0e1318"}
-                 : {land:"#e6e9ec", lake:"#cfe3ef", shore:"#5f8199", ridge:"rgba(70,90,110,.055)", crest:"rgba(60,80,100,.25)", canal:"rgba(70,125,165,.7)", ink:"rgba(20,28,36,.88)", inkL:"rgba(20,60,90,.85)", halo:"rgba(255,255,255,.8)", dot:"#fff", dotE:"#1c2b30"};
+  const K = dark ? {land:"#1b2229", lake:"#1c3345", shore:"#5a7a92", ridge:"rgba(120,138,155,.05)", crest:"rgba(190,205,218,.22)", canal:"rgba(120,165,195,.6)", ink:"rgba(228,235,240,.9)", inkL:"rgba(200,225,240,.85)", halo:"rgba(10,14,18,.75)"}
+                 : {land:"#e6e9ec", lake:"#cfe3ef", shore:"#5f8199", ridge:"rgba(70,90,110,.055)", crest:"rgba(60,80,100,.25)", canal:"rgba(70,125,165,.7)", ink:"rgba(20,28,36,.88)", inkL:"rgba(20,60,90,.85)", halo:"rgba(255,255,255,.8)"};
   GW = Math.ceil(W/CELL)+1; GH = Math.ceil(Hh/CELL)+1; GU = new Float32Array(GW*GH); GV = new Float32Array(GW*GH);
   const off = document.createElement("canvas"); off.width = GW; off.height = GH;
   const octx = off.getContext("2d"), img = octx.createImageData(GW, GH);
@@ -452,7 +452,8 @@ function drawBase(){
   const ctx = bctx; ctx.clearRect(0,0,W,Hh);
   ctx.fillStyle = K.land; ctx.fillRect(0,0,W,Hh);
   const ridges = z===0 ? RIDGES.concat(RIDGES_REGION) : RIDGES;
-  ridges.forEach(r=>{ for(let k=6;k>=1;k--){ ctx.strokeStyle = K.ridge; ctx.lineWidth = r.w*k*T.k*0.12; ctx.lineCap = "round"; ctx.lineJoin = "round"; line(ctx, r.p); ctx.stroke(); } });
+  /* breite Reliefschatten nur in der Region; in See und Bucht bleibt die Kammlinie (v58: weniger Schlieren) */
+  if(z===0) ridges.forEach(r=>{ for(let k=6;k>=1;k--){ ctx.strokeStyle = K.ridge; ctx.lineWidth = r.w*k*T.k*0.12; ctx.lineCap = "round"; ctx.lineJoin = "round"; line(ctx, r.p); ctx.stroke(); } });
   ctx.imageSmoothingEnabled = true;
   /* Farbfeld über Land nur in See und Bucht; im Ausschnitt Region nur auf dem Bielersee (weiter weg trägt das Muster nicht) */
   /* Region: Neuenburger- und Murtensee zuerst, das Farbfeld liegt über der ganzen Karte (auch über Land und Jura) */
@@ -466,10 +467,13 @@ function drawBase(){
   ctx.strokeStyle = K.crest; ctx.lineWidth = 1; ridges.forEach(r=>{ line(ctx, r.p); ctx.stroke(); });
   ctx.textBaseline = "middle"; ctx.textAlign = "center";
   const F = "-apple-system, BlinkMacSystemFont, system-ui, sans-serif";
-  /* Namen nur, wo sie ganz ins Bild passen und weder ein Spot-Schild noch einen anderen Namen überdecken */
-  const used = badgePos().map(b=>[b.x-76, b.y-24, 152, 48]).concat(statPos().flatMap(b=>[[b.x-11, b.y-11, 22, 22]].concat(b.lx!=null ? [[b.lx, b.ly, b.txt.length*7.2+14, 18]] : [])));
+  /* Namen nur, wo sie ganz ins Bild passen und weder einen Messpunkt, seine Beschriftung noch einen anderen Namen überdecken.
+     Trägt eine Station den Namen schon (Twann, Erlach, Biel Hafen, Chasseral …), fällt der Ortsname weg (v58). */
+  const sp = statPos(), tok = t => { const w = t.split(/[ \/]/)[0]; return w.length>3 ? w : t; };
+  const used = sp.flatMap(b=>[[b.x-16, b.y-16, 32, 32]].concat(b.lx!=null ? [[b.lx, b.ly, b.lw, b.lh]] : []));   /* Abstand zu den Punkten */
+  const benannt = new Set(sp.filter(b=>b.lx!=null).map(b=>tok(b.name)));
   LABELS.forEach(([n,lat,lon,zz,kind])=>{
-    if(z<zz || (z===2 && kind==="peak") || (z>0 && kind==="lakeR")) return;
+    if(z<zz || (z===2 && kind==="peak") || (z>0 && kind==="lakeR") || benannt.has(tok(n))) return;
     const [x,y] = P([lat,lon]);
     ctx.font = kind==="lakeR" ? `italic 500 11px ${F}` : kind==="lakeB" ? `italic 600 14px ${F}` : kind==="lake" ? `italic 500 11.5px ${F}` : kind==="peak" ? `600 12px ${F}` : `500 11.5px ${F}`;
     const tw = ctx.measureText(n).width, box = [x-tw/2-3, y-9, tw+6, 18];
@@ -479,7 +483,6 @@ function drawBase(){
     ctx.lineWidth = 3; ctx.strokeStyle = K.halo; ctx.fillStyle = kind==="lakeB" || kind==="lake" || kind==="lakeR" ? K.inkL : K.ink;
     ctx.strokeText(n, x, y); ctx.fillText(n, x, y);
   });
-  if(z>0) Object.values(MARK).forEach(ll=>{ const [x,y] = P(ll); ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI*2); ctx.fillStyle = K.dot; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = K.dotE; ctx.stroke(); });
   if(reduce() && feld) drawArrows(dark);
 }
 /* Ohne Bewegung: Pfeile im Raster statt Strömungslinien */
@@ -516,18 +519,19 @@ function play(){ if(!raf && visible && !document.hidden && !reduce() && GU && AN
 const zeit = T => T ? `${T.day===localDay(0) ? "Heute" : T.day===localDay(1) ? "Morgen" : T.day} ${T.hr} Uhr` : "";
 function inSee(px, py){ bctx.save(); bctx.setTransform(1,0,0,1,0,0); bctx.beginPath(); poly(bctx, SHORE); const r = bctx.isPointInPath(px, py); bctx.restore(); return r; }
 function dot(dir, kn){ return `<svg viewBox="-10 -10 20 20" aria-hidden="true"><circle r="9.5" fill="${rgb(col(kn))}"/><g transform="rotate(${(dir+180)%360})"><path d="M0-6.5 L4.2 3 L0 .8 L-4.2 3Z" fill="#0b0f13"/></g></svg>`; }
-/* Ort der Spot-Schilder: Vingelz über, Ipsach unter dem Messpunkt, immer ganz im Bild (nicht im Ausschnitt Region) */
-function badgePos(){
-  if(ansicht()==="region") return [];
-  return C.LAKE.map(L=>{ let [x,y] = P(MARK[L.id]); if(x<0 || y<0 || x>W || y>Hh) return null;
-    y += L.id==="vin" ? -24 : 24; x += L.id==="vin" ? -14 : 14;
-    return {L, x:Math.max(78, Math.min(W-78, x)), y:Math.max(ansicht()==="bucht" ? 52 : 24, Math.min(Hh-24, y))}; }).filter(Boolean);
-}
-/* Ausschnitt Region: alle Upwind-Stationen, Mathod und die Seestationen mit dem Wind von jetzt (im Regler: nur Ipsach aus
-   Messung und Modell). Ausschnitt See: der Chasseral und die weiteren Seestationen (Biel Hafen, Mörigen, Twann, Erlach) mit
-   dem Wind von jetzt, Ausschnitt Bucht: die weiteren Seestationen im Bild (Biel Hafen). Nur gemessene Werte, keine typischen.
-   Ausnahme La Neuveville in See und Region: Modellmittel, als «Modell» gekennzeichnet (auch im Regler, für die gewählte Stunde).
-   Ein Signal ist hervorgehoben. Beschriftung rechts, sonst links, sonst nur die Zahl. */
+/* Messpunkte (v58, Simon 11.12.: «Die Karte ist noch zu unübersichtlich»): ein System für alle Punkte. Jeder Punkt steht an
+   seinem Ort, die Beschriftung daneben, nie über einem anderen Punkt. Vingelz und Ipsach zuerst und grösser, immer beschriftet
+   (ohne Messung «–»), alle anderen nur mit Wert und nur mit Namen; passt der Name nicht, bleibt der Punkt ohne Beschriftung
+   (Tippen zeigt den Wert). Kein Wert, kein Punkt.
+   Ausschnitt Bucht: Vingelz, Ipsach, die weiteren Seestationen im Bild (Biel Hafen …), die Spots (herausgezoomt auch
+   La Neuveville und St-Blaise). Ausschnitt See: dazu der Chasseral. Ausschnitt Region: die Upwind-Stationen, Mathod und
+   St-Blaise; die Seestationen und Spots am Bielersee stehen in See und Bucht (in der Region liegen sie aufeinander), Erlach
+   und Twann als Upwind-Stationen nur mit Signal. Ein Wert mit «~», dessen Punkt auf einem gemessenen liegt, fällt weg: Die
+   Messung daneben sagt mehr (St-Blaise neben Neuchâtel).
+   Nur gemessene Werte, keine typischen. Ausnahmen mit «~» und blassem Punkt: La Neuveville (Modellmittel) und die Spots ohne
+   Messung (geschätzt aus dem Feld); ohne geprüftes Bild (ohneBild) zeigt die Karte jetzt nur Messwerte, also auch kein Modell.
+   Im Regler: Vingelz und Ipsach aus Messung und Modell, La Neuveville aus dem Modell, Spots geschätzt, alle mit «~».
+   Ein Signal ist orange hervorgehoben. */
 const KURZ = {fre:"Bullet", cdf:"Chaux-de-Fonds", brl:"La Brévine", vin:"Vingelz", ips:"Ipsach"};
 /* Spots ohne Messung: Wind aus dem Feld an ihrem Ort (Richtung, aus der er kommt), ohne erkannte Lage kein Wert */
 function spotsGeschaetzt(ids){
@@ -539,76 +543,94 @@ function spotsGeschaetzt(ids){
     return {id:sp.id, name:sp.name, ll:sp.ll, w, sig:"", voll:`${sp.voll||sp.name}: Spot ohne Messung, geschätzt aus dem Windbild`, modell:true, est:true, spot:true};
   });
 }
+/* Vingelz und Ipsach: jetzt gemessen, im Regler Messung und Modell gemischt (BILD.ref) */
+function hauptSpots(){
+  return C.LAKE.map(L=>{
+    if(ST.h>0){ const m = BILD.ref[L.id];
+      return {id:L.id, name:L.name, ll:MARK[L.id], w:m ? {kn:m.kn, dir:m.dir} : null, sig:"", modell:true, haupt:true,
+        voll:`${L.name} (${m && m.w>=0.1 ? "Messung und Modell" : "Modell"})`}; }
+    const n = jetzt(L.id), ok = !!(n && n.mean!=null && n.dir!=null);
+    return {id:L.id, name:L.name, ll:MARK[L.id], w:ok ? {kn:n.mean, dir:n.dir} : null, t:ok && n.t ? new Date(n.t) : null, sig:"", haupt:true,
+      voll:ok && n.t ? `${L.name} (gemessen ${C.hhmm(new Date(n.t))})` : `${L.name} (keine Messung)`};
+  });
+}
 function statPos(){
   if(!W) return [];
-  /* Bucht: die Spots erscheinen, sobald sie im Bild sind (herausgezoomt auch La Neuveville und St-Blaise) */
-  if(ansicht()==="bucht"){ holeNeuv(); const vor = ST.h>0;
-    const nvb = neuvGemessen(vor) || {id:"neuv", name:NEUV.name, ll:NEUV.ll, w:neuvAm(vor ? ST.h : 0), sig:"", voll:NEUV.voll, modell:true, tag:"Modell", spot:true};
-    return platziere((nvb.w ? [nvb] : spotsGeschaetzt(["neuv"])).concat(spotsGeschaetzt(["wing","stbl"]), vor ? [] : seeX())); }
   const nc = HEUTE.nc, sig = abk => nc && (nc.eOk && abk==="crm" || nc.trusted.some(x=>x.up.abk===abk)) ? "on" : nc && nc.sig.some(x=>x.up.abk===abk) ? "near" : "";
-  const vor = ST.h>0;
+  const vor = ST.h>0, sicht = ansicht();
   holeNeuv();
-  const nv = neuvGemessen(vor) || {id:"neuv", name:NEUV.name, ll:NEUV.ll, w:neuvAm(vor ? ST.h : 0), sig:"", voll:NEUV.voll, modell:true, tag:"Modell", spot:true};
-  if(ansicht()==="see"){
-    const L1 = vor ? [nv] : [{id:"cha", name:"Chasseral", ll:STAT.cha, w:station("cha"), sig:sig("cha"), voll:"Chasseral, Jurakamm 1594 m"}, nv].concat(seeX().map(z=>Object.assign(z, {sig:sig(z.id)})));
-    return platziere(L1.concat(spotsGeschaetzt(["wing","stbl"]))); }
-  if(!vor) holeExtra();
-  const L = vor ? [] : UPWIND.filter(u=>STAT[u.abk]).map(u=>({id:u.abk, name:KURZ[u.abk]||u.name, ll:STAT[u.abk], w:station(u.abk), sig:sig(u.abk), voll:u.name}))
-    .concat(ANZEIGE.map(a=>({id:a.abk, name:a.name, ll:STAT[a.abk], w:station(a.abk), sig:"", voll:a.voll})), seeX(true));
-  if(vor){ const m = BILD.ref.ips; L.push({id:"ips", name:"Ipsach", ll:MARK.ips, w:m ? {kn:m.kn, dir:m.dir} : null, sig:"", voll:"Ipsach (Messung und Modell)", modell:true}); }
-  L.push(nv);
-  return platziere(L.concat(spotsGeschaetzt(["wing","stbl"])));
+  /* La Neuveville: gemessen, sonst Modellmittel (im Regler für die gewählte Stunde), ohne Modellwert die Schätzung */
+  const nv = neuvGemessen(vor) || (!vor && ohneBild() ? null : {id:"neuv", name:NEUV.name, ll:NEUV.ll, w:neuvAm(vor ? ST.h : 0), sig:"", voll:NEUV.voll, modell:true, spot:true});
+  const neuv = nv && nv.w ? [nv] : spotsGeschaetzt(["neuv"]);
+  let L;
+  if(sicht==="bucht") L = hauptSpots().concat(neuv, spotsGeschaetzt(["wing","stbl"]), vor ? [] : seeX());
+  else if(sicht==="see") L = hauptSpots().concat(vor ? [] : [{id:"cha", name:"Chasseral", ll:STAT.cha, w:station("cha"), sig:sig("cha"), voll:"Chasseral, Jurakamm 1594 m"}],
+    neuv, vor ? [] : seeX().map(z=>Object.assign(z, {sig:sig(z.id)})), spotsGeschaetzt(["wing","stbl"]));
+  else {
+    if(!vor) holeExtra();
+    L = vor ? [{id:"ips", name:"Ipsach", ll:MARK.ips, w:BILD.ref.ips ? {kn:BILD.ref.ips.kn, dir:BILD.ref.ips.dir} : null, sig:"", voll:"Ipsach (Messung und Modell)", modell:true}]
+      : UPWIND.filter(u=>STAT[u.abk] && (!u.see || sig(u.abk))).map(u=>({id:u.abk, name:KURZ[u.abk]||u.name, ll:STAT[u.abk], w:station(u.abk), sig:sig(u.abk), voll:u.name}))
+        .concat(ANZEIGE.map(a=>({id:a.abk, name:a.name, ll:STAT[a.abk], w:station(a.abk), sig:"", voll:a.voll})));
+    L = L.concat(spotsGeschaetzt(["stbl"]));
+  }
+  return platziere(L.filter(s=>s.haupt || s.w));
 }
-function platziere(L, frei){
-  const out = L.map(s=>{ const [x,y] = P(s.ll); return Object.assign({x, y}, s); }).filter(s=>s.x>=0 && s.y>=0 && s.x<=W && s.y<=Hh);
-  /* Beschriftungen meiden immer die grossen Schilder von Vingelz und Ipsach */
-  const used = out.map(s=>[s.x-11, s.y-11, 22, 22]).concat(frei || badgePos().map(b=>[b.x-80, b.y-20, 160, 40]));
-  const fits = b => b[0]>=2 && b[0]+b[2]<=W-2 && b[1]>=2 && b[1]+b[3]<=Hh-24 && !used.some(u=>b[0]<u[0]+u[2] && u[0]<b[0]+b[2] && b[1]<u[1]+u[3] && u[1]<b[1]+b[3]);
-  /* Signale zuerst beschriften, dann in der Reihenfolge der Stationsliste (Cressier, Chasseral, Neuchâtel, …) */
-  /* Spots ohne Messung gleich nach den Signalen: Sie sind die Orte, an denen jemand foilt */
-  const rang = s => s.sig ? 0 : s.spot ? 1 : 2;
+/* Breite einer Beschriftung in px, gemessen in der Schrift der Beschriftung (CSS .wbstl, .wbstl.main) */
+const SCHRIFT = "-apple-system, BlinkMacSystemFont, system-ui, sans-serif";
+function breite(txt, haupt){ bctx.font = `600 ${haupt ? 13 : 12}px ${SCHRIFT}`; return Math.ceil(bctx.measureText(txt).width)+(haupt ? 16 : 10); }
+function platziere(L){
+  const im = L.map(s=>{ const [x,y] = P(s.ll); return Object.assign({x, y}, s); }).filter(s=>s.x>=0 && s.y>=0 && s.x<=W && s.y<=Hh);
+  const out = im.filter(s=>!s.modell || s.haupt || !im.some(q=>!q.modell && Math.hypot(q.x-s.x, q.y-s.y)<20));
+  /* Beschriftungen meiden alle Punkte, die Ecke mit dem Chasseral und unten die Zeile mit dem Stand */
+  const used = out.map(s=>[s.x-11, s.y-11, 22, 22]).concat(eckeText() ? [[4, 4, breite(eckeText(), false)+8, 28]] : []);
+  const fits = b => b[0]>=2 && b[0]+b[2]<=W-2 && b[1]>=2 && b[1]+b[3]<=Hh-26 && !used.some(u=>b[0]<u[0]+u[2] && u[0]<b[0]+b[2] && b[1]<u[1]+u[3] && u[1]<b[1]+b[3]);
+  /* Reihenfolge: Vingelz und Ipsach, Signale, Spots, dann wie in der Stationsliste (Cressier, Chasseral, Neuchâtel, …) */
+  const rang = s => s.haupt ? 0 : s.sig ? 1 : s.spot ? 2 : 3;
   out.slice().sort((a,b)=>rang(a)-rang(b)).forEach(s=>{
     const kn = s.w ? (s.modell ? "~" : "") + r0(s.w.kn) : "–";
-    for(const txt of (s.tag ? [`${s.name} ${kn} ${s.tag}`, `${s.name} ${kn}`, `${kn} ${s.tag}`] : []).concat([`${s.name} ${kn}`, String(kn)])){
-      const tw = txt.length*7.2+14, at = [[s.x+13, s.y-9], [s.x-13-tw, s.y-9], [s.x-tw/2, s.y+13], [s.x-tw/2, s.y-31],
-        [s.x+13, s.y+9], [s.x-13-tw, s.y+9], [s.x+13, s.y-27], [s.x-13-tw, s.y-27]];
-      const b = at.map(o=>[o[0], o[1], tw, 18]).find(fits);
-      if(b){ used.push(b); Object.assign(s, {lx:b[0], ly:b[1], txt}); break; }
-    }
+    const txt = s.haupt && s.w ? `${s.name} ${kn} kn` : `${s.name} ${kn}`;
+    const tw = breite(txt, s.haupt), th = s.haupt ? 22 : 18;
+    const at = [[s.x+13, s.y-th/2], [s.x-13-tw, s.y-th/2], [s.x-tw/2, s.y+13], [s.x-tw/2, s.y-13-th],
+      [s.x+13, s.y+th/2], [s.x-13-tw, s.y+th/2], [s.x+13, s.y-th*1.5], [s.x-13-tw, s.y-th*1.5]].map(o=>[o[0], o[1], tw, th]);
+    let b = at.find(fits);
+    /* Vingelz und Ipsach immer beschriften: passt nichts, dann rechts oder links neben dem Punkt, ganz im Bild */
+    if(!b && s.haupt){ const r = at[0][0]+tw<=W-2 ? at[0] : at[1]; b = [Math.max(2, Math.min(W-2-tw, r[0])), Math.max(2, Math.min(Hh-26-th, r[1])), tw, th]; }
+    if(b){ used.push(b); Object.assign(s, {lx:b[0], ly:b[1], lw:tw, lh:th, txt}); }
   });
   return out.map(s=>Object.assign({lx:null, ly:null, txt:""}, s, {w:s.w}));
 }
-/* Der Chasseral liegt ausserhalb des Bildes (Bucht, oder gezoomt): sein Wind steht dann in der Ecke */
+/* Der Chasseral liegt ausserhalb des Bildes (Bucht, oder gezoomt): sein Wind von jetzt steht dann in der Ecke, nur mit Messung */
 function chaEcke(){
   if(ansicht()==="region") return false;
   const [x,y] = P(STAT.cha); return ansicht()==="bucht" || x<0 || y<0 || x>W || y>Hh;
+}
+function eckeText(){
+  if(ST.h>0 || !chaEcke()) return "";
+  const c = station("cha"); return c ? `Chasseral ${r0(c.kn)} kn ${card(c.dir)}` : "";
+}
+/* Zeile unten links: Stand der Messung, was die Karte zeigt, Zeichen «~» (v58 statt «Schematisch · Tippen …» und der orangen Ecke) */
+function stand(sp){
+  if(ST.h>0) return "Prognose";
+  const t = hauptSpots().filter(s=>s.t).map(s=>+s.t), teile = [];   /* auch gezoomt und in der Region, wo sie nicht im Bild sind */
+  if(t.length) teile.push(`Stand ${C.hhmm(new Date(Math.max(...t)))}`);
+  if(ohneBild()) teile.push("nur Messwerte");
+  else if(BILD.lage && varOf().status==="s") teile.push("Muster geschätzt");
+  if(sp.some(s=>s.modell && s.lx!=null)) teile.push("~ nicht gemessen");
+  return teile.join(" · ");
 }
 function badges(){
   const box = el.querySelector(".wbbadges"); let h = "";
   const grau = `<svg viewBox="-10 -10 20 20" aria-hidden="true"><circle r="9.5" fill="#8a8a8e"/></svg>`;
   const sp = statPos();
-  sp.forEach(s=>{
-    const k = (s.sig ? " "+s.sig : "") + (s.tag ? " mod" : "") + (s.est ? " est" : "");
+  /* Vingelz und Ipsach zuletzt: Ihre Punkte liegen oben, wenn sich Punkte berühren */
+  sp.filter(s=>!s.haupt).concat(sp.filter(s=>s.haupt)).forEach(s=>{
+    const k = (s.haupt ? " main" : "") + (s.sig ? " "+s.sig : "") + (s.est ? " est" : s.modell && !s.haupt ? " mod" : "");
     h += `<div class="wbst${k}" style="left:${s.x}px;top:${s.y}px" title="${esc(s.voll||s.name)}">${s.w ? dot(s.w.dir, s.w.kn) : grau}</div>`;
     if(s.lx!=null) h += `<div class="wbstl${k}" style="left:${s.lx}px;top:${s.ly}px">${esc(s.txt)}</div>`;
   });
-  /* Ausschnitt Bucht: Der Chasseral liegt ausserhalb, sein Wind von jetzt steht in der Ecke */
-  if(chaEcke() && !(ST.h>0)){ const c = station("cha");
-    h += `<div class="wbcorner">Chasseral ${c ? r0(c.kn)+" kn "+card(c.dir) : "–"}</div>`; }
-  badgePos().forEach(({L, x, y})=>{
-    if(ST.h>0){
-      /* Regler: gross das Modell, klein die Quelle */
-      const m = BILD.ref[L.id];
-      h += `<div class="wbbadge" style="left:${x}px;top:${y}px">${m ? dot(m.dir, m.kn) : grau}<span><b>${L.name} ${m ? "~"+r0(m.kn)+" kn "+card(m.dir) : "–"}</b><small>${m && m.w>=0.1 ? "Messung und Modell" : "Modell"}</small></span></div>`;
-      return;
-    }
-    const n = jetzt(L.id);
-    /* nur gemessene Werte: gross der Wind von jetzt, klein die Uhrzeit der Messung */
-    const now = n ? dot(n.dir, n.mean) : grau;
-    const klein = n && n.t ? `gemessen ${C.hhmm(new Date(n.t))}` : "keine Messung";
-    h += `<div class="wbbadge" style="left:${x}px;top:${y}px">${now}<span><b>${L.name} ${n ? r0(n.mean)+" kn "+card(n.dir) : "–"}</b><small>${klein}</small></span></div>`;
-  });
+  const ecke = eckeText(); if(ecke) h += `<div class="wbcorner">${esc(ecke)}</div>`;
   box.innerHTML = h;
+  const nt = el.querySelector(".wbnote"); if(nt){ nt.textContent = stand(sp); nt.hidden = !nt.textContent; }
 }
 /* Ohne Lage: Liegt die angezeigte Stärke (Messung und Modell gemischt, nie unter dem Modell) an jedem Spot mit Wert unter
    3 kn, heisst das «kaum Wind», nicht «keine Lage erkennbar» */
@@ -648,8 +670,6 @@ function head(){
     : ohneBild() ? `Karte ${VIEWS[ST.view].name}: ${BILD.name}, kein geprüftes Bild, nur ${ST.h>0 ? "die Modellwerte an den Spots" : "der Wind an den Stationen"}. Auf Nordwest ohne die Joran-Regel in Cressier kam am See bisher meist West oder kein Wind.` : `Karte ${VIEWS[ST.view].name}: ${BILD.art==="typisch" ? "typischer" : BILD.art==="modell" ? "vorhergesagter" : "an der Messung ausgerichteter"} Wind bei ${BILD.name||l.name}${l.vars.length>1 && !ST.h ? ", "+V.label : ""}${V.status==="s" ? ", geschätzt" : ""}. ${["ips","vin"].map(id=>{ const n = BILD.ref[id], t = typ(id), nm = id==="ips" ? "Ipsach " : "Vingelz ";
     if(BILD.art!=="typisch") return nm+(n ? (BILD.art==="modell" ? "Modell " : "gemessen ")+r0(n.kn)+" kn "+card(n.dir) : "ohne Wert");
     return nm+(t ? (t.m ? "" : "geschätzt ")+r0(t.kn)+" kn "+card(t.dir) : "ohne Wert"); }).join(", ")}.`);
-  const est = el.querySelector(".wbest"); est.textContent = BILD.art==="modell" ? "Prognose" : ohneBild() ? "nur Messwerte" : "geschätzt";
-  est.hidden = !(BILD.art==="modell" || ohneBild() || (BILD.lage && V.status==="s"));
   el.querySelector(".wbthr").style.left = `calc(${Math.min(S.T, KN_MAX)/KN_MAX*100}% - 1px)`;
   el.querySelector(".wbthrt").textContent = `Strich: ${S.T} kn`;
 }
@@ -658,7 +678,7 @@ function build(){
   el.innerHTML = `<div class="wbtoday"></div>
     <div class="wbbar"><div class="wbseg wbviews" role="group" aria-label="Ausschnitt">${Object.keys(VIEWS).map(k=>`<button data-v="${k}">${VIEWS[k].name}</button>`).join("")}</div></div>
     <div class="wbmap" role="img"><div class="wbpan"><canvas></canvas><canvas></canvas><div class="wbbadges"></div></div><div class="wbtip"></div>
-      <div class="wbest" hidden>geschätzt</div><div class="wbnote">Schematisch · Tippen zeigt den Wert</div>
+      <div class="wbnote" hidden></div>
       <button class="wbreset" type="button" hidden>Ganze Karte</button></div>
     <div class="wbtime"><input type="range" min="0" max="24" step="1" value="${ST.h}" aria-label="Vorspulen: Stunden ab jetzt">
       <div class="wbtl"><span>jetzt</span><span>+6 h</span><span>+12 h</span><span>+18 h</span><span>+24 h</span></div></div>
@@ -787,7 +807,7 @@ function update(){
   const key = [BILD.art, BILD.lage, ST.type, varOf().key, ST.view, ST.h, refKey, isDark(), reduce(), Math.round(mapEl.getBoundingClientRect().width)].join("|");
   const zk = Z ? [Z.s.toFixed(3), Z.cx.toFixed(3), Z.cy.toFixed(3)].join("/") : "";
   const rs = el.querySelector(".wbreset"); if(rs) rs.hidden = !Z;
-  const nt = el.querySelector(".wbnote"); if(nt) nt.textContent = Z ? `Schematisch · ${Z.s<1 ? Z.s.toFixed(2) : Z.s.toFixed(1)}×` : "Schematisch · Tippen zeigt den Wert · Zoom mit zwei Fingern"; mapEl.classList.toggle("zoomed", !!Z);
+  mapEl.classList.toggle("zoomed", !!Z);
   if(key+"|"+zk!==drawn){ drawn = key+"|"+zk; requestAnimationFrame(()=>{ try{ fit(); setAnchors(); drawBase(); seed(); badges(); if(!G) zeige(); play(); }catch(e){ drawn = ""; } }); }
   else badges();
 }

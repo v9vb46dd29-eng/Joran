@@ -271,16 +271,11 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:0}
 .wbreset[hidden]{display:none}
 @media (max-width:520px){.wbmap{aspect-ratio:1/1}}
 .wbmap canvas{position:absolute;inset:0;width:100%;height:100%}
-.wbbadge{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--card) 92%,transparent);
-  color:var(--ink);border:.5px solid var(--sep);border-radius:14px;padding:3px 10px 3px 5px;white-space:nowrap;pointer-events:none;box-shadow:0 1px 4px #0003}
-.wbbadge svg{width:20px;height:20px;flex:none}
-.wbbadge b{display:block;font-size:13px;font-weight:600;line-height:1.15}
-.wbbadge small{display:block;font-size:11px;line-height:1.15;color:var(--ink2)}
 .wbtip{position:absolute;pointer-events:none;background:var(--card);color:var(--ink);border-radius:8px;padding:4px 9px;font-size:13px;
   transform:translate(-50%,calc(-100% - 10px));white-space:nowrap;display:none;box-shadow:0 1px 6px #0004}
+/* Zeile unten links: Stand der Messung, was die Karte zeigt (nur Messwerte, Prognose), Zeichen «~» */
 .wbnote{position:absolute;left:8px;bottom:6px;font-size:11px;padding:1px 6px;border-radius:6px;background:color-mix(in srgb,var(--card) 80%,transparent);color:var(--ink);pointer-events:none}
-.wbest{position:absolute;right:8px;top:8px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:10px;background:var(--orange);color:#000;pointer-events:none}
-.wbest[hidden]{display:none}
+.wbnote[hidden]{display:none}
 .wbcorner{position:absolute;left:8px;top:8px;font-size:12px;font-weight:600;padding:3px 8px;border-radius:8px;background:color-mix(in srgb,var(--card) 88%,transparent);color:var(--ink);pointer-events:none}
 .wbleg{display:flex;align-items:center;gap:10px;margin:8px 4px 0;font-size:12px;color:var(--muted)}
 .wbscale{position:relative;flex:1;height:26px}
@@ -294,7 +289,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:0}
 .wbtime{margin:10px 2px 0}
 .wbtime input{height:44px}
 .wbtl{display:flex;justify-content:space-between;font-size:12px;color:color-mix(in srgb,var(--ink) 68%,var(--card));margin-top:-6px}
-/* Ausschnitt Region: Stationen */
+/* Messpunkte: Punkt am Ort, Beschriftung daneben (app/windbild.js, platziere) */
 .wbst{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;pointer-events:none;display:grid;place-items:center}
 .wbst svg{width:20px;height:20px}
 .wbst.on{box-shadow:0 0 0 3px var(--orange)}
@@ -302,12 +297,13 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:0}
 .wbstl{position:absolute;font-size:12px;font-weight:600;line-height:18px;padding:0 5px;border-radius:6px;white-space:nowrap;pointer-events:none;
   background:color-mix(in srgb,var(--card) 88%,transparent);color:var(--ink)}
 .wbstl.on{background:var(--orange);color:#000}
-/* Modellwert statt Messung (La Neuveville): blasser Punkt, Beschriftung kursiv */
+/* Vingelz und Ipsach: grösser beschriftet, Punkt mit Rand */
+.wbst.main{box-shadow:0 0 0 2px var(--card)}
+.wbstl.main{font-size:13px;line-height:22px;padding:0 8px;border-radius:8px;background:color-mix(in srgb,var(--card) 94%,transparent);box-shadow:0 1px 3px #0003}
+/* nicht gemessen («~»): Modellwert (La Neuveville) blass, Spots ohne Messung (geschätzt) blass und gestrichelt */
 .wbst.mod svg{opacity:.7}
-.wbstl.mod{font-weight:500;color:var(--ink2)}
-/* kleine Nebentexte im Windbild: dunkler als --muted, damit sie auch in 11 bis 13 px AA-Kontrast halten */
-.wb .dim,.wbleg,.wbbadge small{color:color-mix(in srgb,var(--ink) 68%,var(--card))}
-/* Spots ohne Messung: geschätzt, blass und gestrichelt */
 .wbst.est svg{opacity:.45}
 .wbst.est{outline:1.5px dashed color-mix(in srgb,var(--ink) 55%,transparent);outline-offset:-1px}
-.wbstl.est{font-weight:500;color:var(--ink2)}
+/* kleine Nebentexte im Windbild: dunkler als --muted, damit sie auch in 11 bis 13 px AA-Kontrast halten */
+.wb .dim,.wbleg,.wbstl.mod,.wbstl.est{color:color-mix(in srgb,var(--ink) 68%,var(--card))}
+.wbstl.mod,.wbstl.est{font-weight:500}

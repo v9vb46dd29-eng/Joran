@@ -121,7 +121,7 @@ ICON-D2-Ensemble, Push-Anmeldung für weitere Personen. Hypothesen und Kalibrier
 - Stimme: sachlich, knapp, ohne Werbesprache. Unsicherheit wird benannt («vorläufig», «geschätzt», «Modell»), nicht
   versteckt.
 - Zahlen stehen nur dort, wo gemessen wird. Modellwerte und Schätzungen sind immer als solche gekennzeichnet
-  (z. B. La Neuveville «Modell»).
+  (blass und mit «~», z. B. La Neuveville).
 
 ## Evidence on Hand
 
