@@ -156,16 +156,16 @@ function nochKeinWind(nc, lake, St){
   if(!f.length || f.some(x=>x.ok || over(x.last.mean, St))) return null;     /* gerundet, wie angezeigt */
   return f;
 }
-/* Hinweis bei Joran-Lage: Fallböen teilen sich zwischen Vingelz und Alfermée, Vingelz liegt oft im Windschatten
-   (Beobachtung Simon, Oktober 2026). lake = Ergebnis von lakeNow. */
+/* Hinweis bei Joran-Lage, nur aus der Messung: steht erst, wenn Ipsach jetzt mindestens 4 kn mehr misst als Vingelz.
+   Die Teilung der Fallböen zwischen Vingelz und Alfermée (H-B1, Simon) ist im Archiv nicht belegt (eval/IDEEN.md,
+   Stand 11.12.2026) und steht darum nicht im Text (v50). lake = Ergebnis von lakeNow. */
 function lageHint(nc, lake){
   const f = (lake||[]).filter(x=>x.fresh);
   const v = f.find(x=>x.L.id==="vin"), i = f.find(x=>x.L.id==="ips");
   const diff = v && i ? i.last.mean - v.last.mean : null;
-  if(!(nc && nc.upSys==="joran") && !(diff!=null && diff>=4 && nc && nc.sig.some(s=>s.up.sys.includes("joran") && !(s.up.extraSys||[]).includes("joran")))) return "";
-  let t = "Joran-Lage: Die Fallböen teilen sich oft zwischen Vingelz und Alfermée, Vingelz liegt dann im Windschatten. Draussen und Richtung Ipsach weht es meist stärker — vom Hafen Vingelz lohnt sich das Rausfahren auch, wenn Vingelz wenig zeigt.";
-  if(diff!=null && diff>=4) t += ` Ipsach misst jetzt ${Math.round(diff)} kn mehr als Vingelz.`;
-  return t;
+  if(diff==null || diff<4 || !nc) return "";
+  if(nc.upSys!=="joran" && !nc.sig.some(s=>s.up.sys.includes("joran") && !(s.up.extraSys||[]).includes("joran"))) return "";
+  return `Ipsach misst jetzt ${Math.round(diff)} kn mehr als Vingelz. Vom Hafen Vingelz lohnt sich das Rausfahren auch, wenn Vingelz wenig zeigt.`;
 }
 
 /* Typ eines Joran-Tages aus Messwerten (Hinweis, nicht kalibriert). onset = Beginn am See, S = {abk: Zeilen mit t als Date}.

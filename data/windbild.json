@@ -1,5 +1,5 @@
 {
- "stand": "2026-11-14",
+ "stand": "2026-12-11",
  "von": "2026-10-16",
  "bis": "2026-11-05",
  "tage": 21,
@@ -309,7 +309,7 @@
      "label": "Abend-Joran",
      "status": "s",
      "tage": 0,
-     "text": "Nach warmen, ruhigen Tagen fällt am Abend kühle Luft über den Jura. Der Wind teilt sich Richtung Ipsach und Nidau, Vingelz liegt im Windschatten.",
+     "text": "Nach warmen, ruhigen Tagen fällt am Abend kühle Luft über den Jura. Annahme, noch nicht gemessen: Der Wind teilt sich Richtung Ipsach und Nidau, Vingelz liegt im Windschatten.",
      "a": [["crm",300,12],["cha",320,14],["mag",330,9],["twb",330,10],["pla",320,12],["alf",330,9],["tus",325,9],["split",315,12],["ips",320,14],["sutz",320,14],["bayN",265,12],["nid",250,10],["bay",290,13],["biel",240,5],["vin",0,3],["twa",320,10],["lig",315,9],["neuv",310,8],["mor",320,10],["seel",320,8],["erl",310,6],["lus",315,7],["hag",320,7],["coy",250,3],["val",250,3],["son",250,3],["pery",270,3],["neu",300,8],["gre",270,2]]
     },
     {

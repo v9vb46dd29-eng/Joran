@@ -985,3 +985,33 @@ Nachweis, alles gegen origin/main 88d4180:
 - Ganze App im Browser, hell und dunkel, mit Einstellungen, Push und Erklärungen: keine Konsolenfehler.
 
 Umfang: 36 Dateien, 333 Zeilen neu, 1114 Zeilen weg (`app/windbild.js` 927 → 783 Zeilen).
+
+
+## v50 (11.12.2026): Teilung des Joran nicht mehr als Tatsache
+
+Anlass (Simon, 11.12.2026, 16:15): Die App zeigte «Wind kommt» und den Hinweis «Die Fallböen teilen sich oft zwischen
+Vingelz und Alfermée». Die Teilung ist Simons Hypothese H-B1 und sollte nicht ungeprüft ausgegeben werden.
+
+Prüfung (`node eval/bucht.cjs --bis 2026-12-11`, ganzes Seearchiv 15.10.–11.12., 58 Tage, beschreibend, kein Modell):
+eine einzige Joran-Episode nach Regel E (25.10., Front-Joran). Sie zeigt einen Ast Richtung Ipsach (15 kn W, Vingelz
+7 kn SW), keine Teilung. Ergebnis: H-B1 nicht belegt.
+
+Geändert, nur Text:
+- `lageHint` (App und Push): nennt nur noch die gemessene Differenz, und nur ab 4 kn («Ipsach misst jetzt N kn mehr als
+  Vingelz …»). Vorher stand der Teilungssatz bei jeder Joran-Lage, auch wenn nur der Chasseral Nordwest meldete.
+- Methode (`index.html`, `eval/METHODE.md`), Kommentar zu `lakeNow`, Text der Variante Abend-Joran im Windbild
+  (`eval/windbild.vorlage.json`, neu gerechnet mit `node eval/windbild.cjs`: nur Text und Stand geändert): als Annahme
+  gekennzeichnet.
+- Die Regel in `lakeNow` (bei Joran-Lage zählt am See jede Richtung) bleibt. Mit allen Richtungen aktiv, wie bei Simon,
+  wirkt sie nicht.
+
+Nachweis gegen origin/main: `aufbau` in Ordnung, `selftest` bestanden, `gleich --erlaubt lageHint`: 0 Abweichungen
+ausser `lageHint` (1249 von 9486 Schritten, Text).
+
+Nicht geändert, offen: Das «Wind kommt» vom 11.12. kam allein vom Chasseral (33–36 kn aus 300–325°, Stationsschwelle
+14 kn bei 12 kn). Cressier 5–9 kn W bis SW (Regel E nicht erfüllt), Vingelz und Ipsach 3–5 kn NO. Die Kopplung H3 hätte
+nicht geholfen: Cressier–Chasseral rund 8 K je km, also durchmischt. Im Seearchiv (16.10.–11.12., Fenster Tag, 12 kn)
+meldet der Chasseral an 13 Tagen Joran; an 6 kam am See danach nichts ab 12 kn, nur an einem dieser 13 Tage griff auch
+Regel E (25.10.). Vorschlag für eine Messung mit `eval/measure.cjs`: Chasseral-Signal im System Joran nur zusammen mit
+Regel E oder einer verlässlichen Station der unteren Schicht.
+
