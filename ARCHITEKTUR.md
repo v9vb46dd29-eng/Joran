@@ -89,6 +89,7 @@ also Ordnung und keine Mauer: Eine Datei kann auf Funktionen einer anderen zugre
 | Windbild: Texte, geschätzte Lagen, Faktoren der geschätzten Stützpunkte, Chasseral-Sektoren je Lage | `eval/windbild.vorlage.json` |
 | Farben, Abstände | `app/app.css` |
 | Wann welcher Push kommt | `push/check.cjs` |
+| Modellläufe sichern (Branch `live`, `laeufe/`) für die Kurzfristmessung | `push/laeufe.cjs`, gemessen mit `eval/kurzfrist.cjs` |
 
 Ein neuer öffentlicher Name kommt ins `return` seines Silos und in die Liste der Fassade. Ein neues Silo bekommt eine
 Zeile in der Fassade und ein `<script>` in `index.html`.

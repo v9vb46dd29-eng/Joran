@@ -189,3 +189,18 @@ live`). Ein Kandidat kommt erst in die App, wenn er im Prüfteil hält; dann mit
 Kandidaten kann ein Treffer im Suchteil Zufall sein; nur der Prüfteil zählt. Das Archiv hat nur Herbst und Winter:
 Abend-Joran und Thermik lassen sich erst ab Mai suchen. Gesucht wird nur mit der Form der App-Signale; andere Formen
 (Druckdifferenz, Böen, Temperaturgradient, Modelltrend) sind eigene Hypothesen.
+
+## Kurzfristprognose: Varianten nach K1 (Claude, 11.12.2026)
+
+Grundlage: `eval/kurzfrist.cjs`, erste Messung in `eval/ITERATIONEN.md`. Jede Variante wird vor ihrer ersten Messung
+eingefroren (Datum im Skript) und zählt nur auf den Wochen danach. Erst bauen, wenn K1 mindestens einen Sommer gemessen ist
+oder K1 an R3 (zu vorsichtig) hängen bleibt, während R1 und R2 erfüllt sind.
+
+1. **K2 Kalibrierung:** K1 mit kleinerem λ oder einer nachgeschalteten Kalibrierung (isotonisch), gegen die Vorsicht in den
+   mittleren Klassen.
+2. **Gewicht je Modell:** AROME und ICON-CH1 erfassen 82 % und 74 % der foilbaren Stunden, ICON-CH2 und ICON-D2 57 % und
+   51 % (Spätherbst, Westlagen). Prüfen, ob das über Bise, Joran und thermischen Wind hält, bevor die App-Stufe die
+   Modelle unterschiedlich gewichtet.
+3. **Stationen als Merkmal:** Kandidaten aus `eval/signalsuche.cjs`, sobald einer im Prüfteil bestätigt ist.
+4. **Längerer Vorlauf:** Die gesicherten Läufe reichen bis 24 h. Dieselbe Messung für 6–12 h und für den Vortag («so früh
+   wie möglich»), sobald 1–6 h trägt.

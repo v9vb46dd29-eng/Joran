@@ -1271,3 +1271,64 @@ Zeiträumen hatten 30–90 min vorher ein Signal. Viele Kandidaten treffen (SW-S
 bei 40–80 % ohne Wind am Tag; das bestätigt v52.
 
 **Entscheid:** Nichts an der App geändert. Kandidaten in `eval/IDEEN.md`; Lauf monatlich wiederholen.
+
+## Kurzfristprognose 1–6 h (11.12.2026): Modellläufe gesichert, Messbefehl, K1 eingefroren
+
+Simon, 11.12.: «Claude soll mit wachsendem Datensatz selbständig dazulernen und die Prognosequalität immer mehr
+verbessern. Langfristig will ich so früh wie möglich und mit absoluter Wahrscheinlichkeit wissen, wann es sich lohnt.
+Die Prognose soll die Modelle lokal übertreffen, kurzfristig bis zu 6 Std.»
+
+**Daten:** Open-Meteo archiviert seit 2.4.2026 die einzelnen Modellläufe (Single Runs API, höchstens ein Lauf je Modell
+und 3 h). Damit lässt sich nachspielen, was ICON-CH1, ICON-CH2, ICON-D2 und AROME zu jeder Stunde wirklich vorhergesagt
+hatten. Neu: `push/laeufe.cjs` sichert jeden Lauf an den drei Spots (0–24 h ab Start) als `laeufe/JJJJ-MM-TT.json` im
+Branch `live`, Schritt «Modellläufe sichern» der Action, höchstens 30 Läufe je Aktionslauf (Tageslimit Open-Meteo); die
+Zeit ab 15.10. füllt sich nach und nach. Verzug bis ein Lauf abrufbar ist (Open-Meteo, 11.12.): CH1 2 h, CH2 3.2 h,
+D2 1.3 h, AROME 4.3 h; das Nachspielen nimmt 2, 3.25, 1.5 und 4.5 h.
+
+**Messbefehl:** `eval/kurzfrist.cjs --T 12` (Kontrolle `--T 14`). Wahrheit je Stunde, Prognosen, K1, Mass und Regeln
+R1–R5 stehen im Kopf des Skripts und wurden vor der ersten Messung festgelegt. Kurz: Zielstunde foilbar, wenn an
+Vingelz oder Ipsach mindestens 40 min ≥ T; Vergleich «Modelle» (Anteil der vier Modelle ≥ T), jedes Modell roh,
+Persistenz; K1 = logistische Regression (Ridge λ 1, neun feste Merkmale aus Modellwerten, Seewind der letzten Stunde
+und Vorlauf), lernt je Testwoche nur aus früheren Wochen. Brier-Score, Intervall 90 % über ganze Tage. Seewerte vor t0 mit 10 min Lieferverzug wie
+`eval/measure.cjs` (nach dem ersten Lauf ergänzt, damit die Persistenz nicht in die Zukunft sieht; die Zahlen unten
+sind mit Verzug).
+
+**Erste Messung** (Läufe für 1372 von 1609 Modellstarts geholt, Rest am Tageslimit gescheitert; Fälle ohne den Lauf, den
+ein Modell zu t0 gehabt hätte, zählen nicht. Bis 10.12., Holdout 6.–10.11. tabu):
+
+Rückblick über alle Fälle, 12 kn (2191 Fälle an 39 Tagen, 547 foilbare Zielstunden an 16 Tagen), Brier-Score:
+
+| Vorlauf | Modelle (Anteil) | Persistenz | ICON-CH1 | ICON-CH2 | ICON-D2 | AROME |
+|---|---|---|---|---|---|---|
+| 0–1 h | 0.066 | 0.050 | 0.075 | 0.135 | 0.120 | 0.053 |
+| 2–3 h | 0.070 | 0.088 | 0.098 | 0.126 | 0.128 | 0.055 |
+| 5–6 h | 0.076 | 0.117 | 0.090 | 0.140 | 0.143 | 0.077 |
+
+Als Ja/Nein (Modell ≥ T): AROME erfasst 82 % der foilbaren Stunden, ICON-CH1 74 %, ICON-CH2 57 %, ICON-D2 51 %; alle mit
+1–4 % Fehlalarmen. Die Mehrheit von drei Modellen erfasst 59 %. Die Modelle verpassen also eher, als dass sie falsch
+alarmieren, und der Anteil der vier Modelle ist schlechter als AROME allein.
+
+K1 auf den Testwochen ab 16.11. (12 kn: 1554 Fälle, 478 foilbare Zielstunden an 9 Tagen; 14 kn ab 23.11.: 1122 Fälle,
+140 foilbare an 3 Tagen):
+
+| | 12 kn, 1–3 h | 12 kn, 4–6 h | 14 kn, 1–3 h | 14 kn, 4–6 h |
+|---|---|---|---|---|
+| Brier K1 | 0.037 | 0.049 | 0.044 | 0.047 |
+| Brier Modelle (Anteil) | 0.066 | 0.074 | 0.093 | 0.082 |
+| Brier bestes Einzelmodell (AROME) | 0.041 | 0.056 | 0.079 | 0.070 |
+| ΔBrier K1 − Modelle [90 %] | −0.029 [−0.058, −0.007] | −0.025 [−0.050, −0.006] | −0.049 [−0.102, −0.012] | −0.035 [−0.075, −0.005] |
+| ΔBrier K1 − AROME [90 %] | −0.004 [−0.016, 0.006] | −0.007 [−0.026, 0.008] | −0.035 [−0.071, −0.008] | −0.023 [−0.051, −0.003] |
+| Tage mit foilbaren Stunden | 9 | 9 | 3 | 3 |
+| R1 Fallzahl / R2 besser / R3 verlässlich / R4 verpasst nicht mehr | nein / nein / nein / ja | nein / nein / nein / ja | nein / ja / ja / ja | nein / ja / ja / ja |
+
+**Befund:** K1 schlägt den Anteil der vier Modelle klar, bei 12 kn aber AROME allein nicht sicher (Intervall schliesst
+0 ein). Bei 12 kn ist K1 zu vorsichtig: In den Klassen 0.1–0.7 kam der Wind in 89–100 % der Fälle (R3 verfehlt).
+Persistenz (der Wind der letzten Stunde bleibt) ist nur in der ersten Stunde besser als die Modelle. Bei
+14 kn besteht K1 R2–R4, aber auf nur 3 Tagen. Alle foilbaren Tage dieser Zeit waren Westlagen im Spätherbst; über
+Bise, Joran und thermischen Wind sagt die Messung nichts.
+
+**Entscheid:** Nichts an der App geändert. K1 bleibt unverändert eingefroren und wird monatlich nachgemessen (geplante
+Aufgabe «Joran Signalsuche monatlich»). Eine Variante (zum Beispiel weniger Schrumpfung gegen die Vorsicht oder mehr
+Gewicht für AROME) wäre K2 und zählt erst auf den Wochen nach ihrem Einfrierdatum. Nebenbefund für die App: Die Stufe
+der App zählt alle vier Modelle gleich; ICON-CH2 und ICON-D2 verpassen hier fast die Hälfte der foilbaren Stunden.
+Kein eigener Entscheid, weil die Messung nur Spätherbst-Westlagen enthält; vorgemerkt in `eval/IDEEN.md`.

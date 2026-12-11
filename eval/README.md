@@ -19,6 +19,8 @@ node eval/gleich.cjs                      # rechnet der Rechenkern wie origin/ma
 node eval/windbild.cjs --pruefen          # rechnet data/windbild.json (Sektion «Windbild») neu, Abgleich mit eval/schichten.cjs
 node eval/signalsuche.cjs --T 12          # sucht neue Signale: Station × Sektor × Schwelle gegen den See, Suchteil und Prüfteil (monatlich)
 node eval/wind-kommt.cjs --T 12           # misst die Signale der App als Ankündigung (Wind innert 30–90 min?)
+node eval/kurzfrist.cjs --T 12            # Kurzfristprognose 1–6 h: Modelle, Persistenz und lernende Prognose K1 gegen den See (monatlich, Kontrolle --T 14)
+node push/laeufe.cjs --ordner eval/cache/laeufe   # Modellläufe lokal holen, solange origin/live:laeufe noch Lücken hat (Tageslimit Open-Meteo)
 ```
 
 Derselbe Befehl misst jeden Stand: `--neu git:REV` oder `--neu pfad/core.js` misst einen anderen Rechenkern, `--basis` ersetzt die
@@ -26,6 +28,9 @@ Baseline (Standard: Branch `baseline-2026-11-10`). `--offline` nutzt nur den Cac
 
 ## Daten
 
+- **Modellläufe:** Die Action sichert jeden archivierten Lauf der vier Modelle (Open-Meteo Single Runs API, seit
+  2.4.2026) an den drei Spots als `laeufe/JJJJ-MM-TT.json` im Branch `live` (`push/laeufe.cjs`, 0–24 h ab Start).
+  Grundlage für `eval/kurzfrist.cjs`.
 - **Seemessung:** Die Action «Joran Push» legt Vingelz und Ipsach als `archive/JJJJ-MM-TT.json` im Branch `live` ab
   (`push/archive.cjs`), seit v47 (29.11.2026) auch Biel Hafen, Mörigen, Twann und Erlach (`LAKE_X`). Die Wahrheit
   kommt weiter nur aus Vingelz und Ipsach. Erlach und Twann sind zudem Upwind-Stationen (`see` in `UPWIND`): Das Skript
