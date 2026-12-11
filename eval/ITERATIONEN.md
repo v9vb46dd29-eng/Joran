@@ -1157,3 +1157,24 @@ nur `lageHint` aus v50: Es ändert sich nur der Name. `selftest` bestanden (sysN
 
 **Offen.** Die Lagen im Windbild heissen weiter «Joran», «Front-Joran», «Abend-Joran»; ohne Joran-Zeichen steht seit v51
 «Nordwest auf dem Kamm». Ob Joran-Zeichen der Modelle allein den Namen «Joran» rechtfertigen, ist nicht gemessen.
+
+## v54 (11.12.2026): Lage im Windbild heisst «Joran» nur mit Regel E
+
+Nachzug zu v53. Die Lage `joran` im Windbild hiess «Joran», sobald die Modelle Joran-Zeichen zeigten; ohne Zeichen stand seit
+v51 «Nordwest auf dem Kamm». Joran-Zeichen der Modelle sind als Beleg für Joran am See nicht gemessen, Regel E schon (v50).
+
+**Geändert, nur Text (`app/windbild.js`, `joranName`):**
+- Kopf «Jetzt:», Zeitfenster, Name des Bilds live und je Modellstunde: «Joran» nur mit Regel E (`nc.eOk`), sonst nach der
+  Quelle «Nordwest auf dem Kamm» (Chasseral, Messung oder Prognose) bzw. «Nordwest». Modellstunden ohne Messung heissen «Nordwest».
+- Beschriftung der Karte (aria-label): ohne «Front-Joran»/«Abend-Joran», solange die Lage nicht «Joran» heisst.
+- Methode (`index.html`): «… und im Windbild heisst Nordwest «Nordwest»».
+
+**Nicht geändert:** Wahl der Lage (`vorwahl`, `stunde`, `mischLage`), Karte, Feld, Varianten, `data/windbild.json`.
+
+**Nachweis:** `aufbau` in Ordnung, `selftest` bestanden, `gleich` wie v53 (nur Namen in `upwindNow`, `nowcast`, `describe`
+und `lageHint` aus v50; `core` in v54 unverändert), `windbild.cjs --pruefen` stimmt, `windbild-test.py` 131 ok, 0 Fehler.
+Seite mit echten Messdaten 11.12. abends: Windbild «Jetzt: Nordwest auf dem Kamm · Messung Chasseral, ohne Joran-Zeichen»,
+keine Konsolenfehler.
+
+**Offen.** Die Varianten «Front-Joran» und «Abend-Joran» (Vorlage, Variantenwahl) und das Feld der Lage `joran` sind nicht
+gegen Messungen am See geprüft. Sie bleiben, bis eine Messung zeigt, ob ihr Bild am See stimmt.
