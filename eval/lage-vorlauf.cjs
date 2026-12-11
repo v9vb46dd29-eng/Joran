@@ -7,6 +7,10 @@
       Lauf des Tages (previous_day0) und Lauf vom Vortag (previous_day1), dazu die Mischregel der App: Messung fortschreiben,
       ausser die Prognose sagt selbst einen Wechsel der Lage voraus (v35: die ersten FUEHRT.kamm Stunden gilt die Messung fest).
       Lagen nur aus der Seemessung misst eval/kette.cjs.
+   2b. Regler v60 (mischLage mit «schon»: ein Wechsel, kein Zurück), wie die App ihn zeigt: Lauf, den die App um t0 hat (Ziel am
+      selben Tag Lauf des Tages, sonst Lauf vom Vortag), Soll mit «schwach» (Chasseral unter kammMin; keine Lage ist dann
+      richtig). Trefferquote je Zweig: m = Regler zeigt die Messung, p = Prognose hat abgelöst. --schreiben legt sie als
+      «regler» ab; der Regler zeigt sie als «stimmt ~ %».
    3. Stärke an Ipsach und Vingelz: Seemessung jetzt fortgeschrieben gegen Modellmittel, und die Mischung
       w·Messung + (1−w)·Modell mit w = exp(−h/τ). τ wird auf den Entwicklungstagen bestimmt.
    Ziele: 8–22 Uhr. Soll der Lage: Sektor auf dem Chasseral ab regeln.kammMin kn (wie data/windbild.json).
@@ -24,7 +28,7 @@ const DATA = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "windbild.json")
 const LEADS = [1,2,3,4,6,9,12,18,24];
 const src = fs.readFileSync(path.join(ROOT, "app", "windbild.js"), "utf8");
 const i0 = src.indexOf("/* ---------- Lage von heute ---------- */"), i1 = src.indexOf("function heute(){");
-const app = new Function("dirOf", "DATA", src.slice(i0, i1)+"; return {vorwahl, mittel, mischLage, mischKn};")(C.dirOf, DATA);
+const app = new Function("dirOf", "DATA", src.slice(i0, i1)+"; return {vorwahl, mittel, mischLage, mischKn, nimmtUeber, FUEHRT};")(C.dirOf, DATA);
 const KMIN = DATA.regeln.kammMin;
 const sek = d => ["N","NO","O","SO","S","SW","W","NW"][Math.round(d/45)%8];
 /* Soll: Lage nach dem Chasseral. «suedost» auch dann, wenn die Datei Südost noch nicht als Lage führt */
@@ -74,6 +78,10 @@ const pct = (a, n) => n ? Math.round(100*a/n) : null, f = x => x==null ? "  –"
     const g = app.vorwahl({kammP:kv==null ? null : {kn:kv, dir:kd}, s:sm ? {top:{d:sm.dir, v:sm.kn}} : null, monat:+k.slice(5,7)}, DATA.lagen, DATA.regeln);
     return g.lage; };
   const ws = x => x==="sued" ? "west" : x;   /* Regler: «West oder Süd» */
+  /* Regler der App für die Stunde h: hat die Prognose zwischen FUEHRT.kamm und h schon abgelöst (v60), gilt sie weiter */
+  const regler = (t0, h, jetzt, p0, p, s) => { let schon = false;
+    for(let x=app.FUEHRT.kamm+1; x<h && !schon; x++) schon = app.nimmtUeber({lage:jetzt}, {lage:prog(keyOf(new Date(t0+x*H)), s)}, x);
+    return app.mischLage({lage:jetzt, kamm:true}, {lage:p0}, {lage:p}, h, schon); };
   const R = {}; const add = (m, h, ok) => { const Q = ((R[m] = R[m] || {})[h] = R[m][h] || {n:0, hit:0}); Q.n++; if(ok) Q.hit++; };
   /* Stunden als Zeitpunkte (UTC), damit der Wechsel auf die Winterzeit stimmt */
   const STD = []; for(let t=Date.parse(VON+"T00:00:00Z")-2*H; C.dayOfDate(new Date(t))<=BIS; t+=H) if(C.dayOfDate(new Date(t))>=VON) STD.push(t);
@@ -85,14 +93,25 @@ const pct = (a, n) => n ? Math.round(100*a/n) : null, f = x => x==null ? "  –"
       ["", "_previous_day1"].forEach(s=>{ const p = prog(kz, s), p0 = prog(k, s);
         add("prog"+s, h, !!p && ws(p)===ws(soll));
         /* Regler der App (mischLage aus app/windbild.js, mit Vorlauf h: Messung vom Chasseral führt FUEHRT.kamm Stunden) */
-        const misch = app.mischLage({lage:jetzt, kamm:true}, {lage:p0}, {lage:p}, h).lage;
+        const misch = regler(t0, h, jetzt, p0, p, s).lage;
         add("misch"+s, h, !!misch && ws(misch)===ws(soll)); });
     }); });
-  console.log(`\n2) Tage ${VON}–${BIS}, Lage richtig (West und Süd zusammen wie im Regler), Ziel 8–22 Uhr`);
+  /* 2b: Regler v60 wie in der App: Lauf, den die App um t0 hat; Soll mit «schwach» */
+  const RZ = {}; const addZ = (m, h, ok) => { const Q = ((RZ[m] = RZ[m] || {})[h] = RZ[m][h] || {n:0, hit:0}); Q.n++; if(ok) Q.hit++; };
+  STD.forEach(t0=>{ const k = keyOf(new Date(t0)), jetzt = lageVon(vorher(t0)); if(!jetzt || jetzt==="ohne") return;
+    LEADS.forEach(h=>{ const kz = keyOf(new Date(t0+h*H)), hz = +kz.slice(11,13); if(hz<8 || hz>=22 || kz.slice(0,10)>BIS) return;
+      const iz = ist(kz); if(!iz) return; const soll = lageVon(iz) || "schwach"; if(soll==="ohne") return;
+      const s = kz.slice(0,10)===k.slice(0,10) ? "" : "_previous_day1", p = prog(kz, s), p0 = prog(k, s); if(p===null && idx[kz]==null) return;
+      const hit = x => x ? ws(x)===ws(soll) : soll==="schwach", r = regler(t0, h, jetzt, p0, p, s);
+      addZ("alle", h, hit(r.lage)); addZ(r.ueber ? "p" : "m", h, hit(r.lage)); addZ("prog", h, hit(p)); }); });
   console.log("   Methode                          " + LEADS.map(h=>("+"+h+"h").padStart(5)).join("") + "   n(+1h)");
   [["fort","Messung fortgeschrieben"],["prog","Prognose, Lauf des Tages"],["prog_previous_day1","Prognose, Lauf vom Vortag"],
    ["misch","Regler, Lauf des Tages"],["misch_previous_day1","Regler, Lauf vom Vortag"]].forEach(([m, name])=>
     console.log(`   ${name.padEnd(32)} ` + LEADS.map(h=>(f(R[m] && R[m][h] && pct(R[m][h].hit, R[m][h].n))+" %").padStart(5)).join("") + `   ${R[m] && R[m][1] ? R[m][1].n : 0}`));
+  console.log(`\n2b) Regler v60 wie in der App (Lauf, den die App um t0 hat; Soll mit «schwach»), ${VON}–${BIS}`);
+  console.log("   Zweig                            " + LEADS.map(h=>("+"+h+"h").padStart(5)).join("") + "   n je Vorlauf");
+  [["alle","Regler gesamt"],["m","Regler zeigt die Messung"],["p","Prognose hat abgelöst"],["prog","nur Prognose"]].forEach(([m, name])=>
+    console.log(`   ${name.padEnd(32)} ` + LEADS.map(h=>(f(RZ[m] && RZ[m][h] && pct(RZ[m][h].hit, RZ[m][h].n))+" %").padStart(5)).join("") + "   " + LEADS.map(h=>RZ[m] && RZ[m][h] ? RZ[m][h].n : 0).join("/")));
 
   /* ---------- Stärke am See ---------- */
   const {lk} = M.loadArchive([], true);
@@ -135,6 +154,8 @@ const pct = (a, n) => n ? Math.round(100*a/n) : null, f = x => x==null ? "  –"
       fort:Object.fromEntries(Object.entries(pers).map(([id,P])=>[id, LEADS.map(h=>P[h] ? pct(P[h].hit, P[h].n) : null)])),
       prog:LEADS.map(h=>R.prog && R.prog[h] ? pct(R.prog[h].hit, R.prog[h].n) : null),
       misch:LEADS.map(h=>R.misch && R.misch[h] ? pct(R.misch[h].hit, R.misch[h].n) : null),
+      regler:{m:LEADS.map(h=>RZ.m && RZ.m[h] ? pct(RZ.m[h].hit, RZ.m[h].n) : null), p:LEADS.map(h=>RZ.p && RZ.p[h] && RZ.p[h].n>=20 ? pct(RZ.p[h].hit, RZ.p[h].n) : null),
+        n:{m:LEADS.map(h=>RZ.m && RZ.m[h] ? RZ.m[h].n : 0), p:LEADS.map(h=>RZ.p && RZ.p[h] ? RZ.p[h].n : 0)}},
       tau:best.tau};
     fs.writeFileSync(path.join(__dirname, "data", "vorlauf.json"), JSON.stringify(out, null, 1)+"\n");
     console.log("\ngeschrieben: eval/data/vorlauf.json");

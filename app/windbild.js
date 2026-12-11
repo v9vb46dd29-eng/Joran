@@ -202,25 +202,33 @@ function vorwahl(x, lagen, regeln){
    Kombination, ab 24 h die Modelle»). jetzt: Lage aus der Messung ({lage, vk, kamm}) oder null, p0 / ph: vorwahl() aus der
    Prognose für jetzt und für die Stunde h. West und Süd zählen als eine Lage: Die Prognose trennt sie nicht.
    1. Die Messung führt FUEHRT Stunden, gleich was die Prognose sagt: so lange, wie sie die Prognose nachweislich schlägt.
-   2. Danach, bei einer Lage vom Chasseral (kamm): Messung, ausser die Prognose sagt selbst einen Wechsel voraus (Lage der
-      Stunde anders als ihre Lage von jetzt und als die Messung). Bei einer Lage nur aus der Seemessung oder dem Upwind-Signal
-      gilt die Prognose.
+   2. Danach, bei einer Lage vom Chasseral (kamm), seit v60 (Simon 11.12.: «Ist die fortgeschriebene Messung besser als das
+      Modell, diese anzeigen, sonst das Modell»): Joran, Nord und Südost gehen an die Prognose (KURZLAGE, sie halten selten
+      länger). West, Süd und Bise: Messung, bis die Prognose eine andere Lage nennt; ab dieser Stunde gilt die Prognose für
+      alle späteren Stunden (schon = sie hat früher übernommen): ein Wechsel, kein Zurück. Bei einer Lage nur aus der
+      Seemessung oder dem Upwind-Signal gilt die Prognose.
    3. Ab +24 h (Startseite «Nächste 4 Tage») nur noch die Modelle.
    eval/kette.cjs, 16.10.–13.11., Soll: Lage aus der Messung zur Zielstunde, Lage richtig nach +1/+2/+3/+6 h:
      Chasseral (312 Std.): Prognose 75/76/76/77 %, Regler 88/85/85/78 % (95 % über Tage für +1 h: +5…+21 Punkte).
      nur See (53 Std., 11 Tage): Prognose 55/58/57/59 %, fortgeschrieben 1 h 62 %, 3 h 48 %, 6 h 54 %; auf Holdout und
      neuen Tagen schon ab +1 h nicht besser. Darum FUEHRT.see = 0: Der See bestimmt nur die Lage von jetzt.
-   Ohne h (ältere Aufrufe) gilt nur Phase 2 mit der Regel für den Chasseral. */
-const FUEHRT = {kamm:2, see:0};
+   v60, Lage richtig in % (Soll: Lage auf dem Chasseral, unter kammMin «schwach»; Lauf, den die App um t0 hat), heutige Regel
+   → v60 nach +3–4/5–6/7–9/13–18/19–24 h, 425 Startstunden: Entwicklung 16.10.–5.11. 77/71/67/63/66 → 79/78/74/68/68;
+   6.–13.11. (148 Startstunden) 94/90/83/74/74 → 99/99/98/87/79. Regler mit mehr als einem Wechsel Messung/Prognose:
+   30 % → 0 %. Ohne h (ältere Aufrufe) gilt Phase 2 wie ab +3 h. p0 braucht die Regel seit v60 nicht mehr. */
+const FUEHRT = {kamm:2, see:0}, KURZLAGE = new Set(["joran","nord","suedost"]);
 const wsGleich = (a, b) => (a==="sued" ? "west" : a)===(b==="sued" ? "west" : b);
-function mischLage(jetzt, p0, ph, h){
+/* Übernimmt die Prognose zur Stunde h? Nach FUEHRT.kamm sofort bei Joran, Nord und Südost, sonst sobald sie eine andere Lage nennt */
+const nimmtUeber = (jetzt, ph, h) => h>FUEHRT.kamm && (KURZLAGE.has(jetzt.lage) || (!!(ph && ph.lage) && !wsGleich(ph.lage, jetzt.lage)));
+function mischLage(jetzt, p0, ph, h, schon){
   const nurSee = !!(jetzt && jetzt.lage && jetzt.kamm===false);
   if(jetzt && jetzt.lage && h!=null && h<=FUEHRT[nurSee ? "see" : "kamm"]) return {lage:jetzt.lage, vk:jetzt.vk, aus:"messung"};
   if(nurSee && h!=null) return ph && ph.lage ? {lage:ph.lage, vk:ph.vk, aus:wsGleich(ph.lage, jetzt.lage) ? "prognose" : "wechsel"} : {lage:null, vk:null, aus:"prognose"};
-  /* Wechsel nur, wenn die Prognose für die Stunde eine andere Lage hat als für jetzt und als die Messung */
-  const wechsel = !!(ph && ph.lage) && !wsGleich(ph.lage, p0 && p0.lage) && !(jetzt && wsGleich(ph.lage, jetzt.lage));
-  if(jetzt && jetzt.lage && !wechsel) return {lage:jetzt.lage, vk:jetzt.vk, aus:"messung"};
-  return ph && ph.lage ? {lage:ph.lage, vk:ph.vk, aus:jetzt && jetzt.lage ? "wechsel" : "prognose"} : {lage:null, vk:null, aus:"prognose"};
+  const prog = ph && ph.lage ? {lage:ph.lage, vk:ph.vk, aus:"prognose"} : {lage:null, vk:null, aus:"prognose"};
+  if(!(jetzt && jetzt.lage)) return prog;
+  if(!schon && !nimmtUeber(jetzt, ph, h==null ? FUEHRT.kamm+1 : h)) return {lage:jetzt.lage, vk:jetzt.vk, aus:"messung"};
+  /* übernommen: «wechsel», wenn die Prognose eine andere Lage nennt; ueber = Quote der Prognose nach der Übernahme */
+  return Object.assign(prog, {aus:prog.lage && !wsGleich(prog.lage, jetzt.lage) ? "wechsel" : "prognose", ueber:true});
 }
 /* Stärke einer kommenden Stunde: Messung jetzt und Modell gemischt, Gewicht der Messung exp(−h/tau). Nie unter dem Modell:
    Ein verpasster Abend wiegt schwerer als ein Fehlalarm (eval/lage-vorlauf.cjs: so erkennt der Regler an Ipsach ab 12 kn
@@ -231,11 +239,13 @@ function mischKn(m, p, h, tau){
   const w = Math.exp(-h/(tau||2.5)), r = mittel([{kn:m.kn*w, dir:m.dir}, {kn:p.kn*(1-w), dir:p.dir}]);
   return {kn:Math.max(w*m.kn+(1-w)*p.kn, p.kn), dir:r && (w*m.kn+(1-w)*p.kn)>0 ? r.dir : p.dir, w};
 }
-/* Wie oft stimmt die Lage nach h Stunden? v = vorlauf aus data/windbild.json. aus = "messung" (fortgeschrieben, lange Reihe
-   des Chasseral je Lage) oder sonst (Prognose, Entwicklungstage). Zwischen den gemessenen Vorlaufzeiten linear. */
+/* Wie oft stimmt die Lage nach h Stunden? v = vorlauf aus data/windbild.json. aus = "messung" (Messung fortgeschrieben),
+   "regler" (Prognose, nachdem sie die Messung abgelöst hat) oder sonst (Prognose ohne gemessene Lage). Seit v60 aus v.regler:
+   Trefferquote dessen, was der Regler zeigt (m: Messung, p: Prognose nach der Übernahme; eval/lage-vorlauf.cjs, Entwicklungstage);
+   ohne v.regler wie bis v59 (fortgeschrieben: lange Reihe des Chasseral je Lage). Zwischen den Vorlaufzeiten linear. */
 function quote(v, aus, lage, h){
   if(!v || !v.leads) return null;
-  const a = aus==="messung" ? v.fort && v.fort[lage] : v.prog; if(!a) return null;
+  const R = v.regler, a = aus==="messung" ? (R ? R.m : v.fort && v.fort[lage]) : aus==="regler" ? (R ? R.p : v.prog) : v.prog; if(!a) return null;
   const L = v.leads; if(h<=L[0]) return a[0];
   for(let i=1;i<L.length;i++) if(h<=L[i]){ const x = a[i-1], y = a[i]; return x==null || y==null ? (y ?? x) : Math.round(x+(y-x)*(h-L[i-1])/(L[i]-L[i-1])); }
   return a[a.length-1];
@@ -300,18 +310,24 @@ function prognoseLage(h){
     if(i>=0 && H.temperature_2m[i]!=null && H.temperature_850hPa[i]!=null) x.mixP = (H.temperature_2m[i]-H.temperature_850hPa[i])/C.HOEHE.dz>=R.lapseMin; }catch(e){}
   return {r:vorwahl(x), ref, T};
 }
+/* Hat die Prognose eine gemessene Lage vom Chasseral schon vor der Stunde h abgelöst? (v60: ein Wechsel, kein Zurück) */
+function uebernommen(j, h){
+  if(!j || !j.lage || !j.kamm) return false;
+  for(let x=FUEHRT.kamm+1; x<h; x++) if(nimmtUeber(j, prognoseLage(x).r, x)) return true;
+  return false;
+}
 /* Regler: Lage und Stärke einer kommenden Stunde aus Messung und Prognose (mischLage, mischKn). h0 = Ergebnis von heute() */
 function stunde(h, h0){
   const P = prognoseLage(h), P0 = prognoseLage(0);
   /* gemessene Lage von jetzt; wie lange sie führt, entscheidet mischLage (Chasseral und Regel E: FUEHRT.kamm, sonst
      FUEHRT.see). Die Quote «fortgeschrieben» gilt nur für Lagen vom Chasseral (lange Reihe). */
   const j = h0 && h0.lage && h0.art==="messung" ? {lage:h0.lage, vk:h0.vk, kamm:!!h0.kamm && !h0.unsicher} : null;
-  const m = mischLage(j, P0.r, P.r, h);
+  const m = mischLage(j, P0.r, P.r, h, uebernommen(j, h));
   const r = {lage:m.lage, vk:m.vk, aus:m.aus, T:P.T, ref:{}};
   if(m.aus!=="messung" && (r.lage==="west" || r.lage==="sued")){ r.lage = "west"; r.vk = "mix"; r.westSued = true; }
   const tau = DATA.vorlauf && DATA.vorlauf.tau;
   MOD_SPOTS.forEach(id=>{ const n = jetzt(id), k = mischKn(n && n.mean!=null && n.dir!=null ? {kn:n.mean, dir:n.dir} : null, P.ref[id] || null, h, tau); if(k) r.ref[id] = k; });
-  r.quote = r.lage && !(m.aus==="messung" && !j.kamm) ? quote(DATA.vorlauf, m.aus, m.lage, h) : null;
+  r.quote = r.lage && !(m.aus==="messung" && !j.kamm) ? quote(DATA.vorlauf, m.ueber ? "regler" : m.aus, m.lage, h) : null;
   return r;
 }
 

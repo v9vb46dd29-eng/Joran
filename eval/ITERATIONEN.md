@@ -1494,3 +1494,53 @@ Twann alt: Biel Hafen 12 sichtbar, kein Hinweis), A (ohne Daten der weiteren See
 
 **Prüfungen:** Aufbau in Ordnung; Selbsttest alle bestanden; `eval/windbild-test.py` 157 bestanden, 0 Fehler zur echten
 Zeit (22:3x) und mit `UHR=07:30`.
+
+## v60 (11.12.2026): Regler zeigt, was häufiger stimmt; ein Wechsel, kein Zurück; ehrliche Quote
+
+Simon (Screenshots 22:33, Regler auf morgen 5, 7, 8, 14 und 15 Uhr): Die Anzeige wechselt je Stunde zwischen «Messung
+fortgeschrieben» (~62, 55, 44 %, ohne Feld) und «Prognose sagt Wechsel» (~75, 72 %, mit Feld). «Idealerweise ist die
+fortgeschriebene Messung besser als das Modell. Dann diese anzeigen. Wenn nicht, das Modell nehmen.»
+
+**Befund.** Die Quote war nicht die Quote dessen, was die Karte zeigt: bei «Messung» die lange Reihe des Chasseral je Lage
+(alle Fälle, auch die, in denen die Prognose einen Wechsel sieht), bei «Prognose» die Gesamtquote des Modells. Darum
+sprang sie. Die Regel «höhere angezeigte Zahl gewinnt» wäre schlechter gewesen (Entwicklung +3–4 h 77 statt 85 %): Für
+West und Bise ist die lange Reihe zu tief (angezeigt ~70 %, im Zweig «Messung» 86–94 %). In Simons Fall stimmte er: Nordwest
+auf dem Kamm fortgeschrieben ab +5 h nur 46–64 % (+19–24 h 18 %), die Prognose in diesen Stunden 77–80 %.
+
+**Messung** (Skript im Arbeitsbereich, Logik wie `eval/lage-vorlauf.cjs` 2b: Startstunden mit Lage auf dem Chasseral, Ziel 8–22
+Uhr, Soll Lage auf dem Chasseral, unter kammMin «schwach»; Lauf, den die App um t0 hat). Stunden, in denen Prognose und
+Messung verschieden sind (Entwicklung): Nennt die Prognose eine andere Lage, hat sie bei West und Bise fast immer recht, bei
+Joran und Südost ab +5 h (Joran +5–6 h 70 gegen 15 %); nennt sie keine Lage, hat bei West die Messung recht (59–96 %).
+
+| Lage richtig in % | +1–2 h | +3–4 h | +5–6 h | +7–9 h | +10–12 h | +13–18 h | +19–24 h | mehr als 1 Wechsel |
+|---|---|---|---|---|---|---|---|---|
+| Entwicklung 16.10.–5.11. (21 Tage, 425 Startstunden): heute | 83 | 77 | 71 | 67 | 66 | 63 | 66 | 30 % |
+| v60 | 83 | 79 | 78 | 74 | 70 | 68 | 68 | 0 % |
+| nur Prognose | 73 | 73 | 74 | 72 | 69 | 65 | 65 | – |
+| 6.–13.11. (8 Tage, 148 Startstunden): heute | 95 | 94 | 90 | 83 | 76 | 74 | 74 | 14 % |
+| v60 | 95 | 99 | 99 | 98 | 92 | 87 | 79 | 0 % |
+| nur Prognose | 85 | 85 | 86 | 86 | 88 | 89 | 87 | – |
+
+95 % über Tage, v60 − heute, Entwicklung: +3–4 h −3…+9, +5–6 h +3…+15, +7–9 h 0…+15, +13–18 h +1…+10. Messbefehl
+`eval/kette.cjs` (Soll mit Seemessung und «schwach»), Gruppe kamm, `neu` gegen `mainH` (Regel von main mit Vorlauf):
+Entwicklung +3/+4/+6/+9/+12 h 81/77/74/71/68 → 80/80/79/75/76 % (95 %: −5…+2, −2…+6, +2…+7, −1…+8, +3…+12), Holdout
+(5 Tage, 45 Std.) 91/89/85/76/73 → 96/96/96/94/90 %.
+
+**Regel v60** (`mischLage`, `nimmtUeber`, `uebernommen`): Die Messung vom Chasseral führt 2 h wie bisher. Danach gehen Joran,
+Nord und Südost an die Prognose (`KURZLAGE`); West, Süd und Bise gelten weiter, bis die Prognose eine andere Lage nennt, ab
+dieser Stunde bleibt der Regler bei der Prognose. Lagen nur vom See unverändert. **Quote**: Trefferquote je Zweig aus
+`eval/lage-vorlauf.cjs` 2b (Entwicklung), in `data/windbild.json` als `vorlauf.regler`: Messung 76–89 %, Prognose nach der
+Übernahme 50–71 %. Die Zahl fällt beim Wechsel einmal und sinkt dann gleichmässig.
+
+**Grenzen.** Joran, Nord und Südost sind nach Sicht auf die Entwicklungstage gewählt (8, 4 und 6 Tage), gestützt von der
+langen Reihe (fortgeschrieben +12 h: 50, 36, 19 %). Die Tage 6.–13.11. habe ich dreimal gelesen (Lage-Soll ohne
+«schwach», dann mit, dann für die Kombination); sie gelten nicht mehr als unberührter Holdout. Auf ihnen ist die Prognose
+allein ab +7 h am besten (beständige Tage, an denen der Wind einschläft); das bleibt offen. Prognosearchiv nur bis 13.11.:
+Neuere Läufe liegen auf previous-runs-api.open-meteo.com, das diese Umgebung nicht erreicht.
+
+**Geprüft und verworfen:** höhere angezeigte Zahl gewinnt (Quoten der langen Reihe; −8 Punkte bei +3–4 h); Regel je Stunde ohne
+«kein Zurück» (gleiche Treffer, 36 % der Regler mit mehr als einem Wechsel); Messung ab einer festen Stunde ganz an die
+Prognose (+6/+9/+12 h; schlechter als die heutige Regel).
+
+**Prüfungen:** Aufbau in Ordnung; Selbsttest alle bestanden; `eval/windbild-test.py` 174 bestanden, 0 Fehler (neu: R, ein
+Wechsel und kein Zurück im Browser; O ab +3 h Prognose mit Quote; Einheitstests der Regel und der Quote).
