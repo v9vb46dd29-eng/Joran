@@ -1,0 +1,52 @@
+name: Joran Lernlauf
+
+# Monatlich: Kurzfristprognose neu messen, nach den festen Regeln ein- oder ausschalten und die Gewichte für die App ablegen
+# (eval/lernlauf.cjs, Regeln im Kopf von eval/kurzfrist.cjs). Ergebnis im Branch «live» unter lernen/kurzfrist.json.
+# Ändert sich, was aktiv ist, kommt ein Push (NTFY_TOPICS). Simon, 11.12.2026: «monatlich lernen, wenn neue Daten da sind».
+on:
+  schedule:
+    - cron: "41 3 1 * *"   # am 1. jedes Monats, 03:41 UTC, vor dem Messlauf von Claude (06:34 Ortszeit)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: joran-lernen
+  cancel-in-progress: false
+
+jobs:
+  lernen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+      - name: Archiv und Modellläufe holen
+        run: |
+          git fetch -q origin "+refs/heads/live:refs/remotes/origin/live"
+          git show origin/live:lernen/kurzfrist.json > "$RUNNER_TEMP/alt.json" 2>/dev/null || echo "noch kein Lernstand"
+      - name: Messen und lernen
+        run: node eval/lernlauf.cjs --aus "$RUNNER_TEMP/kurzfrist.json" --alt "$RUNNER_TEMP/alt.json" --meldung "$RUNNER_TEMP/meldung.json"
+      - name: Lernstand veröffentlichen
+        # Übernimmt alles im Branch «live» (lake.json, archive, laeufe) und ersetzt nur lernen/. Die Push-Action ersetzt
+        # «live» alle 10 Minuten; schiebt sie dazwischen, schlägt --force-with-lease fehl und der Schritt holt neu.
+        run: |
+          blob=$(git hash-object -w "$RUNNER_TEMP/kurzfrist.json")
+          lt=$(printf "100644 blob %s\tkurzfrist.json\n" "$blob" | git mktree)
+          for w in 10 20 40 60 0; do
+            git fetch -q origin "+refs/heads/live:refs/remotes/origin/live"
+            base=$(git rev-parse "origin/live^{commit}")
+            tree=$( { git ls-tree "$base" | awk -F'\t' '$2!="lernen"'; printf "040000 tree %s\tlernen\n" "$lt"; } | git mktree)
+            commit=$(git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit-tree "$tree" -m "Joran: Lernstand")
+            git push -q --force-with-lease="refs/heads/live:$base" origin "$commit:refs/heads/live" && exit 0
+            sleep $w
+          done
+          echo "::error::Lernstand nicht veröffentlicht."; exit 1
+      - name: Meldung schicken
+        run: if [ -s "$RUNNER_TEMP/meldung.json" ]; then node eval/lernlauf.cjs --senden "$RUNNER_TEMP/meldung.json"; else echo "Nichts geändert, kein Push."; fi
+        env:
+          NTFY_TOPICS: ${{ secrets.NTFY_TOPICS }}
+          JORAN_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/

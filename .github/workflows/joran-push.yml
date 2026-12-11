@@ -74,7 +74,7 @@ jobs:
           LAEUFE_TREE: ${{ runner.temp }}/laeufe.tree
       - name: Messreihe Seestationen veröffentlichen
         # Ein einzelner Commit im Branch «live», jedes Mal ersetzt — keine Commit-Flut in main.
-        # Der Commit enthält lake.json und die Ordner archive und laeufe (neu nachgeführt oder unverändert übernommen).
+        # Der Commit enthält lake.json und die Ordner archive und laeufe (neu nachgeführt oder unverändert übernommen) sowie lernen (unverändert).
         if: always() && (github.event_name == 'schedule' || format('{0}', inputs.test) != 'true')
         timeout-minutes: 2
         run: |
@@ -93,8 +93,11 @@ jobs:
           [ -n "$base" ] && lae=$(git rev-parse -q --verify "$base:laeufe" 2>/dev/null || true)
           l="$RUNNER_TEMP/laeufe.tree"
           if [ -s "$l" ] && git cat-file -e "$(cat "$l")^{tree}" 2>/dev/null; then lae=$(cat "$l"); fi
+          # Lernstand der Kurzfristprognose (schreibt der monatliche Lernlauf, joran-lernen.yml): unverändert übernehmen
+          lrn=""
+          [ -n "$base" ] && lrn=$(git rev-parse -q --verify "$base:lernen" 2>/dev/null || true)
           blob=$(git hash-object -w "$f")
-          tree=$( { [ -n "$arch" ] && printf "040000 tree %s\tarchive\n" "$arch"; printf "100644 blob %s\tlake.json\n" "$blob"; if [ -n "$lae" ]; then printf "040000 tree %s\tlaeufe\n" "$lae"; fi; } | git mktree)
+          tree=$( { [ -n "$arch" ] && printf "040000 tree %s\tarchive\n" "$arch"; printf "100644 blob %s\tlake.json\n" "$blob"; if [ -n "$lae" ]; then printf "040000 tree %s\tlaeufe\n" "$lae"; fi; if [ -n "$lrn" ]; then printf "040000 tree %s\tlernen\n" "$lrn"; fi; } | git mktree)
           commit=$(git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit-tree "$tree" -m "Joran: Messreihe Seestationen")
           # GitHub lehnt Pushes vereinzelt ab («remote rejected … (Internal Server Error)»), oft für einige Sekunden.
           # Darum vier Versuche mit wachsender Pause. Klappt keiner, nur eine Warnung: Der nächste Lauf holt die

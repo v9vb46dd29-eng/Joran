@@ -1332,3 +1332,64 @@ Aufgabe «Joran Signalsuche monatlich»). Eine Variante (zum Beispiel weniger Sc
 Gewicht für AROME) wäre K2 und zählt erst auf den Wochen nach ihrem Einfrierdatum. Nebenbefund für die App: Die Stufe
 der App zählt alle vier Modelle gleich; ICON-CH2 und ICON-D2 verpassen hier fast die Hälfte der foilbaren Stunden.
 Kein eigener Entscheid, weil die Messung nur Spätherbst-Westlagen enthält; vorgemerkt in `eval/IDEEN.md`.
+
+## v56 (11.12.2026): Lernende Kurzfristprognose lernt monatlich und schaltet sich nach Regeln selbst ein
+
+Simon, 11.12.: «KI soll die App kontinuierlich verbessern, und das möglichst selbständig. Die Meteo-Modelle sollen lokal
+deutlich übertroffen werden. Das ist das primäre Ziel. Sie soll kontinuierlich (monatlich) lernen, wenn neue Daten
+verfügbar sind.» Entscheide Simon am selben Tag: einschalten **automatisch nach Regeln** (Push bei jedem Wechsel);
+«deutlich» heisst **mindestens 20 % besser** als das beste Einzelmodell, je Vorlaufgruppe und gesichert; PRs für diese
+Arbeit darf Claude anlegen und mergen, wenn Aufbau, Selbsttest und Gleichheit grün sind.
+
+**Regel R2 verschärft** (`eval/kurzfrist.cjs`): zusätzlich 1 − B_Variante / B_bestes ≥ 0.20. Festgelegt nach der ersten
+Messung, aber nur strenger; nichts gelockert. Mit dem Stand 10.12. erfüllt K1 bei 12 kn 11 % (1–3 h) und 12 % (4–6 h),
+bei 14 kn 44 % und 33 % (dort fehlt R1: 3 Tage mit Wind).
+
+**Zweite Variante K1b**, eingefroren 11.12., zählt ab der Woche vom 14.12.: dieselbe Regression, aber jedes Modell mit
+eigenem Gewicht statt Mittel, Maximum und Anteil. Gewählt nach einer Probe auf den Testwochen 16.11.–10.12. (zählt nicht,
+darum erst ab 14.12.). Brier gegen AROME bei 12 kn, 1–3 h / 4–6 h:
+
+| Probe | 1–3 h | 4–6 h |
+|---|---|---|
+| K1 | 11 % besser | 12 % besser |
+| λ 0.1 statt 1 | praktisch gleich wie K1 (0.035 statt 0.034 bei 0–1 h) | gleich |
+| K1 + Persistenz (Stunde vor t0 foilbar), auch × Vorlauf | 9–11 % | 11–13 % |
+| jedes Modell einzeln (K1b) | 10 % | 20 % |
+| jedes Modell einzeln × Vorlauf | 13 % | 17 % |
+
+Alles liegt im Rauschen von 9 Tagen mit Wind. Die Vorsicht von K1 in den mittleren Klassen bleibt bei jeder Probe; sie
+kommt eher aus den wenigen Windtagen als aus der Strafe. K1b ist gewählt, weil es eine eigene Hypothese ist (Modelle
+unterschiedlich gewichten, `eval/IDEEN.md`), nicht weil es sicher besser ist. Die ursprünglich geplante Variante mit
+λ 0.1 ist verworfen.
+
+**Neu:**
+- Silo `kurzfrist` (`core/kurzfrist.js`): Seestunde, Modellwert, Merkmale je Satz, Fit, Wahrscheinlichkeit, Schalter
+  (`kfAktiv`) und die Prognose der nächsten 6 Stunden für die App (`kfJetzt`). Messung, Lernlauf und App rechnen damit
+  gleich. `eval/kurzfrist.cjs` ist jetzt ein Modul; K1 rechnet nach dem Umzug Zahl für Zahl wie vorher (Brier, ΔBrier mit
+  Intervall, Klassen, Alarm, Regeln bei 12 und 14 kn, Stand 10.12.).
+- `eval/lernlauf.cjs` und GitHub Action `joran-lernen.yml` (am 1. jedes Monats, 03:41 UTC): misst bei 12 und 14 kn,
+  schaltet die Variante mit dem grössten kleinsten Vorsprung ein, wenn sie bei 12 kn R1–R4 und bei 14 kn R5 erfüllt,
+  sonst keine. Gewichte jeder Variante auf allen Fällen je Schwelle 12 und 14 kn. Ergebnis im Branch `live`,
+  `lernen/kurzfrist.json`; Push bei jedem Wechsel. Die Push-Action übernimmt `lernen/` unverändert (vorher hätte sie den
+  Ordner alle 10 Minuten entfernt); beide Veröffentlichungen lokal nachgespielt.
+- App: Startseite «Lernende Prognose: 13 Uhr 39 % · …» nur, wenn eingeschaltet und die Schwelle gemessen ist (12 oder
+  14 kn); im Blatt «Erklärungen» der Stand (aktiv, in Messung, noch kein Lernstand) mit dem Grund.
+- Lauf mit dem Stand 10.12.: aktiv keine. K1 fehlt bei 12 kn R1 (9 von 10 Tagen mit Wind), R2 (11/12 %, nicht gesichert)
+  und R3; K1b hat noch keine zählende Woche.
+
+**Nebenbei korrigiert:** Im Blatt «Erklärungen» stand bei den Upwind-Stationen noch «zeigen den Wind oft 30 bis 90
+Minuten, bevor er am See ankommt». v52 hat das widerlegt; jetzt: «Ein Signal ist ein Hinweis, keine Ankündigung».
+
+**Gelöscht:** die geplante Aufgabe «Modellprüfung Ende Dezember» (28.12.). Ereignistage bei 12 kn am 11.12.: West 5,
+Bise 4, sonst 0 (nötig 10 je System, seit 11.11. ein West-Tag dazu); eine Aktivierung von Modell v2 war bis 28.12.
+ausgeschlossen. Seit v52 bestimmt ein Upwind-Signal das Wort nicht mehr, und die Suche nach Stationsschwellen macht
+`eval/signalsuche.cjs` monatlich. Ein neuer Holdout über die jüngsten Tage hätte der Kurzfristprognose ihre Testwochen
+genommen.
+
+**Prüfungen:** Aufbau in Ordnung; Selbsttest alle bestanden (8 neue Tests zu Kern und Schalter); Gleichheit 408'364
+Vergleiche, 0 Abweichungen (neu nur die 9 Namen des Silos und `fetchLernen`); Anzeige im Browser mit gestellter Uhr und
+Test-Lernstand geprüft.
+
+**Grenzen:** 16 Tage mit Wind, alle Westlagen im Spätherbst. Ob die Gewichte im Sommer (Thermik, Joran) tragen, ist
+offen; der Lernlauf misst über alle Wochen, ein Verfall zeigt sich darum spät (`eval/IDEEN.md`, Punkt 5). Zwei Varianten
+erhöhen die Chance, dass eine zufällig besteht, leicht.

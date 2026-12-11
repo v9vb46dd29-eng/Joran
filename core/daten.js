@@ -214,6 +214,10 @@ async function fetchLakeNow(own){
 async function fetchLake(owner, repo){
   return getJSON(`https://raw.githubusercontent.com/${owner}/${repo}/live/lake.json?${Date.now()}`, 15000);
 }
+/* Browser: Gewichte und Messung der lernenden Kurzfristprognose aus dem Branch «live» (schreibt der monatliche Lernlauf) */
+async function fetchLernen(owner, repo){
+  return getJSON(`https://raw.githubusercontent.com/${owner}/${repo}/live/lernen/kurzfrist.json?${Date.now()}`, 15000);
+}
 
 /* Windbild der Bieler Bucht: typische Werte je Lage. Die Datei liegt neben der Seite und kommt aus eval/ (data/windbild.json).
    Nur im Browser; der Zusatz hält den Zwischenspeicher höchstens eine Stunde. */
@@ -239,5 +243,5 @@ async function fetchAll(St, opts){
 }
 
 return {getJSON, ortszeit, fetchModel, fetchHoehe, fetchJura, fetchHistory, fetchPunkt, fetchStation, parseSMN, updateLake,
-  fetchLakeNow, fetchLake, fetchStations, fetchAll, fetchWindbild};
+  fetchLakeNow, fetchLake, fetchLernen, fetchStations, fetchAll, fetchWindbild};
 });

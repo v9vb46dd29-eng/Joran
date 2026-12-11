@@ -37,6 +37,8 @@ async function run(full){
     C.fetchStations().then(st=>{ D.stations = st; D.at = new Date(); }).then(renderSoon, renderSoon),
     loadLake(true).then(renderSoon, renderSoon)
   ];
+  /* Lernstand: schreibt der monatliche Lernlauf; alle 6 h nachsehen reicht. Fehlt er, zeigt die App nur die Modelle. */
+  if(Date.now()-LERN_AT > 6*3600e3){ const g = loadG(); jobs.push(C.fetchLernen(g.owner, g.repo).then(x=>{ LERN = x; LERN_AT = Date.now(); }).catch(()=>{})); }
   const N = {models:{}, err:{}};
   if(needModels){
     jobs.push(...MODELS.map(m=>C.fetchModel(m).then(x=>{ N.models[m.id] = x; }).catch(e=>{ N.err[m.id] = e.message||"Fehler"; }).then(renderSoon)));

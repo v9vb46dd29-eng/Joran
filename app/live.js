@@ -92,6 +92,7 @@ function nowHTML(cur, hour, nc){
   const s = cur.s, today = cur.k===0, [h0,h1] = WINS[S.win];
   const live = today && hour>=h0-2 && hour<=h1;
   let cls = "c"+clsOf(s.level,S), word = levelWord(s.level), l1 = progLine(s), l2 = sigLine(nc, live, h0, cur.k), l3 = "";
+  const kf = today ? kfLine(h0, h1) : "";
   const sig = live && !nc.front.length && sigParts(nc).length>0;
   if(live && nc.front.length){
     cls = "danger"; word = "Nicht rausfahren";
@@ -115,7 +116,34 @@ function nowHTML(cur, hour, nc){
   }
   return `<div class="verdict ${cls}"><div class="vtop"><span class="when">${today?"Heute":"Morgen"} · ${esc(WINS[S.win][2])}</span>
       <button class="thrchip" data-open="sheet">${S.T} kn<span class="chev" aria-hidden="true"></span></button><button class="thrchip" data-info="${cur.k}">Details<span class="chev" aria-hidden="true"></span></button></div>
-    <span class="word">${esc(word)}</span><div class="why">${esc(l1)}</div><div class="why">${esc(l2)}</div>${l3 ? `<div class="why">${esc(l3)}</div>` : ""}</div>`;
+    <span class="word">${esc(word)}</span><div class="why">${esc(l1)}</div><div class="why">${esc(l2)}</div>${l3 ? `<div class="why">${esc(l3)}</div>` : ""}${kf ? `<div class="why">${esc(kf)}</div>` : ""}</div>`;
+}
+/* Lernende Kurzfristprognose (v56): nur, wenn der monatliche Lernlauf sie nach den Regeln eingeschaltet hat
+   (eval/lernlauf.cjs, Regeln in eval/kurzfrist.cjs). Wahrscheinlichkeit je Stunde im Zeitfenster, die nächsten 6 h. */
+function kfLine(h0, h1){
+  const k = C.kfJetzt(D.models, LK, S, LERN, h0, h1);
+  if(!k || !k.stunden.length) return "";
+  return "Lernende Prognose: " + k.stunden.map(x=>`${x.hour} Uhr ${Math.round(100*x.p)} %`).join(" · ");
+}
+const pctTxt = v => v==null ? "–" : Math.round(100*v)+" %";
+function kfHTML(){
+  let sum, body;
+  if(!LERN){ sum = "noch kein Lernstand"; body = "Der Lernlauf läuft am 1. jedes Monats und legt dann den ersten Stand ab. Bis dahin zeigt die App nur die Modelle."; }
+  else {
+    const e = C.kfAktiv(LERN, S), stand = LERN.bis ? dayLabel(LERN.bis, {day:"numeric", month:"long", year:"numeric"}) : "–";
+    if(e){
+      const m = e.messung && e.messung[LERN.aktiv] || {}, g = Object.entries(m).filter(([,x])=>x.faelle);
+      sum = "aktiv";
+      body = `Aktiv nach den Regeln (Daten bis ${esc(stand)}). Bei ${S.T} kn ist ${esc(LERN.aktiv)} im Brier-Score ${g.map(([n,x])=>`${esc(n)} ${pctTxt(x.skill)} besser als ${esc(x.bestes)}`).join(", ")}, gemessen an ${g.length ? Math.max(...g.map(([,x])=>x.tage)) : 0} Tagen mit Wind. Die Startseite zeigt die Wahrscheinlichkeit je Stunde für die nächsten 6 Stunden im Zeitfenster.`;
+    } else {
+      const ein = LERN.aktiv && LERN.T && !(LERN.T[String(S.T)] && LERN.T[String(S.T)].aktiv);
+      sum = ein ? `nur für ${Object.keys(LERN.T).filter(t=>LERN.T[t].aktiv).join(" und ")} kn` : "in Messung";
+      body = ein ? `Aktiv nur für ${Object.keys(LERN.T).filter(t=>LERN.T[t].aktiv).join(" und ")} kn: Nur dort ist gemessen, dass sie die Modelle schlägt.`
+        : `Noch nicht aktiv (Daten bis ${esc(stand)}). Sie wird eingeschaltet, wenn sie bei 12 kn mindestens 20 % besser ist als das beste Modell, an mindestens 10 Tagen mit Wind, und das gesichert. ${esc(LERN.grund || "")}`;
+    }
+  }
+  return `<details class="sub"><summary>Lernende Prognose <span class="dim">${esc(sum)}</span></summary><p style="font-size:.82rem;margin-top:6px">${body}</p>
+    <p style="font-size:.82rem">Sie lernt jeden Monat aus den Läufen der vier Modelle und der Messung am See, wann eine Stunde foilbar ist (mindestens 40 min ≥ Schwelle an Vingelz oder Ipsach), und schaltet sich nach festen Regeln selbst ein oder aus.</p></details>`;
 }
 /* Ein Tag in der Liste: Stufe, darunter die Begründung in einer Zeile */
 function dayRow(x){
@@ -149,10 +177,11 @@ function renderDetail(days, hour, nc){
   if(jc) h += joranHTML(jc, cur, nc);
   h += hoeheHTML(cur);
 
+  h += kfHTML();
   h += `<details class="sub"><summary>Modelle im Detail <span class="dim">${cur.s.hits} von ${cur.s.n} treffen</span></summary>${modelTable(cur)}</details>`;
   const nSig = nc.sig.length;
   h += `<details class="sub"><summary>Upwind-Stationen <span class="dim">${nSig?nSig+" Signal"+(nSig>1?"e":""):"kein Signal"}</span></summary>
-    <p style="font-size:.82rem;margin-top:6px">Diese Stationen zeigen den Wind oft 30 bis 90 Minuten, bevor er am See ankommt. Am Ende zählt die Messung am See.</p>${stationsHTML(nc)}</details>`;
+    <p style="font-size:.82rem;margin-top:6px">Ein Signal ist ein Hinweis, keine Ankündigung: Nach einem Signal kam am See im Archiv selten innert 90 Minuten foilbarer Wind. Am Ende zählt die Messung am See.</p>${stationsHTML(nc)}</details>`;
 
   h += `<details class="sub"><summary>Quellen und Diagnose</summary><div class="chips">`;
   MODELS.forEach(m=>{ const d = D.err[m.id]; h += `<span class="chip ${d?"fail":"ok"}">${m.name}${d?": "+esc(d):""}</span>`; });

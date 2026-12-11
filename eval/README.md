@@ -19,7 +19,8 @@ node eval/gleich.cjs                      # rechnet der Rechenkern wie origin/ma
 node eval/windbild.cjs --pruefen          # rechnet data/windbild.json (Sektion «Windbild») neu, Abgleich mit eval/schichten.cjs
 node eval/signalsuche.cjs --T 12          # sucht neue Signale: Station × Sektor × Schwelle gegen den See, Suchteil und Prüfteil (monatlich)
 node eval/wind-kommt.cjs --T 12           # misst die Signale der App als Ankündigung (Wind innert 30–90 min?)
-node eval/kurzfrist.cjs --T 12            # Kurzfristprognose 1–6 h: Modelle, Persistenz und lernende Prognose K1 gegen den See (monatlich, Kontrolle --T 14)
+node eval/kurzfrist.cjs --T 12            # Kurzfristprognose 1–6 h: Modelle, Persistenz und die lernenden Varianten K1, K1b gegen den See (Kontrolle --T 14)
+node eval/lernlauf.cjs --aus /tmp/k.json  # Lernlauf wie die Action joran-lernen.yml (monatlich): messen, nach Regeln einschalten, Gewichte für die App
 node push/laeufe.cjs --ordner eval/cache/laeufe   # Modellläufe lokal holen, solange origin/live:laeufe noch Lücken hat (Tageslimit Open-Meteo)
 ```
 

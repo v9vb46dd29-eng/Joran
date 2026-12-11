@@ -33,6 +33,7 @@ function saveG(g){ try{ localStorage.setItem(G_KEY, JSON.stringify(g)); }catch(e
 
 let S = loadS();
 let D = null, SEL = null, LK = null, LKERR = "";
+let LERN = null, LERN_AT = 0;   /* Lernstand der Kurzfristprognose (Branch live, lernen/kurzfrist.json) */
 let PUSHMSG = "";
 
 /* ================= Rendern: gesamt ================= */
