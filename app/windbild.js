@@ -388,7 +388,7 @@ function ausrichten(a, ref){
   });
 }
 function setAnchors(){
-  if(!BILD.lage){ ANCH = []; return; }
+  if(!BILD.lage || ohneBild()){ ANCH = []; return; }
   const a = BILD.art==="typisch" ? varOf().a : ausrichten(varOf().a, BILD.ref);
   ANCH = a.filter(z=>PT[z[0]]).map(([p,d,s,m])=>{ const [x,y] = km(PT[p]), r = d*Math.PI/180; return {x, y, u:-s*Math.sin(r), v:-s*Math.cos(r), m:!!m}; });
   /* Ausschnitt Region, Wind von jetzt: alle gemessenen Stationen der Region tragen das Feld mit, damit es weit weg vom See
@@ -614,12 +614,17 @@ function badges(){
    3 kn, heisst das «kaum Wind», nicht «keine Lage erkennbar» */
 const kaum = () => { const v = ["vin","ips"].map(id=>BILD.ref[id]).filter(Boolean); return v.length>0 && v.every(z=>z.kn<3); };
 /* Name der Lage joran (v51, v54, Simon 11.12.): «Joran» nur mit Regel E (h.nc.eOk), wie überall in der App seit v53. Sonst
-   nach der Quelle: vom Chasseral (Messung oder Prognose) «Nordwest auf dem Kamm», sonst «Nordwest». Die Lage bleibt joran
-   (Karte, Spots, Variante); nur der Name ändert. Am 11.12. stand Chasseral-Nordwest ab 01 Uhr, am See kam Südwest
-   (eval/ITERATIONEN.md, v50). */
+   nach der Quelle: vom Chasseral (Messung oder Prognose) «Nordwest auf dem Kamm», sonst «Nordwest». Die Lage bleibt joran;
+   seit v55 zeigt die Karte ohne «Joran» nur Messwerte (ohneBild). Am 11.12. stand Chasseral-Nordwest ab 01 Uhr, am See kam
+   Südwest (eval/ITERATIONEN.md, v50). */
 const regelE = h => !!(h && h.nc && h.nc.eOk);
 const joranName = h => regelE(h) ? "Joran" : (h && h.quelle || "").includes("Chasseral") ? "Nordwest auf dem Kamm" : "Nordwest";
 const lageName = h => h.lage==="joran" ? joranName(h) : (DATA.lagen.find(l=>l.id===h.lage)||{}).name || "";
+/* Bild der Lage joran nur mit Regel E (v55, Simon 11.12.): Feld und Varianten sind nicht gegen den See geprüft (Abend-Joran
+   0 Messtage, Front-Joran 1), und auf Nordwest am Chasseral ohne Regel E folgte am See meist West oder kein Wind (v50).
+   Heisst die Lage nicht «Joran», zeigt die Karte darum nur Messwerte (im Regler die Modellwerte an den Spots), kein Feld;
+   Spots ohne Messung bleiben ohne Wert. Die Wahl der Lage im Hintergrund bleibt joran (Regler, Quote, Zeitfenster). */
+const ohneBild = () => BILD.lage==="joran" && BILD.name!=="Joran";
 function head(){
   const h = HEUTE, hl0 = h.lage ? DATA.lagen.find(l=>l.id===h.lage) : null, hl = hl0 && {id:hl0.id, name:lageName(h)};
   /* «Jetzt» bei einer Messung, «Heute» bei der Prognose fürs Zeitfenster: Am Vormittag kann die Lage bis zum Abend drehen */
@@ -632,18 +637,19 @@ function head(){
     + (hl && h.fenster ? ` · ${h.fenster.wort}: <b>${esc(h.fenster.name)}</b> <span class="dim">(Prognose)</span>` : "");
   const ueber = h.ueber ? ` · darüber ${esc(h.ueber.name)} (Chasseral ${h.ueber.kn} kn)` : "";
   el.querySelector(".wbtoday").innerHTML = ST.h>0
-    ? `${esc(zeit(BILD.T))}: ${BILD.lage ? `<b>${esc(BILD.name)}</b>` : kaum() ? "kaum Wind" : "keine Lage erkennbar"} <span class="dim">· ${BILD.aus==="messung" ? "Messung fortgeschrieben" : BILD.aus==="wechsel" ? "Prognose sagt Wechsel" : "Prognose"}${BILD.lage && BILD.quote!=null ? `, stimmt ~${BILD.quote} %` : ""}</span>`
-    : hl ? `${wann}: ${lname} <span class="dim">${ueber ? ueber.slice(3)+" · " : "· "}${wie}${h.unsicher ? ", Chasseral fehlt" : ""}</span>`
+    ? `${esc(zeit(BILD.T))}: ${BILD.lage ? `<b>${esc(BILD.name)}</b>` : kaum() ? "kaum Wind" : "keine Lage erkennbar"} <span class="dim">· ${BILD.aus==="messung" ? "Messung fortgeschrieben" : BILD.aus==="wechsel" ? "Prognose sagt Wechsel" : "Prognose"}${BILD.lage && BILD.quote!=null ? `, stimmt ~${BILD.quote} %` : ""}${ohneBild() ? ", kein geprüftes Bild" : ""}</span>`
+    : hl ? `${wann}: ${lname} <span class="dim">${ueber ? ueber.slice(3)+" · " : "· "}${wie}${h.unsicher ? ", Chasseral fehlt" : ""}${ohneBild() ? ", kein geprüftes Bild" : ""}</span>`
     : `<span class="dim">${esc(h.grund)}${h.unsicher ? " Chasseral misst nicht." : ""}</span>`;
   const rg = el.querySelector(".wbtime input"); if(rg){ if(+rg.value!==ST.h) rg.value = ST.h; rg.setAttribute("aria-valuetext", ST.h>0 ? zeit(BILD.T)+", Prognose" : "jetzt"); }
   el.querySelector(".wbtoday").dataset.quelle = h.quelle || "";
   const l = lageOf(), V = varOf();
   el.querySelectorAll(".wbviews button").forEach(b3=>b3.setAttribute("aria-pressed", b3.dataset.v===ST.view));
-  mapEl.setAttribute("aria-label", !BILD.lage ? `Karte ${VIEWS[ST.view].name}: keine Lage erkannt, nur der Wind an den Stationen.` : `Karte ${VIEWS[ST.view].name}: ${BILD.art==="typisch" ? "typischer" : BILD.art==="modell" ? "vorhergesagter" : "an der Messung ausgerichteter"} Wind bei ${BILD.name||l.name}${l.vars.length>1 && !ST.h && !(l.id==="joran" && BILD.name && BILD.name!==l.name) ? ", "+V.label : ""}${V.status==="s" ? ", geschätzt" : ""}. ${["ips","vin"].map(id=>{ const n = BILD.ref[id], t = typ(id), nm = id==="ips" ? "Ipsach " : "Vingelz ";
+  mapEl.setAttribute("aria-label", !BILD.lage ? `Karte ${VIEWS[ST.view].name}: keine Lage erkannt, nur der Wind an den Stationen.`
+    : ohneBild() ? `Karte ${VIEWS[ST.view].name}: ${BILD.name}, kein geprüftes Bild, nur ${ST.h>0 ? "die Modellwerte an den Spots" : "der Wind an den Stationen"}. Auf Nordwest ohne die Joran-Regel in Cressier kam am See bisher meist West oder kein Wind.` : `Karte ${VIEWS[ST.view].name}: ${BILD.art==="typisch" ? "typischer" : BILD.art==="modell" ? "vorhergesagter" : "an der Messung ausgerichteter"} Wind bei ${BILD.name||l.name}${l.vars.length>1 && !ST.h ? ", "+V.label : ""}${V.status==="s" ? ", geschätzt" : ""}. ${["ips","vin"].map(id=>{ const n = BILD.ref[id], t = typ(id), nm = id==="ips" ? "Ipsach " : "Vingelz ";
     if(BILD.art!=="typisch") return nm+(n ? (BILD.art==="modell" ? "Modell " : "gemessen ")+r0(n.kn)+" kn "+card(n.dir) : "ohne Wert");
     return nm+(t ? (t.m ? "" : "geschätzt ")+r0(t.kn)+" kn "+card(t.dir) : "ohne Wert"); }).join(", ")}.`);
-  const est = el.querySelector(".wbest"); est.textContent = BILD.art==="modell" ? "Prognose" : "geschätzt";
-  est.hidden = !(BILD.art==="modell" || (BILD.lage && V.status==="s"));
+  const est = el.querySelector(".wbest"); est.textContent = BILD.art==="modell" ? "Prognose" : ohneBild() ? "nur Messwerte" : "geschätzt";
+  est.hidden = !(BILD.art==="modell" || ohneBild() || (BILD.lage && V.status==="s"));
   el.querySelector(".wbthr").style.left = `calc(${Math.min(S.T, KN_MAX)/KN_MAX*100}% - 1px)`;
   el.querySelector(".wbthrt").textContent = `Strich: ${S.T} kn`;
 }
@@ -669,7 +675,7 @@ function build(){
     const r = mapEl.getBoundingClientRect(), px = e.clientX-r.left, py = e.clientY-r.top, [u,v] = fieldAt(...toKm(px,py)), s = Math.hypot(u,v);
     const st = statPos().map(q=>Object.assign({d:Math.hypot(q.x-px, q.y-py)}, q)).sort((a,b)=>a.d-b.d)[0];
     tip.textContent = st && st.d<26 ? `${st.voll}: ${st.w ? r0(st.w.kn)+" kn "+card(st.w.dir) : "keine Messung"}${st.sig==="on" ? " · Signal" : st.sig==="near" ? " · ungeprüftes Signal" : ""}`
-      : !ANCH.length ? "keine Lage erkannt" : s<1 ? "unter 1 kn" : `≈ ${Math.round(s)} kn aus ${card((Math.atan2(-u,-v)*180/Math.PI+360)%360)}${ansicht()==="region" && !inSee(px, py) ? " · geschätzt" : ""}`;
+      : !ANCH.length ? (ohneBild() ? "kein geprüftes Bild, nur Messwerte" : "keine Lage erkannt") : s<1 ? "unter 1 kn" : `≈ ${Math.round(s)} kn aus ${card((Math.atan2(-u,-v)*180/Math.PI+360)%360)}${ansicht()==="region" && !inSee(px, py) ? " · geschätzt" : ""}`;
     tip.style.left = Math.max(60, Math.min(W-60, px))+"px"; tip.style.top = Math.max(34, py)+"px"; tip.style.display = "block";
     clearTimeout(tt); tt = setTimeout(()=>{ tip.style.display = "none"; }, 2600);
   });

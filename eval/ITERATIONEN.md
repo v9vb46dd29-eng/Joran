@@ -1178,3 +1178,36 @@ keine Konsolenfehler.
 
 **Offen.** Die Varianten «Front-Joran» und «Abend-Joran» (Vorlage, Variantenwahl) und das Feld der Lage `joran` sind nicht
 gegen Messungen am See geprüft. Sie bleiben, bis eine Messung zeigt, ob ihr Bild am See stimmt.
+
+## v55 (11.12.2026): Windbild ohne Regel E nur Messwerte; Signal-Push leise
+
+Simon, 11.12., drei offene Punkte aus v54. Entscheide: Windbild «Nur Messwerte», Signal-Push «Leise, als Hinweis»,
+«Wind kommt» vormerken. Ein erster Anlauf, den Signal-Push ganz zu streichen, ist auf Simons Wunsch gestoppt und
+nicht committet.
+
+**1. Name und Bild im Windbild (`app/windbild.js`, `ohneBild`).** Seit v54 heisst die Lage `joran` ohne Regel E
+«Nordwest» bzw. «Nordwest auf dem Kamm», gezeichnet wurde aber weiter das Joran-Feld (Abend-Joran: 0 Messtage, Front-Joran:
+1). Neu: Heisst die Lage nicht «Joran», zeichnet die Karte kein Feld. Sie zeigt nur die Messwerte (im Regler die
+Modellwerte an den Spots), Wingreis und St-Blaise stehen ohne Wert, die Ecke zeigt «nur Messwerte», die Kopfzeile
+«kein geprüftes Bild». Die Wahl der Lage (`vorwahl`, `stunde`, `mischLage`), Regler, Quote und `data/windbild.json` sind
+unverändert. Mit Regel E bleibt das Joran-Bild.
+
+**2. Signal-Push (`push/check.cjs`).** Titel «Hinweis: Upwind-Signal» statt «Upwind-Signal — Messung», Priorität 2 (ntfy:
+ohne Ton und Vibration) statt 4. Bedingung, Text und Sturmwarnung unverändert.
+
+**3. «Wind kommt».** Nicht lösbar mit den heutigen Daten (West-Stationen: 12 Ankündigungen bei 12 kn). Vorgemerkt in
+`eval/IDEEN.md` mit dem Joran-Bild und den Joran-Zeichen der Modelle.
+
+Methode (`index.html`): Abschnitte «Windbild» und «Push».
+
+**Nachweis:**
+
+| Prüfung | Ergebnis |
+|---|---|
+| `aufbau` | in Ordnung |
+| `selftest` | bestanden |
+| `gleich` (gegen origin/main, v54) | 408 364 Vergleiche, 0 Abweichungen (`core` unverändert) |
+| `windbild.cjs --pruefen` | stimmt |
+| `windbild-test.py` | 140 ok, 0 Fehler; neu O (Nordwest ohne Regel E: kein Feld, Spots ohne Wert, Regler ohne Bild) und P (mit Regel E: Joran-Bild) |
+| Push-Lauf mit Attrappe | Signal: «Hinweis: Upwind-Signal» mit Priorität 2; Sturm und «Am See erreicht» wie bisher |
+| Seite mit echten Messdaten, 11.12. abends | Windbild «Jetzt: Nordwest auf dem Kamm · live, kein geprüftes Bild», keine Konsolenfehler |

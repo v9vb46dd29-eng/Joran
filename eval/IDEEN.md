@@ -141,3 +141,21 @@ Chasseral, Grenchen und Wynau (149 Ankündigungen) taugen dafür nicht: 11 mit W
 Ankündigungen mit Wind innert 30–90 min und ohne Wind am selben Tag. Erst wenn eine Station die Aussage in der grossen
 Mehrheit erfüllt, für sie wieder «Wind kommt» anzeigen; mit Holdout und Reviewer (Skill modell-messen). Daneben prüfen,
 ob «Wind heute noch möglich» (Vorlauf Stunden) für Chasseral und Grenchen besser stimmt als die Modelle.
+
+## Vorgemerkt für Frühling und Sommer 2027 (Simon, 11.12.2026)
+
+Drei Prüfungen, für die im Archiv vom Herbst 2026 die Daten fehlen. Nicht vorher anfangen: Mit den heutigen Fallzahlen
+gibt jede davon nur Rauschen.
+
+1. **H-W1, ein echtes «Wind kommt» (ab März 2027).** Abschnitt oben. Prüfen, sobald je West-Station (Payerne,
+   Neuchâtel, Cressier mit Regel E) 10 Ereignistage vorliegen: `node eval/wind-kommt.cjs --T 12` und `--T 14`. Erst wenn
+   eine Station Wind innert 30–90 min in der grossen Mehrheit ankündigt, für sie wieder «Wind kommt» anzeigen und den
+   Push dafür wieder hörbar machen (seit v55 kommt der Push aus Upwind-Signalen leise, Priorität 2).
+2. **Joran-Bild im Windbild gegen die Seemessung (sobald 10 Episoden mit Regel E vorliegen).** Seit v55 zeichnet die
+   Karte das Feld der Lage `joran` nur mit Regel E. Feld und Varianten («Front-Joran», «Abend-Joran» in
+   `eval/windbild.vorlage.json`) sind trotzdem geschätzt: Bis 11.12.2026 gibt es eine einzige Episode mit Regel E (25.10.,
+   Front-Joran). Prüfen: Stimmt das Bild an Vingelz, Ipsach und Biel Hafen (seit 30.11.)? Den Abend-Joran (Joran
+   statique) gibt es erst Mai–August.
+3. **Joran-Zeichen der Modelle (mit Punkt 2).** Rechtfertigen sie allein, dass das Windbild die Lage `joran` wählt?
+   Ohne Regel E heisst die Lage seit v54 «Nordwest» bzw. «Nordwest auf dem Kamm» und zeigt seit v55 kein Bild; gewählt
+   wird sie weiter nach den Zeichen.

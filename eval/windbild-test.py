@@ -16,7 +16,7 @@ srv=http.server.ThreadingHTTPServer(("127.0.0.1",8765), functools.partial(Q, dir
 fails=[]
 # Lage von heute: Name in der Kopfzeile des Windbilds (seit v49 gibt es keine Lagen-Knöpfe mehr)
 LAGE={l["name"]:l["id"] for l in json.load(open(os.path.join(ROOT,"data","windbild.json"),encoding="utf8"))["lagen"]}
-LAGE["Nordwest auf dem Kamm"]="joran"; LAGE["Nordwest"]="joran"   # v51, v54: Lage joran heisst ohne Regel E nach ihrer Quelle
+LAGE["Nordwest auf dem Kamm"]="joran"; LAGE["Nordwest"]="joran"   # v51, v54: Lage joran heisst ohne Regel E nach ihrer Quelle (v55: dann ohne Bild)
 def ok(name, cond, info=""):
     print(("ok   " if cond else "FEHL ")+name+("" if cond else " — "+str(info)))
     if not cond: fails.append(name)
@@ -300,6 +300,30 @@ with sync_playwright() as p:
     j=pg.evaluate("()=>document.querySelector('.wbtoday').innerText")
     ok("M Regler +3 h: keine Lage erkennbar bei Modell ab 3 kn", "keine Lage erkennbar" in j and "kaum Wind" not in j, j)
     ok("M keine Konsolenfehler", not errs, errs); b.close()
+    # O (v55): Chasseral misst Nordwest, Regel E greift nicht → «Nordwest auf dem Kamm», kein Feld, nur Messwerte;
+    #    geschätzte Spots ohne Wert; im Regler ebenfalls kein Bild
+    b,pg,i,errs,tm=run(p,"nordwest-kamm","light",315,8,{"vin":(4,230),"ips":(5,240)}, kamm=(315,17), smn={"cha":(30,315,-2)})
+    t=" ".join(i["today"].split())
+    ok("O Kopfzeile: Nordwest auf dem Kamm, kein geprüftes Bild", i["pressed"]==["joran"] and "Nordwest auf dem Kamm" in t and "kein geprüftes Bild" in t and "Joran" not in t.split("|")[0], t)
+    j=pg.evaluate("()=>({est:document.querySelector('.wbest').hidden?'':document.querySelector('.wbest').innerText, a:document.querySelector('.wbmap').getAttribute('aria-label')})")
+    ok("O Ecke «nur Messwerte», Beschriftung ohne Variante", j["est"]=="nur Messwerte" and "kein geprüftes Bild" in j["a"] and "Joran," not in j["a"] and "Front-Joran" not in j["a"] and "Abend-Joran" not in j["a"], j)
+    ok("O Vingelz und Ipsach mit Messwert", "Vingelz 4 kn" in i["badges"] and "Ipsach 5 kn" in i["badges"], i["badges"])
+    pg.click(".wbviews button[data-v=see]"); pg.wait_for_timeout(500)
+    j=pg.evaluate("()=>[...document.querySelectorAll('.wbstl.est')].map(x=>x.textContent)")
+    ok("O See: Spots ohne Messung ohne Wert (kein Feld)", len(j)>0 and all(x.endswith("–") for x in j), j)
+    pg.evaluate("()=>{const r=document.querySelector('.wbtime input'); r.value=2; r.dispatchEvent(new Event('input'));}"); pg.wait_for_timeout(600)
+    j=pg.evaluate("()=>({t:document.querySelector('.wbtoday').innerText, a:document.querySelector('.wbmap').getAttribute('aria-label')})")
+    ok("O Regler +2 h: Nordwest fortgeschrieben, kein geprüftes Bild", "Nordwest" in j["t"] and "kein geprüftes Bild" in j["t"] and "Modellwerte an den Spots" in j["a"], j)
+    ok("O keine Konsolenfehler", not errs, errs); b.close()
+    # P (v55): dazu Regel E in Cressier (13 kn aus 310°) → «Joran» mit Bild
+    b,pg,i,errs,tm=run(p,"joran-regel-e","light",315,8,{"vin":(4,230),"ips":(9,300)}, kamm=(315,17), smn={"cha":(30,315,-2),"crm":(13,310,5)})
+    t=" ".join(i["today"].split())
+    j=pg.evaluate("()=>({est:document.querySelector('.wbest').hidden?'':document.querySelector('.wbest').innerText, a:document.querySelector('.wbmap').getAttribute('aria-label')})")
+    ok("P Kopfzeile: Joran, Bild an der Messung ausgerichtet", i["pressed"]==["joran"] and "Joran" in t and "kein geprüftes Bild" not in t and "Wind bei Joran" in j["a"] and j["est"]!="nur Messwerte", [t, j])
+    pg.click(".wbviews button[data-v=see]"); pg.wait_for_timeout(500)
+    j=pg.evaluate("()=>[...document.querySelectorAll('.wbstl.est')].map(x=>x.textContent)")
+    ok("P See: Spots mit geschätztem Wert aus dem Feld", len(j)>0 and any("~" in x for x in j), j)
+    ok("P keine Konsolenfehler", not errs, errs); b.close()
     # G: Datei fehlt oder ist unvollständig: Hauptansicht steht, Meldung in der Sektion
     for nm,body in (("fehlt",None),("unvollständig",'{"stand":"2026-11-12","lagen":[{"id":"west","name":"West","vars":[]}]}')):
         bb=p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"]); pg=bb.new_page(viewport={"width":390,"height":844}); er=[]
