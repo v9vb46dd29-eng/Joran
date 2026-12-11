@@ -1211,3 +1211,33 @@ Methode (`index.html`): Abschnitte «Windbild» und «Push».
 | `windbild-test.py` | 140 ok, 0 Fehler; neu O (Nordwest ohne Regel E: kein Feld, Spots ohne Wert, Regler ohne Bild) und P (mit Regel E: Joran-Bild) |
 | Push-Lauf mit Attrappe | Signal: «Hinweis: Upwind-Signal» mit Priorität 2; Sturm und «Am See erreicht» wie bisher |
 | Seite mit echten Messdaten, 11.12. abends | Windbild «Jetzt: Nordwest auf dem Kamm · live, kein geprüftes Bild», keine Konsolenfehler |
+
+### Regel E retrospektiv (11.12.2026)
+
+Simon: «Prüfe Regel E retrospektiv und entscheide selbst, wie du sie gewichtest. Für mich ist es eines der möglichen
+Signale.» Frage: Verdient der Push aus Regel E wieder Priorität 4, während die übrigen Signale leise (2) kommen?
+
+**Entscheidungsregel, vor der Messung festgelegt:** Priorität 4 für Regel E nur, wenn bei 12 kn mindestens
+5 Ankündigungen vorliegen und nach mindestens zwei Dritteln davon am selben Tag foilbarer Wind an den See kam. Sonst
+bleibt Priorität 2, vorläufig, und die Prüfung wird wiederholt, sobald die Fallzahl reicht.
+
+**Herkunft der Angabe «an 1030 Abenden geprüft, 69 % Treffer, 78 % Erfassung»:** erster Upload vom 5.9.2026
+(`index.html`, Commit 7c9fe65), ohne Methode, ohne Daten, ohne Definition von «Treffer» und «Erfassung». Eine Seemessung
+gab es damals nicht (Archiv ab 15.10.2026). Nicht nachprüfbar; in `core/messung.js` und `eval/METHODE.md` so vermerkt.
+
+**Messung:**
+
+| Was | Befehl | Ergebnis |
+|---|---|---|
+| Wie oft feuert Regel E (14–21 Uhr)? | `node eval/regel-e.cjs` | 2020–11.12.2026: 250 Abende, rund 36 je Jahr; 80 % mit Nordwest auf dem Chasseral; je Monat über alle Jahre: Jan 10, Feb 17, Mär 16, Apr 24, Mai 23, Jun 31, Jul 53, Aug 39, Sep 17, Okt 8, Nov 5, Dez 7 |
+| Regel E gegen den See (ab 16.10.) | `node eval/regel-e.cjs`, Abschnitt «Seit dem 16.10.» | ein Abend: 25.10. ab 16:40, Ipsach max. 22 kn, Vingelz 12 kn |
+| Regel E als Ankündigung vor dem Wind (Fenster Tag, Lieferverzug 10 min) | `node eval/wind-kommt.cjs --T 12`, Zeilen «E» | 0 Ankündigungen. Am 25.10. war der See seit vor 13 Uhr foilbar (Ipsach 28–31 kn SW); Regel E kam mit dem Frontdurchgang um 16:40, als Cressier auf 284° drehte |
+| Chasseral Nordwest ohne Regel E (zum Vergleich) | `node eval/regel-e.cjs` | 7 Abende, Ipsach max. 8, 3, 3, 7, 3, 19, 6 kn: einer foilbar |
+
+**Entscheid (Claude): Priorität 2 bleibt, vorläufig.** 0 von mindestens 5 nötigen Ankündigungen; die Regel ist mit
+den Daten von heute nicht erfüllbar, aber auch nicht verletzt. Regel E bleibt sonst, wie sie ist: einzige Bedingung für
+den Namen «Joran» und das Joran-Bild im Windbild, Signal in der Signalzeile, Ausnahme für die Richtung am See.
+
+**Was die Messung nicht zeigen kann:** Regel E feuert vor allem April bis September; das Archiv deckt nur Herbst und
+Winter ab. Bei rund 36 Abenden je Jahr liegen im Sommer 2027 genug Fälle vor. Wiederholen mit `node eval/regel-e.cjs` und
+`node eval/wind-kommt.cjs --T 12` sowie `--T 14` (vorgemerkt in `eval/IDEEN.md`).

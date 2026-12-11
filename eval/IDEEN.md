@@ -159,3 +159,8 @@ gibt jede davon nur Rauschen.
 3. **Joran-Zeichen der Modelle (mit Punkt 2).** Rechtfertigen sie allein, dass das Windbild die Lage `joran` wählt?
    Ohne Regel E heisst die Lage seit v54 «Nordwest» bzw. «Nordwest auf dem Kamm» und zeigt seit v55 kein Bild; gewählt
    wird sie weiter nach den Zeichen.
+4. **Regel E gegen den See (Sommer 2027).** Regel E feuert rund 36 Abende je Jahr, vor allem April bis September; bis
+   11.12.2026 gibt es einen einzigen Abend mit Seemessung und keine Ankündigung vor dem Wind (`eval/ITERATIONEN.md`, v55).
+   Entscheidungsregel steht fest: Priorität 4 für den Push aus Regel E, wenn bei 12 kn mindestens 5 Ankündigungen vorliegen
+   und nach mindestens zwei Dritteln am selben Tag foilbarer Wind an den See kam. Befehle: `node eval/regel-e.cjs`,
+   `node eval/wind-kommt.cjs --T 12` und `--T 14`.

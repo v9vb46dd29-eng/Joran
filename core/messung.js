@@ -33,7 +33,7 @@ function frontCheck(rows, St){
 }
 function fresh(rows, now){ return rows && rows.length && ((now||new Date()) - rows[rows.length-1].t) < 50*60000; }
 
-/* Regel E (Joran, Cressier) — retrospektiv an 1030 Abenden geprüft */
+/* Regel E (Joran, Cressier). «An 1030 Abenden geprüft» (Stand 5.9.2026) ist nicht nachprüfbar; gegen den See: eval/ITERATIONEN.md v55 */
 const inSectorE = d => d!=null && d>=REGEL_E.sector[0] && d<=REGEL_E.sector[1];
 function ruleE(rows, St){
   const res = {ok:false, front:[], fail:[], last:null, since:null, mean30:null};

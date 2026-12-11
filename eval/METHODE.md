@@ -31,7 +31,7 @@ Zu Modell v2, Kopplung der Luftschichten und Höhenwind siehe auch `eval/ITERATI
 
 ## Upwind-Messung.
 
- SwissMetNet, 10-Minuten-Werte. Eine Station meldet ein Signal, wenn der Wind 30 Minuten lang aus ihrem Windsystem kommt, im Mittel ihre Schwelle erreicht und nicht abnimmt. Jede Station hat einen Startwert (Anzeige «ungeprüft»). Eine Schwelle je Station aus markierten Tagen (`calibrateStation`) ist vorbereitet, aber nicht aktiv. Zusätzlich gilt Regel E für Joran in Cressier (an 1030 Abenden geprüft).
+ SwissMetNet, 10-Minuten-Werte. Eine Station meldet ein Signal, wenn der Wind 30 Minuten lang aus ihrem Windsystem kommt, im Mittel ihre Schwelle erreicht und nicht abnimmt. Jede Station hat einen Startwert (Anzeige «ungeprüft»). Eine Schwelle je Station aus markierten Tagen (`calibrateStation`) ist vorbereitet, aber nicht aktiv. Zusätzlich gilt Regel E für Joran in Cressier. Die frühere Angabe «an 1030 Abenden geprüft, 69 % Treffer, 78 % Erfassung» (erster Stand, 5.9.2026) hat keine Methode und keine Daten im Repo und lässt sich nicht nachprüfen. Gegen die Seemessung ist Regel E bis 11.12.2026 an einem einzigen Abend gemessen (`eval/ITERATIONEN.md`, v55).
 
 
 ## Kalibrierung der Stationen.
