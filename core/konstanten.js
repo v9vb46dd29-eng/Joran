@@ -107,9 +107,13 @@ const JTYP = {dp:1.5, dT:3, sw:8, swSec:[215,280], months:[5,8]};
 const FEST = {cut:3, maxMean:35, maxGust:45};
 /* «Noch kein Wind» steht erst, wenn die Modelle mindestens diese Stufe zeigen (2 = «möglich»). Nur Anzeige. */
 const NKW_AB = 2;
+/* Nach dem Wind (nachWind, v51): So viele Minuten nach dem Ende des letzten foilbaren Zeitraums von heute (windHeute) heisst
+   ein Signal, das schon vor diesem Ende stand, nicht mehr «Wind kommt». 30 min wie die Upwind-Regel (drei Werte); auf den
+   Tagen 16.10.–11.12. geprüft (eval/nach-wind.cjs), dort nicht unabhängig gemessen. Nur Anzeige. */
+const NACH_WIND_MIN = 30;
 const DEF = {T:14, maxMean:FEST.maxMean, maxGust:FEST.maxGust, win:"abend", minH:1, dirs:{n:1,bise:1,so:1,s:1,w:1,joran:1}, spots:{vin:1,ips:1,mit:1},
   k:1, kDir:{}, cut:FEST.cut, st:{}, push:false, pushForecast:true, pushLive:true};
 
 return {SPOTS, JURA, CREST, BES, NEUP, LAKE, LAKE_X, LAKE_ALL, LAKE_KEEP_H, KN, MODELS, DIRS, WINS, LEVELS, UPWIND, TL,
-  LAKE_LEVEL, FRONT, REGEL_E, JORAN_X, JTYP, FEST, NKW_AB, DEF};
+  LAKE_LEVEL, FRONT, REGEL_E, JORAN_X, JTYP, FEST, NKW_AB, NACH_WIND_MIN, DEF};
 });

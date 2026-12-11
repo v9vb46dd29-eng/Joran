@@ -613,8 +613,13 @@ function badges(){
 /* Ohne Lage: Liegt die angezeigte Stärke (Messung und Modell gemischt, nie unter dem Modell) an jedem Spot mit Wert unter
    3 kn, heisst das «kaum Wind», nicht «keine Lage erkennbar» */
 const kaum = () => { const v = ["vin","ips"].map(id=>BILD.ref[id]).filter(Boolean); return v.length>0 && v.every(z=>z.kn<3); };
+/* Nordwest auf dem Kamm ohne Joran-Zeichen heisst «Nordwest auf dem Kamm», nicht «Joran» (v51, Simon 11.12.): Die Lage
+   bleibt joran (Karte, Spots), nur der Name ändert. Am 11.12. stand Chasseral-Nordwest ab 01 Uhr, am See kam Südwest
+   (eval/ITERATIONEN.md, v50). */
+const kammNW = h => !!(h && h.lage==="joran" && (h.quelle||"").includes("ohne Joran-Zeichen"));
+const lageName = h => kammNW(h) ? "Nordwest auf dem Kamm" : (DATA.lagen.find(l=>l.id===h.lage)||{}).name || "";
 function head(){
-  const h = HEUTE, hl = h.lage ? DATA.lagen.find(l=>l.id===h.lage) : null;
+  const h = HEUTE, hl0 = h.lage ? DATA.lagen.find(l=>l.id===h.lage) : null, hl = hl0 && {id:hl0.id, name:lageName(h)};
   /* «Jetzt» bei einer Messung, «Heute» bei der Prognose fürs Zeitfenster: Am Vormittag kann die Lage bis zum Abend drehen */
   const wann = h.art==="messung" ? "Jetzt" : "Heute";
   /* kurz: Lage und woher das Bild kommt */
@@ -763,7 +768,7 @@ function update(){
   const bekannt = id => id && DATA.lagen.some(l=>l.id===id);
   if(ST.h===0){
     if(bekannt(HEUTE.lage)){ ST.type = HEUTE.lage; if(HEUTE.vk) ST.vk[HEUTE.lage] = HEUTE.vk; }
-    const ref = liveRef(); BILD = {art:Object.keys(ref).length ? "live" : "typisch", lage:bekannt(HEUTE.lage) ? HEUTE.lage : null, ref, name:lageOf().name};
+    const ref = liveRef(); BILD = {art:Object.keys(ref).length ? "live" : "typisch", lage:bekannt(HEUTE.lage) ? HEUTE.lage : null, ref, name:kammNW(HEUTE) ? lageName(HEUTE) : lageOf().name};
   } else {
     const r = stunde(ST.h, HEUTE);
     if(bekannt(r.lage)){ ST.type = r.lage; if(r.vk) ST.vk[r.lage] = r.vk; }

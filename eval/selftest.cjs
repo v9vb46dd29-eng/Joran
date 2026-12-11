@@ -156,5 +156,37 @@ ok("Zu wenige Ereignistage → vorläufig", /VORLÄUFIG/.test(R.verdict));
   ok("meteoBase ohne Temperaturen (Erlach): Wind gelesen", pm.mean===2.5 && pm.dir===202.5 && pm.gust===3.7 && pm.air===null && pm.t==="2026-11-29T21:53:00.000Z");
 }
 
+/* Nach dem Wind (v51): Ein Signal, das schon vor dem Wind von heute stand, heisst nicht mehr «Wind kommt».
+   Lage wie am 11.12.2026: Ipsach 14 kn von 09:40 bis 11:50, danach 5 kn; Chasseral-Nordwest seit 07:00 */
+{
+  const StN = Object.assign(C.clone(C.DEF), {T:12, minH:1});
+  const at = hm => new Date(`2026-12-11T${hm}:00+01:00`);
+  const rows = []; for(let m=8*60; m<=16*60; m+=10){ const hm = `${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
+    rows.push({t:at(hm).toISOString(), mean:m>=9*60+40 && m<=11*60+50 ? 14 : 5, dir:240, gust:18}); }
+  const lkN = {st:{vin:{rows:[]}, ips:{rows}}};
+  const wh = C.windHeute(lkN, StN, at("16:00"));
+  ok("windHeute: Wind von heute endet um 11:50", !!wh && +wh.ende===+at("11:50") && +wh.onset===+at("09:40"), wh ? `${C.hhmm(wh.onset)}–${C.hhmm(wh.ende)}` : "kein Wind");
+  ok("windHeute: vor dem Wind noch nichts", C.windHeute(lkN, StN, at("09:00"))===null);
+  const kurz = {st:{vin:{rows:[]}, ips:{rows:rows.map(r=>Object.assign({}, r, {mean:r.t>=at("10:00").toISOString() && r.t<=at("10:30").toISOString() ? 14 : 5}))}}};
+  ok("windHeute: kürzer als die Mindestdauer zählt nicht", C.windHeute(kurz, StN, at("16:00"))===null);
+  ok("windHeute: abgewählter Spot zählt nicht", C.windHeute(lkN, Object.assign({}, StN, {spots:Object.assign({}, StN.spots, {ips:false})}), at("16:00"))===null);
+  const sys = C.DIRS.find(y=>y.id==="joran");
+  const cha = (since, eOk) => ({eOk:!!eOk, e:{since:at("07:30")}, trusted:[{up:{name:"Chasseral", abk:"cha"}, u:{since, sys}}]});
+  const n1 = C.nachWind(cha(at("07:00")), wh.ende, at("16:00"));
+  ok("nachWind: Signal von 07:00 zählt nach dem Wind nicht mehr", n1.trusted.length===0 && !n1.eOk && n1.alt.length===1 && n1.alt[0].name==="Chasseral" && +n1.ende===+at("11:50"));
+  const n2 = C.nachWind(cha(at("07:00")), wh.ende, at("12:10"));
+  ok(`nachWind: in den ersten ${C.NACH_WIND_MIN} min nach dem Wind zählt es noch`, n2.trusted.length===1 && n2.alt.length===0 && n2.ende===null);
+  const n3 = C.nachWind(cha(at("13:00")), wh.ende, at("16:00"));
+  ok("nachWind: neues Signal nach dem Wind zählt", n3.trusted.length===1 && n3.alt.length===0);
+  const n4 = C.nachWind(cha(at("07:00"), true), wh.ende, at("16:00"));
+  ok("nachWind: Regel E von vor dem Wind zählt nicht mehr und wird genannt", !n4.eOk && n4.alt[0].name==="Regel E Cressier");
+  const n5 = C.nachWind(cha(at("07:00")), null, at("16:00"));
+  ok("nachWind: ohne Wind heute bleibt alles", n5.trusted.length===1 && n5.alt.length===0 && n5.ende===null);
+  const s0 = cha(at("07:00")).trusted[0];
+  ok("sysName: Nordwest auf dem Chasseral ohne Regel E heisst «Nordwest auf dem Kamm»", C.sysName(s0, {eOk:false})==="Nordwest auf dem Kamm");
+  ok("sysName: mit Regel E bleibt es Joran", C.sysName(s0, {eOk:true})===sys.name);
+  ok("sysName: andere Station behält den Namen", C.sysName({up:{abk:"crm"}, u:{sys}}, {eOk:false})===sys.name && C.sysName({up:{abk:"cha"}, u:{}}, {eOk:false})==="");
+}
+
 console.log(fail ? `\n${fail} Test(s) fehlgeschlagen` : "\nAlle Tests bestanden");
 process.exitCode = fail ? 1 : 0;

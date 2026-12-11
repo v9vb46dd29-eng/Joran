@@ -18,6 +18,9 @@ function renderLive(){
   const nc = C.nowcast(D.stations, S, undefined, LK);
   nc.lake = C.lakeNow(LK, S, undefined, nc.upSys).filter(x=>S.spots[x.L.id]);
   nc.hint = C.lageHint(nc, nc.lake);
+  /* Nach dem Wind (v51): Signale, die schon vor dem Wind von heute standen, heissen nicht mehr «Wind kommt» */
+  const wh = C.windHeute(LK, S);
+  nc.nach = C.nachWind(nc, wh && wh.ende);
   $("#now").innerHTML = nowHTML(days[k0], hour, nc);
   $("#days").innerHTML = days.map(dayRow).join("");
   renderDetail(days, hour, nc);
@@ -30,14 +33,19 @@ function progLine(s){
   if(!s.top) return "Kein Modell zeigt Wind im Zeitfenster.";
   return [s.win ? winTxt(s.win) : `stärkster um ${s.top.hr} Uhr`, `${r0(s.top.v)} kn ${card(s.top.d)}`, `${s.hits}/${s.n} Modell${s.n>1?"e":""}`].join(" · ");
 }
+/* Signale, die zählen: nach dem Wind von heute nur die, die danach einsetzen (v51, C.nachWind) */
+const zaehlt = nc => nc.nach || nc;
+/* Verbrauchte Signale: «Chasseral seit 01:00: hat den Wind bis 11:47 angekündigt, zählt nicht mehr» */
+const altTxt = nw => `${nw.alt.map(x=>x.name+(x.since?" seit "+hhmm(x.since):"")).join(", ")}: ${nw.alt.length>1?"haben":"hat"} den Wind bis ${hhmm(nw.ende)} angekündigt, ${nw.alt.length>1?"zählen":"zählt"} nicht mehr`;
 /* Eine Zeile Upwind: nur die Stationen, die ein Signal geben */
 function sigLine(nc, live, h0, k){
   if(!live) return `Upwind-Signale ${k===1?"morgen ":""}ab ${h0-2} Uhr`;
-  const a = [];
-  if(nc.eOk) a.push(`Cressier ${r0(nc.e.mean30)} kn Joran${nc.e.since?" seit "+hhmm(nc.e.since):""}`);
-  nc.trusted.forEach(x=>{ if(nc.eOk && x.up.abk==="crm") return;
-    a.push(`${x.up.name} ${r0(x.u.mean30)} kn${x.u.sys?" "+x.u.sys.name:""}${x.u.since?" seit "+hhmm(x.u.since):""}`); });
+  const nw = zaehlt(nc), a = [];
+  if(nw.eOk) a.push(`Cressier ${r0(nc.e.mean30)} kn Joran${nc.e.since?" seit "+hhmm(nc.e.since):""}`);
+  nw.trusted.forEach(x=>{ if(nw.eOk && x.up.abk==="crm") return;
+    a.push(`${x.up.name} ${r0(x.u.mean30)} kn${x.u.sys?" "+C.sysName(x, nc):""}${x.u.since?" seit "+hhmm(x.u.since):""}`); });
   if(a.length) return `Signal: ${a.slice(0,2).join(", ")}${a.length>2?` (+${a.length-2})`:""}`;
+  if(nw.alt && nw.alt.length) return altTxt(nw);
   const weak = nc.sig.filter(x=>!nc.trusted.includes(x));
   if(weak.length) return `Ungeprüftes Signal: ${weak.slice(0,2).map(x=>x.up.name).join(", ")}`;
   return "Kein Upwind-Signal";
@@ -95,8 +103,8 @@ function nowHTML(cur, hour, nc){
       cls = "c4"; word = "Jetzt foilbar";
       l2 = l1;
       l1 = lakeOk.map(x=>`${x.L.name} ${r0(x.last.mean)} kn ${card(x.last.dir)} seit ${hhmm(x.since)}`).join(", ");
-    } else if(live && (nc.eOk || nc.trusted.length)){
-      const strong = nc.eOk || nc.trusted.some(x=>x.u.trust!=null || x.u.rel===1);
+    } else if(live && (zaehlt(nc).eOk || zaehlt(nc).trusted.length)){
+      const strong = zaehlt(nc).eOk || zaehlt(nc).trusted.some(x=>x.u.trust!=null || x.u.rel===1);
       cls = strong ? "c4" : "c3";
       word = "Wind kommt";
     } else {
@@ -197,19 +205,20 @@ function verdictHTML(cur, hour, nc){
       <div class="why">${esc("Gemessen am See: " + lakeOk.map(x=>`${x.L.name} ${r0(x.last.mean)} kn ${x.viaUp?"Joran (am See umgelenkt, "+card(x.last.dir)+")":dirOf(x.last.dir)?dirOf(x.last.dir).name:card(x.last.dir)}, Böen ${r0(x.last.gust)} kn, seit ${hhmm(x.since)}`).join("; ") + ". " + why + (nc.hint?" "+nc.hint:""))}</div>
       <div class="basis">Messung am See plus Prognose</div>${thrChip()}</div>`;
   }
-  if(live && (nc.eOk || nc.trusted.length)){
+  const nw = zaehlt(nc), kommt = live && (nw.eOk || nw.trusted.length);
+  if(kommt){
     const parts = [];
-    if(nc.eOk) parts.push(`Joran-Regel E in Cressier: ${r1(nc.e.mean30)} kn seit ${nc.e.since?hhmm(nc.e.since):"–"}`);
-    nc.trusted.forEach(x=>{ if(nc.eOk && x.up.abk==="crm") return;
-      parts.push(`${x.up.name} ${r0(x.u.mean30)} kn ${x.u.sys?x.u.sys.name:""}${x.u.since?" seit "+hhmm(x.u.since):""}${x.u.trust==null&&x.u.rel===undefined?" (ungeprüft)":""}`); });
-    const strong = nc.eOk || nc.trusted.some(x=>x.u.trust!=null || x.u.rel===1);
+    if(nw.eOk) parts.push(`Joran-Regel E in Cressier: ${r1(nc.e.mean30)} kn seit ${nc.e.since?hhmm(nc.e.since):"–"}`);
+    nw.trusted.forEach(x=>{ if(nw.eOk && x.up.abk==="crm") return;
+      parts.push(`${x.up.name} ${r0(x.u.mean30)} kn ${x.u.sys?C.sysName(x, nc):""}${x.u.since?" seit "+hhmm(x.u.since):""}${x.u.trust==null&&x.u.rel===undefined?" (ungeprüft)":""}`); });
+    const strong = nw.eOk || nw.trusted.some(x=>x.u.trust!=null || x.u.rel===1);
     cls = strong ? "c4" : "c3";
     word = "Wind kommt";
     why = `Messung: ${parts.join("; ")}. ` + why;
     basis = "Messung an Upwind-Stationen plus Prognose";
-  }
+  } else if(live && nw.alt && nw.alt.length) why = `Nach dem Wind: ${altTxt(nw)}. ` + why;
   const ruhig = nochKein(cur, hour, live, nc);
-  if(ruhig && !(live && (nc.eOk || nc.trusted.length))){
+  if(ruhig && !kommt){
     cls = "c0"; word = "Noch kein Wind";
     why = `Gemessen am See: ${ruhig.rows.map(x=>`${x.L.name} ${r0(x.last.mean)} kn ${card(x.last.dir)}`).join(", ")}. Kein Upwind-Signal. `
       + (ruhig.spiel ? `${vt ? vt + " " : ""}Die Modelle sagten «${LEVELS[cur.full.level]}», für den Rest des Tages «${LEVELS[s.level]}».`
@@ -381,14 +390,16 @@ function stationsHTML(nc){
     const cha = D.stations.cha && !D.stations.cha.err ? D.stations.cha.rows : null;
     const u = C.upwindNow(d.rows, up, S, cha), l = d.rows[d.rows.length-1], dn = dirOf(l.dir);
     const old = !C.fresh(d.rows);
-    const sysTxt = up.tl ? `Taubenlöchler (Nord/Nordost in der Bucht), Signal bei Talwind ${up.sec[0]}–${up.sec[1]}° ab ${up.hrs[0]} Uhr` : up.sys.map(id=>(DIRS.find(x=>x.id===id)||{}).name + (!up.extra && (up.extraSys||[]).includes(id) ? " (erst nach Prüfung)" : "")).join(", ");
+    /* Chasseral: Nordwest auf dem Kamm ist ohne Regel E kein Joran (v51, C.sysName) */
+    const kammNW = id => up.abk==="cha" && id==="joran";
+    const sysTxt = up.tl ? `Taubenlöchler (Nord/Nordost in der Bucht), Signal bei Talwind ${up.sec[0]}–${up.sec[1]}° ab ${up.hrs[0]} Uhr` : up.sys.map(id=>(kammNW(id) ? "Nordwest auf dem Kamm (Joran nur mit Regel E)" : (DIRS.find(x=>x.id===id)||{}).name) + (!up.extra && (up.extraSys||[]).includes(id) ? " (erst nach Prüfung)" : "")).join(", ");
     const trust = u.rel!==undefined ? (u.rel ? "verlässlich (Recall-Regel)" : "nicht verlässlich (Recall unter 0.85)")
       : u.trust==null ? "ungeprüft" : `geprüft, Peirce ${u.trust.toFixed(2)}`;
     const tag = u.off ? `<span class="sig off">Richtung abgewählt</span>` : old ? `<span class="sig off">veraltet</span>`
       : u.ok ? (!C.isTrusted({u, up}) ? `<span class="sig near">Signal, ${u.trust==null&&u.rel===undefined?"ungeprüft":"unzuverlässig"}</span>` : `<span class="sig on">Signal</span>`)
       : u.block && u.last && Math.round(u.mean30)>=u.ts ? `<span class="sig off">gesperrt: ${esc(u.block)}</span>` : u.near ? `<span class="sig near">fast</span>` : "";
     h += `<div class="row"><div class="nm"><b>${up.name}</b>${tag}<em>${esc(up.role)}. Zeigt ${esc(sysTxt)}. Schwelle ${u.ts} kn, ${trust}. ${hhmm(l.t)}</em></div>
-      <div class="val ${u.ok?"on":"off"}">${arrow(l.dir)} ${dn?dn.name:card(l.dir)} ${r0(l.mean)}<span class="dim"> / ${r0(l.gust)} kn</span></div></div>`;
+      <div class="val ${u.ok?"on":"off"}">${arrow(l.dir)} ${dn ? (kammNW(dn.id) && !nc.eOk ? "Nordwest" : dn.name) : card(l.dir)} ${r0(l.mean)}<span class="dim"> / ${r0(l.gust)} kn</span></div></div>`;
   });
   if(nc.e){
     const e = nc.e;

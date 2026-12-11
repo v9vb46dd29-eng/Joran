@@ -16,6 +16,7 @@ srv=http.server.ThreadingHTTPServer(("127.0.0.1",8765), functools.partial(Q, dir
 fails=[]
 # Lage von heute: Name in der Kopfzeile des Windbilds (seit v49 gibt es keine Lagen-Knöpfe mehr)
 LAGE={l["name"]:l["id"] for l in json.load(open(os.path.join(ROOT,"data","windbild.json"),encoding="utf8"))["lagen"]}
+LAGE["Nordwest auf dem Kamm"]="joran"   # v51: Joran-Lage ohne Joran-Zeichen
 def ok(name, cond, info=""):
     print(("ok   " if cond else "FEHL ")+name+("" if cond else " — "+str(info)))
     if not cond: fails.append(name)

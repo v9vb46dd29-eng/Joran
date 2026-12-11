@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Joran">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Joran · Wingfoil Bielersee</title>
-<link rel="stylesheet" href="app/app.css?v=50">
+<link rel="stylesheet" href="app/app.css?v=51">
 </head>
 <body>
 
@@ -30,7 +30,7 @@
 
 <div class="wrap">
 <div class="large">
-  <div><h1>Joran</h1><div class="sub">Wingfoil Bielersee · v50</div></div>
+  <div><h1>Joran</h1><div class="sub">Wingfoil Bielersee · v51</div></div>
   <div id="stamp">noch nicht geladen</div>
 </div>
 
@@ -91,7 +91,7 @@
 <p><b>Wann?</b> Angezeigt werden die Stunden, in denen mindestens die Hälfte der Modelle deine Schwelle erreicht. Gibt es keine, zählen Stunden mit einem einzelnen Modell («nur einzelne Modelle»).</p>
 <p><b>Am See jetzt.</b> Messwerte von Vingelz und Ipsach (meteoBase.ch), alle 10 Minuten. Ist deine Schwelle erreicht, werden Windzahl und Verlauf der Kachel blau. Im Tagesdiagramm stehen die Messwerte als Punkte.</p>
 <p><b>Stimmen die Modelle gerade?</b> Für heute vergleicht Joran das Mittel der letzten Stunde am See mit dem Mittel der Modelle für die laufende Stunde. Bei zwei Spots zählt der Mittelwert. Liegen Messung und Modelle 2 kn oder mehr auseinander, steht, ob du die Prognose für die nächsten Stunden eher höher oder tiefer lesen solltest.</p>
-<p><b>Wind kommt.</b> Messstationen in Anströmrichtung (SwissMetNet) zeigen den Wind oft 30 bis 90 Minuten früher. Eine Station meldet, wenn der Wind 30 Minuten lang aus der passenden Richtung kommt und stark genug ist. Dann steht «Wind kommt», egal was die Modelle sagen. Für Joran gilt zusätzlich eine eigene Regel in Cressier.</p>
+<p><b>Wind kommt.</b> Messstationen in Anströmrichtung (SwissMetNet) zeigen den Wind oft 30 bis 90 Minuten früher. Eine Station meldet, wenn der Wind 30 Minuten lang aus der passenden Richtung kommt und stark genug ist. Dann steht «Wind kommt», egal was die Modelle sagen. Für Joran gilt zusätzlich eine eigene Regel in Cressier. Nordwest auf dem Chasseral heisst ohne diese Regel «Nordwest auf dem Kamm»: Im Archiv seit Mitte Oktober kam danach am See meist West oder kein Wind, Joran nur einmal. War der See heute schon foilbar, zählen 30 Minuten nach dem Ende nur noch Signale, die danach eingesetzt haben.</p>
 <p><b>Heute.</b> Ab Beginn deines Zeitfensters zählen für heute nur noch die Stunden ab jetzt. Ist die erwartete Windzeit vorbei, steht, was erwartet war und was am See gemessen wurde. Der Push rechnet weiter mit dem ganzen Zeitfenster.</p>
 <p><b>Noch kein Wind.</b> Erwarten die Modelle ab «möglich» den Wind in der nächsten Stunde oder schon jetzt, am See weht aber weniger als deine Schwelle und keine Upwind-Station meldet etwas, steht «Noch kein Wind». Das gilt bis eine Stunde nach der erwarteten Windzeit. Die Stufe der Modelle steht darunter. Push bleibt gleich.</p>
 <p><b>Höhenwind.</b> Wind auf rund 1500 m nach dem Modell ICON-EU, gemittelt von 2 Stunden vor deinem Zeitfenster bis zu dessen Ende. Er kommt nur bis auf den See, wenn die Luft durchmischt ist, die Temperatur also mit der Höhe deutlich abnimmt. Ist die Luft stabil geschichtet, bleibt er oben. Ein Hinweis, er ändert die Bewertung nicht.</p>
@@ -111,22 +111,22 @@
 
 <!-- Rechenkern: Silos in der Reihenfolge ihrer Abhängigkeit, dann die Fassade. Oberfläche: Reihenfolge wie aufgeführt.
      Bei jeder Änderung die Version an allen Dateien und in der Kopfzeile gleich hochzählen (node eval/aufbau.cjs prüft das). -->
-<script src="core/konstanten.js?v=50"></script>
-<script src="core/helfer.js?v=50"></script>
-<script src="core/modell.js?v=50"></script>
-<script src="core/see.js?v=50"></script>
-<script src="core/prognose.js?v=50"></script>
-<script src="core/messung.js?v=50"></script>
-<script src="core/kalibrierung.js?v=50"></script>
-<script src="core/daten.js?v=50"></script>
-<script src="core/einstellungen.js?v=50"></script>
-<script src="core.js?v=50"></script>
-<script src="app/basis.js?v=50"></script>
-<script src="app/see.js?v=50"></script>
-<script src="app/live.js?v=50"></script>
-<script src="app/einstellungen.js?v=50"></script>
-<script src="app/push.js?v=50"></script>
-<script src="app/windbild.js?v=50"></script>
-<script src="app/start.js?v=50"></script>
+<script src="core/konstanten.js?v=51"></script>
+<script src="core/helfer.js?v=51"></script>
+<script src="core/modell.js?v=51"></script>
+<script src="core/see.js?v=51"></script>
+<script src="core/prognose.js?v=51"></script>
+<script src="core/messung.js?v=51"></script>
+<script src="core/kalibrierung.js?v=51"></script>
+<script src="core/daten.js?v=51"></script>
+<script src="core/einstellungen.js?v=51"></script>
+<script src="core.js?v=51"></script>
+<script src="app/basis.js?v=51"></script>
+<script src="app/see.js?v=51"></script>
+<script src="app/live.js?v=51"></script>
+<script src="app/einstellungen.js?v=51"></script>
+<script src="app/push.js?v=51"></script>
+<script src="app/windbild.js?v=51"></script>
+<script src="app/start.js?v=51"></script>
 </body>
 </html>

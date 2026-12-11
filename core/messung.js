@@ -7,7 +7,7 @@
   if(typeof module!=="undefined" && module.exports) module.exports = api; else (root.Joran = root.Joran || {}).messung = api;
 })(typeof self!=="undefined" ? self : this, function(dep){
 "use strict";
-const {UPWIND, TL, LAKE_LEVEL, FRONT, REGEL_E, JTYP, DEF} = dep("konstanten");
+const {UPWIND, TL, LAKE_LEVEL, FRONT, REGEL_E, JTYP, NACH_WIND_MIN, DEF} = dep("konstanten");
 const {r1, inArc, dirOf, over, localHour, dayOfDate} = dep("helfer");
 const {modelOf, CAL} = dep("modell");
 const {lakeStorm, seeStation} = dep("see");
@@ -168,6 +168,30 @@ function lageHint(nc, lake){
   return `Ipsach misst jetzt ${Math.round(diff)} kn mehr als Vingelz. Vom Hafen Vingelz lohnt sich das Rausfahren auch, wenn Vingelz wenig zeigt.`;
 }
 
+/* Nach dem Wind (v51, Entscheid Simon 11.12.2026): War der See heute schon foilbar und liegt das Ende dieses Zeitraums mehr
+   als NACH_WIND_MIN Minuten zurück, haben die Signale, die schon vor dem Ende standen (since ≤ ende), den Wind angekündigt.
+   In der Anzeige heissen sie nicht mehr «Wind kommt»; ein Signal, das danach neu einsetzt, zählt wieder. Nur Anzeige: Push
+   und Messung rechnen wie bisher. ende = windHeute(…).ende oder null, now = Zeitpunkt (Standard jetzt), warte = Minuten
+   (Standard NACH_WIND_MIN, nur für eval/nach-wind.cjs). Gibt zurück, was noch zählt ({eOk, trusted}), und die verbrauchten
+   Signale (alt: [{name, since}], Regel E als «Regel E Cressier») mit dem Ende des Winds (ende, nur wenn alt nicht leer ist). */
+function nachWind(nc, ende, now, warte){
+  if(ende && ((now||new Date()) - ende) <= (warte!=null ? warte : NACH_WIND_MIN)*60000) ende = null;
+  const neu = since => !ende || !since || since > ende;
+  const eOk = !!(nc && nc.eOk && neu(nc.e.since));
+  const trusted = nc ? nc.trusted.filter(x=>neu(x.u.since)) : [];
+  const alt = nc ? nc.trusted.filter(x=>!neu(x.u.since)).map(x=>({name:x.up.name, since:x.u.since})) : [];
+  if(nc && nc.eOk && !eOk) alt.unshift({name:"Regel E Cressier", since:nc.e.since});
+  return {eOk, trusted, alt, ende: alt.length ? ende : null};
+}
+/* Name des Windsystems eines Signals für die Anzeige (v51): Nordwest auf dem Chasseral heisst ohne Regel E «Nordwest auf dem
+   Kamm», nicht «Joran/NW». Im Archiv seit 15.10. folgte am See meist West oder kein Wind, Joran nur einmal, mit Regel E
+   (eval/ITERATIONEN.md, v50). Die
+   Kennung des Systems bleibt «joran», es rechnet nichts anders. s = Signal aus nowcast().sig, nc = nowcast(). */
+function sysName(s, nc){
+  const y = s && s.u && s.u.sys; if(!y) return "";
+  return s.up.abk==="cha" && y.id==="joran" && !(nc && nc.eOk) ? "Nordwest auf dem Kamm" : y.name;
+}
+
 /* Typ eines Joran-Tages aus Messwerten (Hinweis, nicht kalibriert). onset = Beginn am See, S = {abk: Zeilen mit t als Date}.
    «dyn» (Joran dynamique, Kaltfront): in den 6 h davor West/Südwest in Neuchâtel (≥ JTYP.sw kn, mind. 3 Werte) und dazu
      Druckanstieg in Neuchâtel ≥ JTYP.dp hPa oder Temperatursturz ≥ JTYP.dT °C in Cressier/Neuchâtel um den Beginn.
@@ -191,5 +215,5 @@ function joranType(onset, S){
 }
 
 return {frontCheck, fresh, ruleE, stTs, stTrust, stRel, stSecFn, inHrs, chaWest, upwindNow, isExtra, isTrusted,
-  lapseRate, nowcast, nochKeinWind, lageHint, joranType};
+  lapseRate, nowcast, nochKeinWind, lageHint, nachWind, sysName, joranType};
 });

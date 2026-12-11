@@ -1,6 +1,6 @@
 # Aufbau der App
 
-Stand v49 (9.12.2026). Joran kommt ohne Build und ohne Abhängigkeiten aus: GitHub Pages liefert die Dateien, wie sie im
+Stand v51 (11.12.2026). Joran kommt ohne Build und ohne Abhängigkeiten aus: GitHub Pages liefert die Dateien, wie sie im
 Repo liegen, die Action und die Auswertung laden denselben Rechenkern mit `require`.
 
 ## Wozu der Umbau
@@ -21,17 +21,17 @@ Reihenfolge ist die der Abhängigkeit: Ein Silo darf nur Silos brauchen, die wei
 
 | Silo | Aufgabe | braucht | Zeilen |
 |---|---|---|---|
-| `konstanten` | Spots, Seestationen (`LAKE` Vingelz und Ipsach, `LAKE_X` weitere, `LAKE_ALL`), Upwind-Stationen (auch Seestationen mit `see`), Windsysteme, Zeitfenster, Grenzwerte, Standard-Einstellungen | – | 115 |
+| `konstanten` | Spots, Seestationen (`LAKE` Vingelz und Ipsach, `LAKE_X` weitere, `LAKE_ALL`), Upwind-Stationen (auch Seestationen mit `see`), Windsysteme, Zeitfenster, Grenzwerte, Standard-Einstellungen, Wartezeit nach dem Wind (`NACH_WIND_MIN`) | – | 119 |
 | `helfer` | Runden, Richtungen, Zeit in Europe/Zurich | konstanten | 42 |
 | `modell` | Parameter des Prognosemodells (Modell v2, H3, H4, Lage-Faktor `LAGE`), `MODEL.active`, `LAGE.active` | – | 67 |
-| `see` | Seemessung auswerten: Lage jetzt, Sturm, Wahrheit eines Tages (nur `LAKE`), weitere Seestationen jetzt (`lakeXNow`), Seestation als Upwind-Reihe (`seeStation`) | konstanten, helfer | 113 |
+| `see` | Seemessung auswerten: Lage jetzt, Sturm, Wahrheit eines Tages (nur `LAKE`), weitere Seestationen jetzt (`lakeXNow`), Seestation als Upwind-Reihe (`seeStation`), Wind von heute bis wann (`windHeute`) | konstanten, helfer | 136 |
 | `prognose` | Modellprognose auswerten: Stufe, Anzeichen für Joran, Höhenwind, Lage des Tages (`lageTag`), Restprognose für heute (`opt.ab`) | konstanten, helfer, modell | 163 |
-| `messung` | Live-Signal: Upwind-Regel, Regel E, Böenfront, Kopplung, `nowcast`, `nochKeinWind` | konstanten, helfer, modell, see | 195 |
+| `messung` | Live-Signal: Upwind-Regel, Regel E, Böenfront, Kopplung, `nowcast`, `nochKeinWind`, Signale nach dem Wind (`nachWind`), Name des Signals (`sysName`) | konstanten, helfer, modell, see | 218 |
 | `kalibrierung` | Parameter aus der Vergangenheit bestimmen: Modell v2 (`fitModel`) und Schwelle je Station (`calibrateStation`), beide nur für `eval/` und inaktiv bis zur Prüfung am 28.12.2026 | alle oben | 178 |
 | `daten` | Alles, was ins Netz geht (Open-Meteo, SwissMetNet, meteoBase, `data/windbild.json`); `ortszeit` stellt die Zeit der Open-Meteo-Reihen richtig | konstanten, see | 243 |
 | `einstellungen` | Push-Einstellungen prüfen (`users/simon.json`) | konstanten, helfer | 38 |
 
-`core.js` ist nur noch die Fassade. Sie führt die 103 öffentlichen Namen auf (75 Funktionen, 28 Konstanten) und fasst sie zu einem Objekt zusammen
+`core.js` ist nur noch die Fassade. Sie führt die 107 öffentlichen Namen auf (78 Funktionen, 29 Konstanten) und fasst sie zu einem Objekt zusammen
 (`JoranCore` im Browser, `require("./core.js")` in Node). `push/`, `eval/` und die Oberfläche kennen nur die Fassade.
 Für sie hat sich nichts geändert.
 
@@ -65,7 +65,7 @@ also Ordnung und keine Mauer: Eine Datei kann auf Funktionen einer anderen zugre
 2. Nur `daten` geht ins Netz. Der Rechenkern kennt weder Seite noch Browser-Speicher.
 3. Action, Auswertung und Oberfläche brauchen nur die Fassade, nie ein Silo direkt.
 4. `index.html` lädt die Silos in der Reihenfolge der Fassade, danach `core.js`, danach `app/`, `start.js` zuletzt.
-5. Alle Dateien und die Kopfzeile tragen dieselbe Version (`?v=50`, «v50»). Bei jeder Änderung an allen Stellen
+5. Alle Dateien und die Kopfzeile tragen dieselbe Version (`?v=51`, «v51»). Bei jeder Änderung an allen Stellen
    gleich hochzählen, sonst mischt der Browser alte und neue Dateien.
 6. Nur `app/push.js` spricht mit der GitHub-API. Wetterdaten holt die Oberfläche nur über den Rechenkern.
 7. `MODEL.active` und `LAGE.active` sind `false`, bis Simon eine Aktivierung mergt.
