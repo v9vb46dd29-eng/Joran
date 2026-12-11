@@ -1241,3 +1241,33 @@ den Namen «Joran» und das Joran-Bild im Windbild, Signal in der Signalzeile, A
 **Was die Messung nicht zeigen kann:** Regel E feuert vor allem April bis September; das Archiv deckt nur Herbst und
 Winter ab. Bei rund 36 Abenden je Jahr liegen im Sommer 2027 genug Fälle vor. Wiederholen mit `node eval/regel-e.cjs` und
 `node eval/wind-kommt.cjs --T 12` sowie `--T 14` (vorgemerkt in `eval/IDEEN.md`).
+
+## Signalsuche (11.12.2026): neuer Messbefehl, erster Lauf
+
+Simon, 11.12.: «Für mich ist es [Regel E] eines der möglichen Signale. Es gibt bestimmt noch weitere, und diese will ich
+im Verlauf der nächsten Monate herausfinden und die Prognose kontinuierlich verbessern.»
+
+**Neu:** `eval/signalsuche.cjs`. Kandidat = Station × Sektor × Schwelle, Signal in der Form der App, Ankündigung gegen die
+foilbaren Zeiträume am See. Aufteilung und Regeln vor dem ersten Lauf festgelegt (Kopf des Skripts): Suchteil
+16.10.–30.11. ohne Holdout aus `eval/split.json`, Prüfteil ab 1.12.; Kandidat mit mindestens 5 Ankündigungen an
+3 Tagen, mindestens 50 % Treffer (Wind innert 90 min), höchstens 25 % ohne Wind am Tag, Vorlauf der Treffer mindestens
+30 min. Die Funktion für die foilbaren Zeiträume liegt jetzt in `eval/measure.cjs` (`phasen`) und wird von
+`eval/wind-kommt.cjs` mitbenutzt; dessen Ausgabe ist vor und nach dem Umzug identisch (`--T 12 --bis 2026-12-10`).
+
+**Erster Lauf** (Fenster Tag, Simons Einstellungen, Stand Archiv 10.12.):
+
+| | 12 kn | 14 kn |
+|---|---|---|
+| Suchteil | 41 Tage, 21 foilbar | 41 Tage, 14 foilbar |
+| Prüfteil (1.–10.12.) | 10 Tage, 2 foilbar | 10 Tage, 2 foilbar |
+| Zufall (Wind innert 90 min nach einem beliebigen Schritt) | 6 % | 4 % |
+| Kandidaten, die im Suchteil bestehen | 1 von 768: Grenchen O ≥ 12 kn (6 Ank./4 Tage, 67 %, Vorlauf 39 min) | 2 von 768: Bullet SW ≥ 10 kn (6/5, 83 %), Payerne SW ≥ 10 kn (5/4, 80 %) |
+| im Prüfteil bestätigt | 0 (zu wenige Ankündigungen) | 0 (zu wenige Ankündigungen) |
+| Regel E | keine Ankündigung | keine Ankündigung |
+
+**Befund:** Kein Signal dieser Form kündigt die Mehrheit der foilbaren Tage an: Höchstens 4 von 21 ersten foilbaren
+Zeiträumen hatten 30–90 min vorher ein Signal. Viele Kandidaten treffen (SW-Stationen, 50–60 %), aber meist unter
+30 min vor dem Wind: Sie zeigen, dass der Wind da ist, kündigen ihn aber nicht an. Chasseral SW und W treffen 7–25 %
+bei 40–80 % ohne Wind am Tag; das bestätigt v52.
+
+**Entscheid:** Nichts an der App geändert. Kandidaten in `eval/IDEEN.md`; Lauf monatlich wiederholen.

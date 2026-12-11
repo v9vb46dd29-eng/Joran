@@ -30,20 +30,8 @@ if(!S.cha || !S.crm){ console.error("Cache fehlt: zuerst node eval/measure.cjs -
 
 const lastIdx = (rows, t) => { let lo = 0, hi = rows.length-1, k = -1; while(lo<=hi){ const m = (lo+hi)>>1; if(rows[m].t<=t){ k = m; lo = m+1; } else hi = m-1; } return k; };
 const lag = M.VERZUG*60000;
-function phasen(lkD, day){
-  const out = [], span = St.minH*3600e3, need = St.minH*6*C.LAKE_COVER;
-  C.LAKE.forEach(L=>{ if(!St.spots[L.id]) return;
-    const rows = C.lakeRows(lkD, L.id).filter(r=>r.mean!=null && C.dayOfDate(r.t)===day);
-    let a = -1;
-    const fertig = b => { if(a<0) return; if(rows[b].t-rows[a].t+10*60000>=span && b-a+1>=need) out.push({id:L.id, onset:rows[a].t, ende:rows[b].t}); };
-    rows.forEach((r,i)=>{ if(!C.over(r.mean, St)){ fertig(i-1); a = -1; return; }
-      if(a>=0 && r.t-rows[i-1].t>20*60000){ fertig(i-1); a = i; return; } if(a<0) a = i; });
-    fertig(rows.length-1); });
-  /* überlappende Zeiträume (Vingelz und Ipsach) zu einem zusammenfassen */
-  out.sort((x,y)=>x.onset-y.onset);
-  const z = []; out.forEach(p=>{ const l = z[z.length-1]; if(l && p.onset<=l.ende){ if(p.ende>l.ende) l.ende = p.ende; l.id += "+"+p.id; } else z.push(Object.assign({}, p)); });
-  return z;
-}
+/* foilbare Zeiträume am See: eval/measure.cjs (phasen), gemeinsam mit eval/signalsuche.cjs */
+const phasen = (lkD, day) => M.phasen(lkD, day, St);
 
 const days = Object.keys(per).sort().filter(d=>d>="2026-10-16" && d<=BIS);
 const wk = [];     /* Schritte mit «Wind kommt»: {day, t, age (min), abk, bis (min bis Beginn) oder null} */
