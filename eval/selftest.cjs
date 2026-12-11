@@ -171,5 +171,24 @@ ok("Zu wenige Ereignistage → vorläufig", /VORLÄUFIG/.test(R.verdict));
   ok("sysName: West bleibt West", C.sysName({up:{abk:"pay"}, u:{sys:C.DIRS.find(y=>y.id==="w")}}, {eOk:true})==="West/SW");
 }
 
+/* Modellläufe sichern (push/laeufe.cjs): Antwort prüfen, fällige Läufe, sortierte Ausgabe */
+{
+  const LF = require("../push/laeufe.cjs");
+  const spot = (t0, n) => ({hourly:{time:Array.from({length:n}, (_, i)=>`2026-11-15T${String(6+i).padStart(2,"0")}:00`),
+    wind_speed_10m:Array.from({length:n}, ()=>10.04), wind_direction_10m:Array.from({length:n}, ()=>225.4), wind_gusts_10m:Array.from({length:n}, ()=>15)}});
+  const gut = [0,1,2].map(()=>spot("06", LF.STUNDEN));
+  const v = LF.verdichte(gut, "2026-11-15", "06");
+  ok("Läufe: Antwort wird verdichtet (kn auf 0.1, Grad ganz)", v.vin && v.vin.ws[0]===10 && v.vin.wd[0]===225 && v.mit && v.mit.ws.length===LF.STUNDEN);
+  const wirft = f => { try{ f(); return false; }catch(e){ return true; } };
+  ok("Läufe: falscher Lauf, fehlende Spots und Fehlermeldung werden abgewiesen",
+    wirft(()=>LF.verdichte(gut, "2026-11-15", "09")) && wirft(()=>LF.verdichte(gut.slice(0,2), "2026-11-15", "06")) && wirft(()=>LF.verdichte({error:true, reason:"x"}, "2026-11-15", "06")));
+  const f = LF.faellig("2026-11-15", Date.parse("2026-11-15T12:30:00Z"));
+  ok("Läufe: fällig sind nur reife Läufe, jüngste zuerst, CH2 nur alle 6 h",
+    f.length===11 && f[0].hh==="06" && f.every(x=>Date.parse(`${x.day}T${x.hh}:00:00Z`)+6*3600e3<=Date.parse("2026-11-15T12:30:00Z"))
+    && f.filter(x=>x.m==="meteoswiss_icon_ch2").length===2);
+  const s1 = JSON.parse(LF.serialisiere({day:"2026-11-15", runs:{b:{"09":1, "03":2}, a:{"00":3}}, fehlt:{}}));
+  ok("Läufe: Ausgabe ist sortiert", Object.keys(s1.runs).join()==="a,b" && Object.keys(s1.runs.b).join()==="03,09");
+}
+
 console.log(fail ? `\n${fail} Test(s) fehlgeschlagen` : "\nAlle Tests bestanden");
 process.exitCode = fail ? 1 : 0;
