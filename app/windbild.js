@@ -609,8 +609,8 @@ function eckeText(){
   if(ST.h>0 || !chaEcke()) return "";
   const c = station("cha"); return c ? `Chasseral ${r0(c.kn)} kn ${card(c.dir)}` : "";
 }
-/* Weitere Seestationen (Biel Hafen, Mörigen, Twann, Erlach …) ohne frischen Wert: Die Action holt sie nur von 6 bis etwa 21:40 Uhr
-   (joran-push.yml), danach fallen ihre Punkte weg. Hat keine von ihnen einen Wert der letzten halben Stunde, nennt die Zeile unten
+/* Weitere Seestationen (Biel Hafen, Mörigen, Twann, Erlach …) ohne frischen Wert: Abgerufen werden sie nur tagsüber
+   (Worker proxy/wrangler.toml alle 10 Minuten von 4 bis 20 Uhr UTC: bis etwa 21:50, im Sommer 22:50), danach fallen ihre Punkte weg. Hat keine von ihnen einen Wert der letzten halben Stunde, nennt die Zeile unten
    die letzte Messung («weitere Seestationen bis 21:50»), damit die Punkte nicht stumm verschwinden (v59, Simon 11.12.). Fällt nur
    eine aus (Wingreis), bleibt es still: Dann liefern die anderen. Ergebnis: Uhrzeit der letzten Messung oder "" */
 function seeAlt(){

@@ -1472,13 +1472,14 @@ rot): Die Abendlage neben der Lage vom See zeigt die App erst ab 8 Uhr. Behoben 
 
 ## v59 (11.12.2026): Hinweis, wenn die weiteren Seestationen ruhen; Browsertest ohne Tageszeit
 
-Simon (Screenshot 22:30, Ausschnitt See): «Warum wird der Wind nicht mehr in der Karte angezeigt?» Ursache: Die Action holt
-Biel Hafen, Mörigen, Twann und Erlach nur von 6 bis etwa 21:40 Uhr (`7,37 4-19 * * *` UTC). Die Karte zeigt nur Werte bis
+Simon (Screenshot 22:30, Ausschnitt See): «Warum wird der Wind nicht mehr in der Karte angezeigt?» Ursache: Biel Hafen,
+Mörigen, Twann und Erlach werden nur tagsüber abgerufen: Worker `*/10 4-20 * * *` UTC (`proxy/wrangler.toml`), Ersatz
+Action `7,37 4-19 * * *`; letzter Abruf etwa 21:50 Uhr, im Sommer 22:50 Uhr. Die Karte zeigt nur Werte bis
 35 Minuten alt; danach fallen die Punkte weg, ohne dass die Karte sagt, warum. Simon: «Das ist hilfreich fürs Verständnis.»
 
 | Was | Jetzt |
 |---|---|
-| Punkte der Seestationen fehlen nach 21:40 ohne Erklärung | Zeile unten: «Stand 22:32 · nur Messwerte · weitere Seestationen bis 21:47» (letzte Messung; stammt sie von gestern, steht «gestern» davor) |
+| Punkte der Seestationen fehlen nach etwa 21:50 ohne Erklärung | Zeile unten: «Stand 22:32 · nur Messwerte · weitere Seestationen bis 21:47» (letzte Messung; stammt sie von gestern, steht «gestern» davor) |
 | Hinweis bei einer einzelnen ausgefallenen Station | kein Hinweis: Er erscheint nur, wenn keine der weiteren Seestationen frisch ist und mindestens eine Daten hat |
 | Hinweis in der Region und auf dem Regler (Prognose) | kein Hinweis: Die Region zeigt die Seestationen ohnehin nicht, der Regler zeigt eine andere Stunde |
 | zweizeiliger Hinweis neben «Ganze Karte» | Zeile umbricht vor dem Knopf; Beschriftungen halten unten mehr Abstand, solange der Hinweis steht |
