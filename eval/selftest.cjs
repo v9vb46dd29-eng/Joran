@@ -226,15 +226,25 @@ ok("Zu wenige Ereignistage → vorläufig", /VORLÄUFIG/.test(R.verdict));
   ok("Kurzfrist: Prognose je Stunde ab der vollen Stunde, nur im Zeitfenster, höchstens 6 Stunden",
     k && k.t0===t0 && k.stunden.length===6 && k.stunden[0].hour===C.localHour(new Date(t0)) && k.stunden.every(x=>x.p>0 && x.p<1)
     && C.kfJetzt(models, lk, Object.assign(C.merge(null), {T:12}), lern, 9, 15, new Date(now)).stunden.length===2
-    && C.kfJetzt(models, lk, Object.assign(C.merge(null), {T:14}), lern, 9, 21, new Date(now))===null);
+    && C.kfJetzt(models, lk, Object.assign(C.merge(null), {T:14}), lern, 9, 21, new Date(now))===null
+    && C.kfJetzt(models, null, Object.assign(C.merge(null), {T:12}), lern, 9, 21, new Date(now)).fehlt==="Seemessung"
+    && C.kfJetzt(Object.fromEntries(Object.keys(models).slice(0,3).map(mm=>[mm, models[mm]])), lk, Object.assign(C.merge(null), {T:12}), lern, 9, 21, new Date(now)).stunden.length===0);
   const LL = require("./lernlauf.cjs"), neu = a => ({aktiv:a, grund:"g", T:{"12":{aktiv:!!a}, "14":{aktiv:false}}});
   ok("Lernlauf: Push nur, wenn sich ändert, was aktiv ist",
     LL.meldung({aktiv:null}, neu(null))===null && LL.meldung(null, neu(null))===null && /eingeschaltet/.test(LL.meldung({aktiv:null}, neu("K1")).titel)
     && /ausgeschaltet/.test(LL.meldung({aktiv:"K1"}, neu(null)).titel) && /K1 → K1b/.test(LL.meldung({aktiv:"K1"}, neu("K1b")).titel)
-    && /bei 12 kn/.test(LL.meldung({aktiv:null}, neu("K1")).text));
+    && /bei 12 kn/.test(LL.meldung({aktiv:null}, neu("K1")).text)
+    && /anderen Schwellen/.test(LL.meldung({aktiv:"K1", T:{"12":{aktiv:true}, "14":{aktiv:false}}}, {aktiv:"K1", grund:"g", T:{"12":{aktiv:true}, "14":{aktiv:true}}}).titel)
+    && LL.meldung({aktiv:"K1", T:{"12":{aktiv:true}, "14":{aktiv:true}}}, {aktiv:"K1", grund:"g", T:{"12":{aktiv:true}, "14":{aktiv:true}}})===null);
   ok("Lernlauf: Grund ohne Testwoche sagt, warum (noch nicht lernbar oder Start der Variante)",
     /noch keine Testwoche/.test(LL.fehlt({test:0, ab:null, gruppen:{}}, null, "2026-12-10")[0]) && /ab der Woche vom 2026-12-14/.test(LL.fehlt({test:0, ab:"2026-12-14", gruppen:{}}, null, "2026-12-10")[0])
     && /noch keine Testwoche/.test(LL.fehlt({test:0, ab:"2026-12-14", gruppen:{}}, null, "2027-01-31")[0]));
+  const gr = (skill, iv, mitte) => ({test:1, gruppen:{"1–3 h":{faelle:500, tage:12, foilbar:50, skill, bestesModell:"AROME", d20:{iv}, mitte,
+    regeln:{r1:true, r2:false, r3:!mitte, r4:true}}}});
+  ok("Lernlauf: 20 % nur als Punktwert reicht nicht (noch nicht gesichert), Mitte zu vorsichtig wird benannt",
+    /25 % besser als AROME, nötig 20 % gesichert, noch nicht gesichert/.test(LL.fehlt(gr(0.25, [-0.01, 0.002], null), {test:1, r5:true})[0])
+    && !/noch nicht gesichert/.test(LL.fehlt(gr(0.11, [-0.005, 0.013], null), {test:1, r5:true})[0])
+    && /Mitte: Prognose 60 %, beobachtet 95 %/.test(LL.fehlt(gr(0.25, [-0.01, 0.002], {n:30, p:0.6, o:0.95}), {test:1, r5:true})[0]));
 }
 
 console.log(fail ? `\n${fail} Test(s) fehlgeschlagen` : "\nAlle Tests bestanden");

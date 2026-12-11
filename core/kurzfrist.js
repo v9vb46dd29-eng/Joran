@@ -103,11 +103,13 @@ function kfAktiv(lern, St){
 /* Wahrscheinlichkeit je Stunde für die nächsten 6 Stunden, wie in der Messung nachgespielt: Stand t0 = volle Stunde,
    Seemessung bis t0 mit Lieferverzug, Modelle mit ihrer jüngsten Prognose. models: wie fetchModel sie liefert
    ({modell: [{id, h:{ws, wd}, idx}]}, Zeit in Ortszeit), lk: Seemessung (mergeLake). Nur Zielstunden im Zeitfenster
-   [h0, h1). Gibt null zurück, wenn die Prognose nicht aktiv ist oder Daten fehlen. */
+   [h0, h1). Gibt null zurück, wenn die Prognose nicht aktiv ist; fehlen Daten, ist stunden leer und fehlt nennt, was. */
 function kfJetzt(models, lk, St, lern, h0, h1, now){
-  const e = kfAktiv(lern, St); if(!e || !models || !lk || !lk.st) return null;
+  const e = kfAktiv(lern, St); if(!e) return null;
+  if(!lk || !lk.st) return {t0:null, stunden:[], fehlt:"Seemessung"};
+  if(!models) return {t0:null, stunden:[], fehlt:"Modelle"};
   const par = e.par[lern.aktiv], satz = lern.varianten[lern.aktiv].satz, see = LAKE.filter(L=>St.spots[L.id] && lk.st[L.id]).map(L=>L.id);
-  if(!see.length) return null;
+  if(!see.length) return {t0:null, stunden:[], fehlt:"Seemessung"};
   const reihen = {}; see.forEach(id=>{ reihen[id] = (lk.st[id].rows||[]).filter(r=>r.mean!=null).map(r=>({t:ms(r.t), v:r.mean})).sort((a,b)=>a.t-b.t); });
   const t0 = Math.floor(ms(now||new Date())/3600e3)*3600e3, lag = KF.SEE_VERZUG*60000;
   const vor = kfSeeStunde(reihen, t0-3600e3-lag, St), vor2 = kfSeeStunde(reihen, t0-7200e3-lag, St);

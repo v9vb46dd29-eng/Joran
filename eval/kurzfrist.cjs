@@ -32,10 +32,14 @@
      R1 Fallzahl: mindestens 10 Tage mit foilbaren Zielstunden und mindestens 40 foilbare Zielstunden.
      R2 Deutlich besser als die Modelle: ΔBrier gegen «Modelle» und gegen das beste Einzelmodell < 0, obere
         Intervallgrenze < 0, und der Brier-Score mindestens 20 % kleiner als der des besten Einzelmodells
-        (1 − B_Variante / B_bestes ≥ 0.20). Die 20 % hat Simon am 11.12.2026 nach der ersten Messung festgelegt
-        («die Meteo-Modelle sollen lokal deutlich übertroffen werden»); sie verschärft die Regel, lockert nichts.
+        (1 − B_Variante / B_bestes ≥ 0.20), und auch diese 20 % gesichert: obere Intervallgrenze von
+        B_Variante − 0.8 · B_bestes < 0 (eigene Ziehungen, Startwert fest). Die 20 % hat Simon am 11.12.2026 nach der
+        ersten Messung festgelegt («die Meteo-Modelle sollen lokal deutlich übertroffen werden»), dass sie gesichert sein
+        müssen am selben Tag nach dem Hinweis des Reviewers. Beides verschärft die Regel, nichts ist gelockert.
      R3 Verlässlich: In jeder Klasse (0–0.1, 0.1–0.3, 0.3–0.5, 0.5–0.7, 0.7–0.9, 0.9–1) mit mindestens 20 Prognosen weicht
-        die beobachtete Häufigkeit höchstens 0.15 von der mittleren Prognose ab.
+        die beobachtete Häufigkeit höchstens 0.15 von der mittleren Prognose ab. Zusätzlich der ganze mittlere Bereich
+        0.1–0.9 zusammen, ab 20 Prognosen, ebenfalls höchstens 0.15 (Simon, 11.12.2026, nach dem Hinweis des Reviewers:
+        sonst fällt eine zu vorsichtige Prognose nicht auf, wenn jede Klasse für sich zu klein ist).
      R4 Verpasst nicht mehr: Bei Alarm ab P ≥ 0.3 erfasst die Variante mindestens so viele foilbare Zielstunden wie das
         beste Einzelmodell (Simon: ein verpasster Abend wiegt schwerer als ein Fehlalarm).
      R5 Kontrolle (Messung mit T 14): ΔBrier gegen «Modelle» ≤ 0 (Punktwert) in beiden Gruppen. Diese Messung weist R5
@@ -149,9 +153,12 @@ const endfit = (F, v) => C.kfFit(F.map(f=>f.xs[v.satz]), F.map(f=>f.y), v.lambda
 
 /* ---- Masse ---- */
 const brier = (F, g) => F.length ? F.reduce((s,f)=>s+(g(f)-f.y)**2, 0)/F.length : null;
-let seed = SEED; const zufall = () => { seed = (seed*1103515245+12345) % 2147483648; return seed/2147483648; };
-function intervall(F, g1, g2){
-  const perTag = {}; F.forEach(f=>(perTag[f.day] || (perTag[f.day] = [])).push((g1(f)-f.y)**2-(g2(f)-f.y)**2));
+let seed = SEED; const zufallStd = () => { seed = (seed*1103515245+12345) % 2147483648; return seed/2147483648; };
+/* Für das 20-%-Intervall eigene Ziehungen, damit die übrigen Intervalle dieselben bleiben */
+let seed20 = SEED+20; const zufall20 = () => { seed20 = (seed20*1103515245+12345) % 2147483648; return seed20/2147483648; };
+function intervall(F, g1, g2, k, rnd){
+  k = k==null ? 1 : k; const zufall = rnd || (()=>zufallStd());
+  const perTag = {}; F.forEach(f=>(perTag[f.day] || (perTag[f.day] = [])).push((g1(f)-f.y)**2-k*(g2(f)-f.y)**2));
   const T2 = Object.values(perTag); if(!T2.length) return [null, null];
   const ds = [];
   for(let b=0;b<ZIEHUNGEN;b++){ let s = 0, n = 0; for(let i=0;i<T2.length;i++){ const x = T2[Math.floor(zufall()*T2.length)]; x.forEach(v=>{ s += v; }); n += x.length; } ds.push(s/n); }
@@ -169,17 +176,18 @@ function bewerte(TEST, v, T){
     const roh = MODELLE.map(m=>({m, b:brier(F, f=>f.roh[m])})).sort((x,y)=>x.b-y.b)[0];
     const bK = brier(F, g), bM = brier(F, f=>f.modelle), bP = brier(F, f=>f.pers);
     const iM = intervall(F, g, f=>f.modelle), iR = intervall(F, g, f=>f.roh[roh.m]);
-    const skill = roh.b>0 ? 1-bK/roh.b : null;
+    const skill = roh.b>0 ? 1-bK/roh.b : null, i20 = intervall(F, g, f=>f.roh[roh.m], 1-REGEL.skill, zufall20);
     const r1 = nTagePos(F)>=REGEL.tage && nPos(F)>=REGEL.stunden;
-    const r2 = bK-bM<0 && bK-roh.b<0 && iM[1]!=null && iM[1]<0 && iR[1]<0 && skill!=null && skill>=REGEL.skill;
+    const r2 = bK-bM<0 && bK-roh.b<0 && iM[1]!=null && iM[1]<0 && iR[1]<0 && skill!=null && skill>=REGEL.skill && i20[1]!=null && i20[1]<0;
     const kl = []; for(let i=0;i<KLASSEN.length-1;i++){ const G = F.filter(f=>g(f)>=KLASSEN[i] && g(f)<KLASSEN[i+1]);
       if(G.length) kl.push({von:KLASSEN[i], n:G.length, p:G.reduce((s,f)=>s+g(f),0)/G.length, o:G.reduce((s,f)=>s+f.y,0)/G.length}); }
-    const r3 = kl.filter(k=>k.n>=REGEL.klasse).every(k=>Math.abs(k.p-k.o)<=REGEL.abw);
+    const MI = F.filter(f=>g(f)>=0.1 && g(f)<0.9), mitte = MI.length ? {n:MI.length, p:MI.reduce((s,f)=>s+g(f),0)/MI.length, o:MI.reduce((s,f)=>s+f.y,0)/MI.length} : null;
+    const r3 = kl.filter(k=>k.n>=REGEL.klasse).every(k=>Math.abs(k.p-k.o)<=REGEL.abw) && !(mitte && mitte.n>=REGEL.klasse && Math.abs(mitte.p-mitte.o)>REGEL.abw);
     const erfK = F.filter(f=>f.y===1 && g(f)>=ALARM).length, erfR = F.filter(f=>f.y===1 && f.roh[roh.m]===1).length;
     const faK = F.filter(f=>f.y===0 && g(f)>=ALARM).length, faR = F.filter(f=>f.y===0 && f.roh[roh.m]===1).length;
     const r4 = erfK>=erfR, r5 = bK-bM<=0;
     gruppen[name] = {faelle:F.length, foilbar:nPos(F), tage:nTagePos(F), brier:{[v.name]:bK, Modelle:bM, Persistenz:bP, bestesModell:roh.b},
-      bestesModell:KURZ[roh.m], skill, dModelle:{wert:bK-bM, iv:iM}, dBestes:{wert:bK-roh.b, iv:iR}, klassen:kl,
+      bestesModell:KURZ[roh.m], skill, dModelle:{wert:bK-bM, iv:iM}, dBestes:{wert:bK-roh.b, iv:iR}, d20:{wert:bK-(1-REGEL.skill)*roh.b, iv:i20}, klassen:kl, mitte,
       erfasst:{[v.name]:erfK, bestes:erfR}, fehlalarm:{[v.name]:faK, bestes:faR}, regeln:{r1, r2, r3, r4, r5}};
   });
   const G = Object.values(gruppen);
@@ -189,7 +197,7 @@ function bewerte(TEST, v, T){
 
 /* Ganze Messung bei Schwelle T bis Tag bis */
 function messung(T, bis){
-  seed = SEED;
+  seed = SEED; seed20 = SEED+20;
   const D = ladeDaten();
   if(D.fehlt.length) return {T, bis, fehler:"Modellläufe fehlen: "+D.fehlt.map(m=>KURZ[m]).join(", ")};
   const {St, SEE, F, tage} = faelle(T, bis), {TEST, ersteTestwoche} = vorwaerts(F);
@@ -241,8 +249,8 @@ if(require.main===module){
     GRUPPEN.forEach(([name])=>{ const g = V.gruppen[name]; if(!g.faelle){ console.log(`${name}: keine Fälle`); return; }
       console.log(`${name}: ${g.faelle} Fälle, ${g.foilbar} foilbare Zielstunden an ${g.tage} Tagen`);
       console.log(`  Brier ${v.name} ${f3(g.brier[v.name])} · Modelle ${f3(g.brier.Modelle)} · bestes Einzelmodell ${g.bestesModell} ${f3(g.brier.bestesModell)} · Persistenz ${f3(g.brier.Persistenz)}`);
-      console.log(`  ΔBrier ${v.name} − Modelle ${f3(g.dModelle.wert)} [${f3(g.dModelle.iv[0])}, ${f3(g.dModelle.iv[1])}] · ${v.name} − ${g.bestesModell} ${f3(g.dBestes.wert)} [${f3(g.dBestes.iv[0])}, ${f3(g.dBestes.iv[1])}] · besser als ${g.bestesModell}: ${pct(g.skill)} (nötig ${pct(REGEL.skill)})`);
-      console.log(`  Verlässlichkeit: ${g.klassen.map(k=>`${k.von.toFixed(1)}+ n ${k.n}: P ${k.p.toFixed(2)} / beob. ${k.o.toFixed(2)}`).join(" · ")}`);
+      console.log(`  ΔBrier ${v.name} − Modelle ${f3(g.dModelle.wert)} [${f3(g.dModelle.iv[0])}, ${f3(g.dModelle.iv[1])}] · ${v.name} − ${g.bestesModell} ${f3(g.dBestes.wert)} [${f3(g.dBestes.iv[0])}, ${f3(g.dBestes.iv[1])}] · besser als ${g.bestesModell}: ${pct(g.skill)} (nötig ${pct(REGEL.skill)} gesichert: ${v.name} − 0.8 · ${g.bestesModell} ${f3(g.d20.wert)} [${f3(g.d20.iv[0])}, ${f3(g.d20.iv[1])}])`);
+      console.log(`  Verlässlichkeit: ${g.klassen.map(k=>`${k.von.toFixed(1)}+ n ${k.n}: P ${k.p.toFixed(2)} / beob. ${k.o.toFixed(2)}`).join(" · ")}${g.mitte ? ` · Mitte 0.1–0.9 n ${g.mitte.n}: P ${g.mitte.p.toFixed(2)} / beob. ${g.mitte.o.toFixed(2)}` : ""}`);
       console.log(`  Alarm ab P ≥ ${ALARM}: ${v.name} erfasst ${g.erfasst[v.name]} von ${g.foilbar} foilbaren Stunden, ${g.fehlalarm[v.name]} Fehlalarme · ${g.bestesModell} ≥ T: ${g.erfasst.bestes}, ${g.fehlalarm.bestes} Fehlalarme`);
       const r = g.regeln;
       console.log(`  R1 Fallzahl ${r.r1?"ja":"nein"} · R2 deutlich besser ${r.r2?"ja":"nein"} · R3 verlässlich ${r.r3?"ja":"nein"} · R4 verpasst nicht mehr ${r.r4?"ja":"nein"} · R5 (bei 14 kn massgebend) ${r.r5?"ja":"nein"}`); });

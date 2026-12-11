@@ -34,17 +34,19 @@ function fehlt(V, V14, bis){
     const r = x.regeln, f = [];
     if(!x.faelle){ out.push(`${g}: noch keine Fälle`); return; }
     if(!r.r1) f.push(`Fallzahl (${[x.tage<10 ? `${x.tage} von 10 Tagen mit Wind` : "", x.foilbar<40 ? `${x.foilbar} von 40 foilbaren Stunden` : ""].filter(Boolean).join(", ")})`);
-    if(!r.r2) f.push(`deutlich besser (${pct(x.skill)} besser als ${x.bestesModell}, nötig 20 %${x.dBestes && x.dBestes.iv[1]!=null && x.dBestes.iv[1]>=0 ? ", nicht gesichert" : ""})`);
-    if(!r.r3) f.push("verlässlich");
+    if(!r.r2) f.push(`deutlich besser (${pct(x.skill)} besser als ${x.bestesModell}, nötig 20 % gesichert${x.d20 && x.d20.iv[1]!=null && x.d20.iv[1]>=0 && x.skill>=0.2 ? ", noch nicht gesichert" : ""})`);
+    if(!r.r3) f.push(x.mitte && x.mitte.n>=20 && Math.abs(x.mitte.p-x.mitte.o)>0.15 ? `verlässlich (Mitte: Prognose ${pct(x.mitte.p)}, beobachtet ${pct(x.mitte.o)})` : "verlässlich");
     if(!r.r4) f.push("verpasst nicht mehr");
     if(f.length) out.push(`${g}: ${f.join(", ")}`);
   });
   if(V14 && V14.test && !V14.r5) out.push("14 kn: schlechter als die Modelle");
+  if(V14 && !V14.test) out.push("14 kn: noch keine Testwoche, R5 nicht prüfbar");
   return out;
 }
 const kurz = V => Object.fromEntries(Object.entries(V.gruppen).map(([g, x])=>[g, x.faelle ? {faelle:x.faelle, foilbar:x.foilbar, tage:x.tage,
   brier:r4(x.brier[V.name]), modelle:r4(x.brier.Modelle), bestes:x.bestesModell, brierBestes:r4(x.brier.bestesModell), skill:r4(x.skill),
-  dBestes:[r4(x.dBestes.wert), r4(x.dBestes.iv[0]), r4(x.dBestes.iv[1])], regeln:x.regeln} : {faelle:0}]));
+  dBestes:[r4(x.dBestes.wert), r4(x.dBestes.iv[0]), r4(x.dBestes.iv[1])], d20:[r4(x.d20.wert), r4(x.d20.iv[0]), r4(x.d20.iv[1])],
+  mitte:x.mitte ? {n:x.mitte.n, p:r4(x.mitte.p), o:r4(x.mitte.o)} : null, regeln:x.regeln} : {faelle:0}]));
 const minSkill = V => Math.min(...Object.values(V.gruppen).map(x=>x.skill==null ? -Infinity : x.skill));
 
 function lernlauf(bis){
@@ -73,13 +75,15 @@ function lernlauf(bis){
     laeufe:R[HAUPT].laeufe, T};
 }
 
-/* Meldung, wenn sich ändert, was aktiv ist */
+/* Meldung bei jedem Wechsel: andere aktive Variante oder andere Schwellen, an denen sie gilt (Reviewer, 11.12.2026) */
+const schwellen = j => j && j.aktiv && j.T ? Object.keys(j.T).filter(t=>j.T[t].aktiv).sort((x,y)=>x-y) : [];
 function meldung(alt, neu){
-  const a = alt && alt.aktiv || null, b = neu.aktiv || null;
-  if(a===b) return null;
+  const a = alt && alt.aktiv || null, b = neu.aktiv || null, sa = schwellen(alt), sb = schwellen(neu);
+  if(a===b && sa.join()===sb.join()) return null;
   if(!a) return {titel:"Joran: Lernende Prognose eingeschaltet", text:`${neu.grund} Die App zeigt sie ab jetzt bei ${Object.keys(neu.T).filter(t=>neu.T[t].aktiv).join(" und ")} kn.`};
   if(!b) return {titel:"Joran: Lernende Prognose ausgeschaltet", text:`${a} besteht die Regeln nicht mehr. ${neu.grund} Die App zeigt wieder nur die Modelle.`};
-  return {titel:`Joran: Lernende Prognose gewechselt (${a} → ${b})`, text:neu.grund};
+  if(a!==b) return {titel:`Joran: Lernende Prognose gewechselt (${a} → ${b})`, text:neu.grund};
+  return {titel:"Joran: Lernende Prognose gilt bei anderen Schwellen", text:`${b} gilt jetzt bei ${sb.join(" und ") || "keiner Schwelle"} kn, vorher bei ${sa.join(" und ") || "keiner"} kn. ${neu.grund}`};
 }
 
 module.exports = {lernlauf, meldung, fehlt};
