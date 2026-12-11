@@ -27,8 +27,9 @@ const r4 = v => v==null ? null : Math.round(v*1e4)/1e4;
 const pct = v => v==null ? "–" : Math.round(100*v)+" %";
 
 /* Was einer Variante fehlt, in Worten (für grund und Push) */
-function fehlt(V, V14){
+function fehlt(V, V14, bis){
   const out = [];
+  if(!V.test){ out.push(V.ab && (!bis || V.ab>bis) ? `zählt erst ab der Woche vom ${V.ab}` : "noch keine Testwoche (zu wenig foilbare Stunden zum Lernen)"); return out; }
   Object.entries(V.gruppen).forEach(([g, x])=>{
     const r = x.regeln, f = [];
     if(!x.faelle){ out.push(`${g}: noch keine Fälle`); return; }
@@ -54,7 +55,7 @@ function lernlauf(bis){
   const varianten = {};
   K.VARIANTEN.forEach(v=>{ const V = R[HAUPT].varianten[v.name], V14 = R[KONTROLLE].varianten[v.name];
     varianten[v.name] = {satz:v.satz, lambda:v.lambda, ab:v.ab, eingefroren:v.eingefroren, besteht:V.besteht && V14.r5,
-      test:V.test, tage:V.tage, minSkill:r4(minSkill(V)), fehlt:fehlt(V, V14)}; });
+      test:V.test, tage:V.tage, minSkill:r4(minSkill(V)), fehlt:fehlt(V, V14, bis)}; });
   const ok = K.VARIANTEN.filter(v=>varianten[v.name].besteht).sort((a,b)=>minSkill(R[HAUPT].varianten[b.name])-minSkill(R[HAUPT].varianten[a.name]));
   const aktiv = ok.length ? ok[0].name : null;
   const T = {};

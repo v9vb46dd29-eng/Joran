@@ -232,6 +232,9 @@ ok("Zu wenige Ereignistage → vorläufig", /VORLÄUFIG/.test(R.verdict));
     LL.meldung({aktiv:null}, neu(null))===null && LL.meldung(null, neu(null))===null && /eingeschaltet/.test(LL.meldung({aktiv:null}, neu("K1")).titel)
     && /ausgeschaltet/.test(LL.meldung({aktiv:"K1"}, neu(null)).titel) && /K1 → K1b/.test(LL.meldung({aktiv:"K1"}, neu("K1b")).titel)
     && /bei 12 kn/.test(LL.meldung({aktiv:null}, neu("K1")).text));
+  ok("Lernlauf: Grund ohne Testwoche sagt, warum (noch nicht lernbar oder Start der Variante)",
+    /noch keine Testwoche/.test(LL.fehlt({test:0, ab:null, gruppen:{}}, null, "2026-12-10")[0]) && /ab der Woche vom 2026-12-14/.test(LL.fehlt({test:0, ab:"2026-12-14", gruppen:{}}, null, "2026-12-10")[0])
+    && /noch keine Testwoche/.test(LL.fehlt({test:0, ab:"2026-12-14", gruppen:{}}, null, "2027-01-31")[0]));
 }
 
 console.log(fail ? `\n${fail} Test(s) fehlgeschlagen` : "\nAlle Tests bestanden");
