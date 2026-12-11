@@ -196,11 +196,14 @@ Grundlage: `eval/kurzfrist.cjs`, erste Messung in `eval/ITERATIONEN.md`. Jede Va
 eingefroren (Datum im Skript) und zählt nur auf den Wochen danach. Erst bauen, wenn K1 mindestens einen Sommer gemessen ist
 oder K1 an R3 (zu vorsichtig) hängen bleibt, während R1 und R2 erfüllt sind.
 
-1. **K2 Kalibrierung:** K1 mit kleinerem λ oder einer nachgeschalteten Kalibrierung (isotonisch), gegen die Vorsicht in den
-   mittleren Klassen.
-2. **Gewicht je Modell:** AROME und ICON-CH1 erfassen 82 % und 74 % der foilbaren Stunden, ICON-CH2 und ICON-D2 57 % und
-   51 % (Spätherbst, Westlagen). Prüfen, ob das über Bise, Joran und thermischen Wind hält, bevor die App-Stufe die
-   Modelle unterschiedlich gewichtet.
+1. **K2 Kalibrierung:** nachgeschaltete Kalibrierung (isotonisch) gegen die Vorsicht in den mittleren Klassen. Kleineres λ
+   ist geprüft und verworfen (11.12.2026: λ 0.1 rechnet fast gleich wie K1), ebenso Merkmale zur Persistenz (bringen
+   nichts). Die Vorsicht kommt wohl aus wenigen Windtagen, nicht aus der Strafe.
+2. **Gewicht je Modell:** als K1b eingefroren (11.12.2026, Satz «einzeln», zählt ab 14.12.). AROME und ICON-CH1 erfassen
+   82 % und 74 % der foilbaren Stunden, ICON-CH2 und ICON-D2 57 % und 51 % (Spätherbst, Westlagen). Ob das über Bise,
+   Joran und thermischen Wind hält, zeigt K1b im Lernlauf.
+5. **Verfall erkennen:** Der Lernlauf misst über alle Wochen seit Oktober. Wird eine Variante im Sommer schlechter, sieht man
+   das im Gesamtwert spät. Zusätzlich die letzten drei Monate allein ausweisen, sobald ein Jahr Daten vorliegt.
 3. **Stationen als Merkmal:** Kandidaten aus `eval/signalsuche.cjs`, sobald einer im Prüfteil bestätigt ist.
 4. **Längerer Vorlauf:** Die gesicherten Läufe reichen bis 24 h. Dieselbe Messung für 6–12 h und für den Vortag («so früh
    wie möglich»), sobald 1–6 h trägt.

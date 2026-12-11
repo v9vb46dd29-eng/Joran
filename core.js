@@ -16,8 +16,9 @@ const SILOS = {
   messung: `joranType isExtra frontCheck fresh ruleE stTs stTrust stRel isTrusted stSecFn upwindNow nowcast nochKeinWind
     lageHint sysName chaWest lapseRate`,
   kalibrierung: "fitModel evOf isEv stationDayMax calibrateStation",
+  kurzfrist: "KF kfSeeStunde kfModellwert kfMerkmale kfFit kfP kfAktiv kfJetzt",
   daten: `getJSON ortszeit fetchModel updateLake fetchLake fetchLakeNow fetchJura fetchHistory
-    fetchStation fetchStations fetchAll parseSMN fetchHoehe fetchWindbild fetchPunkt`,
+    fetchStation fetchStations fetchAll parseSMN fetchHoehe fetchWindbild fetchPunkt fetchLernen`,
   einstellungen: "PUSH_FIELDS pushCfg sanitizeCfg cleanId",
 };
 const node = typeof module!=="undefined" && module.exports;

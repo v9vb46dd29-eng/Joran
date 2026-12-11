@@ -5,6 +5,11 @@ Stand 11.11.2026 (v19), Windbild nachgeführt am 14.11.2026 (v36), App aufgeräu
 
 ## Was läuft
 
+- Kurzfristprognose 1–6 h (v56): Die Push-Action sichert jeden Modelllauf (`laeufe/`). Am 1. jedes Monats misst der
+  Lernlauf (`joran-lernen.yml`, `eval/lernlauf.cjs`) die Varianten K1 und K1b und schaltet die bessere nach den Regeln in
+  `eval/kurzfrist.cjs` selbst ein oder aus (Push bei jedem Wechsel). Danach meldet der Claude-Messlauf (06:34) den Stand.
+  Stand 11.12.2026: nicht aktiv (K1 bei 12 kn 11–12 % besser als AROME, nötig 20 %; 9 von 10 Tagen mit Wind).
+
 - Die Action archiviert die Seemessung täglich (Branch `live`, Ordner `archive`). Seit v17 wird auch die Richtungstreue
   gespeichert; vorher blieb sie wegen eines Lesefehlers leer.
 - Die App zeigt den Höhenwind (850 hPa, ICON-EU) mit Schichtung als Hinweis.
@@ -13,7 +18,14 @@ Stand 11.11.2026 (v19), Windbild nachgeführt am 14.11.2026 (v36), App aufgeräu
 - Seit v18 bestimmt die Messung auch die Grenze von H3 und den Faktor von H4 je Block, rechnet mit 10 min Lieferverzug
   der Stationsdaten und mit der Sturmsperre vom See.
 
-## Überprüfung Ende Dezember 2026 (automatisch geplant auf den 28.12.2026)
+## Überprüfung Modell v2 (nicht mehr geplant)
+
+Die geplante Aufgabe für den 28.12.2026 ist am 11.12.2026 gelöscht (Simon: «löschen, wenn sie keine neuen Erkenntnisse
+bringt»). Gründe: Ereignistage am 11.12. bei 12 kn West 5, Bise 4, alle anderen 0 (nötig 10 je System; seit 11.11. ein
+West-Tag dazu), eine Aktivierung war bis 28.12. also ausgeschlossen. Seit v52 bestimmen Upwind-Signale das Wort nicht
+mehr; die Suche nach Stationsschwellen macht `eval/signalsuche.cjs` monatlich mit Such- und Prüfteil. Ein neuer
+Holdout über die jüngsten Tage hätte der Kurzfristprognose ihre Testwochen genommen. Die Schritte bleiben als
+Anleitung, falls je System 10 Ereignistage vorliegen.
 
 1. Daten holen: `git fetch origin live`, dann `node eval/measure.cjs --T 12` (holt SwissMetNet selbst).
 2. `eval/split.json` neu festlegen: Entwicklungstage bis zum Datum, das rund 80 % der Tage abdeckt, Holdout danach.
@@ -100,7 +112,7 @@ Wird ein Teil aktiviert (zum Beispiel Modell v2 nur für West), bleibt genau die
 Ziel von Simon: die Prognose kurzfristig schlagen, Kette Messung → Regeln → Prognose. Stand und Zahlen: `eval/ITERATIONEN.md`, v35.
 
 1. **Abendlage neben der Lage vom See.** Umgesetzt in v36 (`heute()`, `head()`; Zahlen in `eval/ITERATIONEN.md`, v36).
-   Bei der Überprüfung Ende Dezember mit `eval/kette.cjs` (letzter Abschnitt) nachmessen, vor allem auf neuen Tagen.
+   Bei der nächsten Überprüfung mit `eval/kette.cjs` (letzter Abschnitt) nachmessen, vor allem auf neuen Tagen.
    Ursprünglicher Vorschlag: Seit v35 zeigt die Kopfzeile bei schwachem Chasseral «Jetzt: …» aus der
    Seemessung. Die Abendlage aus der Prognose steht nur noch im Regler. Reviewer (Runde 2): An 16 Vormittagsstunden
    (6 Tage), an denen v35 anders wählt, traf die Abendlage aus der Prognose 14/16, die Lage vom See 0/16. Vorschlag:
@@ -120,7 +132,7 @@ Ziel von Simon: die Prognose kurzfristig schlagen, Kette Messung → Regeln → 
 
 | Thema | Braucht | Erwartet |
 |---|---|---|
-| Modell v2 für West aktivieren | 10 West-Abende (heute 4) | Ende Dezember 2026 |
+| Modell v2 für West aktivieren | 10 West-Abende (11.12.2026: 5, ein Tag pro Monat dazu) | frühestens Frühling 2027 |
 | Bise: eigener Faktor, Fehlalarme senken | 10 Bise- oder Nord-Abende (heute 1) | Sommer 2027 |
 | Lage-Faktor aktivieren (`core.LAGE`, `node eval/lage-faktor.cjs`): Bise senkt Seemitte, Nordlage hebt Ipsach | Recall in jeder Zeile und jeder Nutzer-Einstellung unverändert (heute nicht erfüllt: 2.11. bei 13 kn, Tag); Nordlage 10 Tage (heute 2). Vor der Aktivierung Kammprognose überall übergeben: Push-Lauf (`fetchAll` mit `jura`) | offen |
 | Joran: Faktoren, H3 im Sommer prüfen, Drehung Vingelz/Ipsach (`node eval/joran.cjs`) | 10 Joran-Episoden (heute 1) | Juni bis Juli 2027 |

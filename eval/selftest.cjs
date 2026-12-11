@@ -190,5 +190,49 @@ ok("Zu wenige Ereignistage → vorläufig", /VORLÄUFIG/.test(R.verdict));
   ok("Läufe: Ausgabe ist sortiert", Object.keys(s1.runs).join()==="a,b" && Object.keys(s1.runs.b).join()==="03,09");
 }
 
+/* Lernende Kurzfristprognose (core/kurzfrist.js, eval/lernlauf.cjs) */
+{
+  const St = Object.assign(C.merge(null), {T:12});
+  const t = Date.parse("2026-11-20T12:00:00Z");
+  const reihe = (v, n) => Array.from({length:n}, (_, i)=>({t:t+i*600e3, v:v[i]}));
+  const s1 = C.kfSeeStunde({vin:reihe([12,12.4,13,12,9,9],6), ips:reihe([5,5,5,5,5,5],6)}, t, St);
+  const s2 = C.kfSeeStunde({vin:reihe([12,11,13,10,9,9],6), ips:reihe([5,5,5,5,5,5],6)}, t, St);
+  const s3 = C.kfSeeStunde({vin:reihe([20,20,20],3), ips:reihe([5,5,5,5,5,5],6)}, t, St);   /* 3 Werte zählen nicht, auch wenn sie hoch sind */
+  ok("Kurzfrist: Stunde foilbar ab 4 Zehnminutenmitteln ≥ T, ruhig nur mit Werten an beiden Stationen, sonst unbekannt",
+    s1.y===1 && s1.mx===13 && s2.y===0 && s3.y===null && C.kfSeeStunde({vin:reihe([5,5,5],3), ips:reihe([5,5,5,5,5,5],6)}, t, St).y===null);
+  ok("Kurzfrist: Modellwert ist das Maximum der Stundenmittel über die Seestationen",
+    JSON.stringify(C.kfModellwert([{v0:10, v1:12, wd:200}, {v0:13, v1:13, wd:250}, null]))===JSON.stringify({v:13, wd:250}) && C.kfModellwert([null, {v0:null, v1:3}])===null);
+  const mw = [{v:12, wd:240}, {v:10, wd:250}, {v:14, wd:230}, {v:8, wd:245}], m = C.kfMerkmale(mw, 12, 6, 3, St);
+  ok("Kurzfrist: Merkmale je Satz in der festen Länge, Sektor West erkannt",
+    m.k1.length===C.KF.SAETZE.k1.length && m.einzeln.length===C.KF.SAETZE.einzeln.length && m.anteil===0.5 && m.k1[7]===1 && m.k1[8]===0 && m.einzeln[3]===8/12 && Math.abs(m.k1[4]-0.5)<1e-12);
+  /* Lernen: getrennte Daten → Wahrscheinlichkeit folgt dem Merkmal */
+  const X = [], y = []; for(let i=0;i<200;i++){ const a = i/200; X.push([a, Math.sin(i)]); y.push(a>0.5 ? 1 : 0); }
+  const par = C.kfFit(X, y, 1);
+  ok("Kurzfrist: Fit lernt die Richtung, P zwischen 0 und 1", C.kfP(par, [0.9, 0])>0.9 && C.kfP(par, [0.1, 0])<0.1 && par.w.length===3);
+  /* Schalter: nur mit aktiver Variante, passender Version und Länge, und nur für die eingeschaltete Schwelle */
+  const w = new Array(C.KF.SAETZE.k1.length+1).fill(0), mu = new Array(C.KF.SAETZE.k1.length).fill(0), sd = mu.map(()=>1);
+  const lern = {version:C.KF.VERSION, aktiv:"K1", varianten:{K1:{satz:"k1"}}, T:{"12":{aktiv:true, par:{K1:{w, mu, sd}}}, "14":{aktiv:false, par:{K1:{w, mu, sd}}}}};
+  ok("Kurzfrist: App rechnet nur, wenn der Lernlauf die Schwelle eingeschaltet hat",
+    !!C.kfAktiv(lern, {T:12}) && !C.kfAktiv(lern, {T:14}) && !C.kfAktiv(lern, {T:13}) && !C.kfAktiv(Object.assign({}, lern, {aktiv:null}), {T:12})
+    && !C.kfAktiv(Object.assign({}, lern, {version:C.KF.VERSION+1}), {T:12}) && !C.kfAktiv(null, {T:12})
+    && !C.kfAktiv({version:C.KF.VERSION, aktiv:"K1", varianten:{K1:{satz:"einzeln"}}, T:lern.T}, {T:12}));
+  /* kfJetzt: volle Stunde, Seemessung mit Verzug, Modelle nach Ortszeit-Beschriftung */
+  const now = Date.parse("2026-11-20T12:20:00Z"), t0 = Date.parse("2026-11-20T12:00:00Z");
+  const lk = {st:{}}; ["vin","ips"].forEach(id=>{ lk.st[id] = {rows:Array.from({length:30}, (_, i)=>({t:new Date(t0-3*3600e3+i*600e3).toISOString(), mean:13}))}; });
+  const lab = ms => C.dayOfDate(new Date(ms))+"T"+String(C.localHour(new Date(ms))).padStart(2,"0")+":00";
+  const times = Array.from({length:12}, (_, i)=>lab(t0+(i-2)*3600e3)), idx = Object.fromEntries(times.map((x,i)=>[x,i]));
+  const models = Object.fromEntries(Object.keys(C.KF.VERZUG).map(mm=>[mm, ["vin","ips","mit"].map(id=>({id, h:{time:times, ws:times.map(()=>14), wd:times.map(()=>240)}, idx}))]));
+  const k = C.kfJetzt(models, lk, Object.assign(C.merge(null), {T:12}), lern, 9, 21, new Date(now));
+  ok("Kurzfrist: Prognose je Stunde ab der vollen Stunde, nur im Zeitfenster, höchstens 6 Stunden",
+    k && k.t0===t0 && k.stunden.length===6 && k.stunden[0].hour===C.localHour(new Date(t0)) && k.stunden.every(x=>x.p>0 && x.p<1)
+    && C.kfJetzt(models, lk, Object.assign(C.merge(null), {T:12}), lern, 9, 15, new Date(now)).stunden.length===2
+    && C.kfJetzt(models, lk, Object.assign(C.merge(null), {T:14}), lern, 9, 21, new Date(now))===null);
+  const LL = require("./lernlauf.cjs"), neu = a => ({aktiv:a, grund:"g", T:{"12":{aktiv:!!a}, "14":{aktiv:false}}});
+  ok("Lernlauf: Push nur, wenn sich ändert, was aktiv ist",
+    LL.meldung({aktiv:null}, neu(null))===null && LL.meldung(null, neu(null))===null && /eingeschaltet/.test(LL.meldung({aktiv:null}, neu("K1")).titel)
+    && /ausgeschaltet/.test(LL.meldung({aktiv:"K1"}, neu(null)).titel) && /K1 → K1b/.test(LL.meldung({aktiv:"K1"}, neu("K1b")).titel)
+    && /bei 12 kn/.test(LL.meldung({aktiv:null}, neu("K1")).text));
+}
+
 console.log(fail ? `\n${fail} Test(s) fehlgeschlagen` : "\nAlle Tests bestanden");
 process.exitCode = fail ? 1 : 0;
