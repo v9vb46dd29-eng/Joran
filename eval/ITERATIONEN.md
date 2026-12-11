@@ -1466,3 +1466,30 @@ Bild im Browser; ein Test, der zwei Drittel des Tages rot ist, verdeckt einen ec
 **Umbau** (nur `eval/windbild-test.py`, App unverändert, darum keine neue Version): `stelle_uhr` stellt die Uhr des
 Browsers (Playwright `clock.install`) und die Zeit der künstlichen Daten (`now_utc`) gemeinsam. P läuft fest um 17 Uhr und
 prüft das selbst («P Uhr des Browsers und der Daten 17 Uhr»). Mit `UHR=HH:MM` laufen alle anderen Szenarien zu dieser Uhrzeit.
+
+**Durchläufe mit `UHR`** (07:30, 12:00, 15:30, 18:00, 23:30): Nur Szenario N hing noch von der Uhrzeit ab (07:30
+rot): Die Abendlage neben der Lage vom See zeigt die App erst ab 8 Uhr. Behoben in v59.
+
+## v59 (11.12.2026): Hinweis, wenn die weiteren Seestationen ruhen; Browsertest ohne Tageszeit
+
+Simon (Screenshot 22:30, Ausschnitt See): «Warum wird der Wind nicht mehr in der Karte angezeigt?» Ursache: Die Action holt
+Biel Hafen, Mörigen, Twann und Erlach nur von 6 bis etwa 21:40 Uhr (`7,37 4-19 * * *` UTC). Die Karte zeigt nur Werte bis
+35 Minuten alt; danach fallen die Punkte weg, ohne dass die Karte sagt, warum. Simon: «Das ist hilfreich fürs Verständnis.»
+
+| Was | Jetzt |
+|---|---|
+| Punkte der Seestationen fehlen nach 21:40 ohne Erklärung | Zeile unten: «Stand 22:32 · nur Messwerte · weitere Seestationen bis 21:47» (letzte Messung; stammt sie von gestern, steht «gestern» davor) |
+| Hinweis bei einer einzelnen ausgefallenen Station | kein Hinweis: Er erscheint nur, wenn keine der weiteren Seestationen frisch ist und mindestens eine Daten hat |
+| Hinweis in der Region und auf dem Regler (Prognose) | kein Hinweis: Die Region zeigt die Seestationen ohnehin nicht, der Regler zeigt eine andere Stunde |
+| zweizeiliger Hinweis neben «Ganze Karte» | Zeile umbricht vor dem Knopf; Beschriftungen halten unten mehr Abstand, solange der Hinweis steht |
+| Szenario N (Abendlage) nur 8:00–21:59 grün | N läuft fest um 17 Uhr; ein zweiter Lauf um 22:30 prüft, dass nach dem Fenster keine Abendlage erscheint |
+
+Nur Anzeige, keine Regel geändert: `vorwahl` bis `stunde` in `app/windbild.js` zeichengleich mit v58. Neue Funktion
+`seeAlt()`, aufgerufen von `stand()` und `platziere()`. Erklärung im Blatt «Erklärungen» ergänzt.
+
+**Neu im Browsertest:** Q (Biel Hafen, Twann und Erlach 50 Minuten alt: Hinweis in der Bucht mit der Uhrzeit aus den
+Daten; im Ausschnitt See keine alten Punkte und keine Überlappung; kein Hinweis in Region und Regler), Q2 (Biel Hafen frisch,
+Twann alt: Biel Hafen 12 sichtbar, kein Hinweis), A (ohne Daten der weiteren Seestationen kein Hinweis).
+
+**Prüfungen:** Aufbau in Ordnung; Selbsttest alle bestanden; `eval/windbild-test.py` 157 bestanden, 0 Fehler zur echten
+Zeit (22:3x) und mit `UHR=07:30`.

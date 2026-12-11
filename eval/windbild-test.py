@@ -64,9 +64,11 @@ def jura_json(kamm):
     times=[(base+datetime.timedelta(hours=i)).strftime("%Y-%m-%dT%H:00") for i in range(24*6)]; n=len(times)
     return [{"hourly":{"time":times,"pressure_msl":[1015]*n,"wind_speed_10m":[kamm[1]]*n,"wind_direction_10m":[kamm[0]]*n}} for _ in range(5)]
 def lake_json(vals):
+    # vals: id → (kn, Richtung) oder (kn, Richtung, Alter in Minuten); Vingelz und Ipsach immer (ohne Wert leer), weitere Seestationen nach Bedarf
     now=now_utc(); st={}
-    for k in ("vin","ips"):
-        v=vals.get(k); st[k]={"rows":[{"t":(now-datetime.timedelta(minutes=m)).strftime("%Y-%m-%dT%H:%M:00.000Z"),"mean":v[0],"dir":v[1],"gust":v[0]*1.3} for m in (25,15,5)] if v else []}
+    for k in dict.fromkeys(("vin","ips")+tuple(vals)):
+        v=vals.get(k); a=v[2] if v and len(v)>2 else 0
+        st[k]={"rows":[{"t":(now-datetime.timedelta(minutes=m+a)).strftime("%Y-%m-%dT%H:%M:00.000Z"),"mean":v[0],"dir":v[1],"gust":v[0]*1.3} for m in (25,15,5)] if v else []}
     return {"updated":now.isoformat()+"Z","st":st}
 def smn_csv(kn, d, temp):
     # SwissMetNet 10 min (data.geo.admin.ch): drei Werte der letzten halben Stunde, Wind in km/h, Zeit UTC
@@ -119,6 +121,7 @@ with sync_playwright() as p:
     ok("A Vorwahl West aus der Prognose (Chasseral)", i["pressed"]==["west"] and "Prognose, Wind auf dem Chasseral" in i["today"], i)
     ok("A Karte zeigt nur Gemessenes: Wind von jetzt, Stand unten, kein typischer Wert", "Vingelz 8 kn" in i["badges"] and "Ipsach 17 kn" in i["badges"] and re.search(r"^Stand \d\d:\d\d", i["note"]) is not None and "typisch" not in i["badges"], [i["badges"], i["note"]])
     ok("A Bucht: Chasseral ohne Messung, keine Ecke", pg.evaluate("()=>!document.querySelector('.wbcorner')"))
+    ok("A ohne Daten der weiteren Seestationen kein Hinweis auf sie", "Seestationen" not in i["note"], i["note"])
     ok("A Bucht: Messpunkte in Ordnung", not pg.evaluate(ORDNUNG), pg.evaluate(ORDNUNG))
     pg.click(".wbviews button[data-v=see]"); pg.wait_for_timeout(500)
     # See: gemessen nur Vingelz und Ipsach (der Chasseral misst in A nicht: kein Punkt, kein Strich); La Neuveville (Modell) und die
@@ -310,20 +313,42 @@ with sync_playwright() as p:
         ok(f"K Regler +{hh} h: {want}, nicht fortgeschrieben, keine Quote", want in j and "fortgeschrieben" not in j and "stimmt" not in j, j)
     ok("K keine Konsolenfehler", not errs, errs); b.close()
     # L: Seemessung geht der Prognose fürs Zeitfenster vor (v35): Chasseral schwach, See 6 kn Bise, Modelle West 12 kn
-    b,pg,i,errs,tm=run(p,"see-vor-prognose","light",240,12,{"vin":(6,70),"ips":(5,80)}, kamm=(200,3), smn={"cha":(6,200,4)}, shots=False)
+    #    Feste Uhr 17 Uhr: Die Abendlage (N) steht nur von 8 bis zum Ende des Fensters; bis 11.12.2026 hing N an der Tageszeit
+    b,pg,i,errs,tm=run(p,"see-vor-prognose","light",240,12,{"vin":(6,70),"ips":(5,80)}, kamm=(200,3), smn={"cha":(6,200,4)}, shots=False, uhr="17:00")
     ok("L Jetzt: Bise aus der Seemessung, nicht West aus der Prognose", i["pressed"]==["bise"] and "Jetzt" in i["today"] and "Seemessung" in i["today"], i["today"])
     # N (v36): Lage vom See, Fensterprognose West → «Abend: West oder Süd (Prognose)» daneben, solange das Fenster nicht vorbei ist
-    std=pg.evaluate("()=>C.localHour()"); t=" ".join(i["today"].split())
-    if std<=21:
-        ok("N Kopfzeile: Abend: West oder Süd (Prognose) neben der Lage vom See", "Abend: West oder Süd (Prognose)" in t, t)
-        j=pg.evaluate("()=>{const t=document.querySelector('.wbtoday'); return {h:t.getBoundingClientRect().height, lh:parseFloat(getComputedStyle(t).lineHeight)||20};}")
-        ok("N Kopfzeile höchstens 2 Zeilen", j["h"] < 3*j["lh"], j)
-        pg.locator(".wbtoday").screenshot(path=f"{OUT}/see-abend-kopf.png")
-    else: ok("N nach dem Fenster keine Abendlage", "Abend:" not in t, t)
+    t=" ".join(i["today"].split())
+    ok("N Uhr 17 Uhr", pg.evaluate("()=>C.localHour()")==17, pg.evaluate("()=>C.localHour()"))
+    ok("N Kopfzeile: Abend: West oder Süd (Prognose) neben der Lage vom See", "Abend: West oder Süd (Prognose)" in t, t)
+    j=pg.evaluate("()=>{const t=document.querySelector('.wbtoday'); return {h:t.getBoundingClientRect().height, lh:parseFloat(getComputedStyle(t).lineHeight)||20};}")
+    ok("N Kopfzeile höchstens 2 Zeilen", j["h"] < 3*j["lh"], j)
+    pg.locator(".wbtoday").screenshot(path=f"{OUT}/see-abend-kopf.png")
     pg.evaluate("()=>{const r=document.querySelector('.wbtime input'); r.value=2; r.dispatchEvent(new Event('input'));}"); pg.wait_for_timeout(500)
     j=pg.evaluate("()=>document.querySelector('.wbtoday').innerText")
     ok("L Regler +2 h: Prognose sagt Wechsel auf West oder Süd", "West oder Süd" in j and "Wechsel" in j, j)
     ok("L keine Konsolenfehler", not errs, errs); b.close()
+    # N nach dem Fenster (22:30): dieselben Daten, keine Abendlage mehr
+    b,pg,i,errs,tm=run(p,"see-nach-fenster","light",240,12,{"vin":(6,70),"ips":(5,80)}, kamm=(200,3), smn={"cha":(6,200,4)}, shots=False, uhr="22:30")
+    t=" ".join(i["today"].split())
+    ok("N nach dem Fenster (22:30) keine Abendlage", pg.evaluate("()=>C.localHour()")==22 and "Abend:" not in t, t)
+    ok("N nach dem Fenster ohne Konsolenfehler", not errs, errs); b.close()
+    # Q (v59): weitere Seestationen ohne frischen Wert (Action holt sie nur bis etwa 21:40): Punkte weg, Hinweis unten mit der letzten Messung
+    b,pg,i,errs,tm=run(p,"see-alt","dark",240,16,{"vin":(8,240),"ips":(17,235),"bhf":(12,240,50),"twa":(13,245,50),"erl":(16,240,50)}, kamm=(250,20), shots=False)
+    letzte=pg.evaluate("()=>C.hhmm(new Date(Math.max(...['bhf','twa','erl'].map(id=>+new Date(C.seeStation(LK,id).rows.slice(-1)[0].t)))))")
+    ok("Q Bucht: Hinweis «weitere Seestationen bis …» mit der letzten Messung", re.search(r"weitere Seestationen bis (gestern )?"+letzte, i["note"]) is not None, [i["note"], letzte])
+    pg.click(".wbviews button[data-v=see]"); pg.wait_for_timeout(500)
+    j=pg.evaluate("()=>({b:document.querySelector('.wbbadges').innerText, n:document.querySelector('.wbnote').innerText})")
+    ok("Q See: keine Punkte der alten Seestationen, Hinweis steht", not any(x in j["b"] for x in ("Biel Hafen","Twann","Erlach")) and "weitere Seestationen bis" in j["n"] and not pg.evaluate(ORDNUNG), [j, pg.evaluate(ORDNUNG)])
+    pg.click(".wbviews button[data-v=region]"); pg.wait_for_timeout(500)
+    ok("Q Region: kein Hinweis (dort stehen die Seestationen nicht)", "Seestationen" not in pg.inner_text(".wbnote"), pg.inner_text(".wbnote"))
+    pg.click(".wbviews button[data-v=see]"); pg.wait_for_timeout(300)
+    pg.evaluate("()=>{const r=document.querySelector('.wbtime input'); r.value=2; r.dispatchEvent(new Event('input'));}"); pg.wait_for_timeout(500)
+    ok("Q Regler: kein Hinweis", pg.inner_text(".wbnote")=="Prognose", pg.inner_text(".wbnote"))
+    ok("Q keine Konsolenfehler", not errs, errs); b.close()
+    # Q2: eine Seestation frisch, die anderen alt → kein Hinweis (eine einzelne ausgefallene Station bleibt still)
+    b,pg,i,errs,tm=run(p,"see-frisch","dark",240,16,{"vin":(8,240),"ips":(17,235),"bhf":(12,240),"twa":(13,245,50)}, kamm=(250,20), shots=False)
+    ok("Q2 eine Seestation frisch: Biel Hafen da, kein Hinweis", "Biel Hafen 12" in i["badges"] and "Seestationen" not in i["note"], [i["badges"], i["note"]])
+    ok("Q2 keine Konsolenfehler", not errs, errs); b.close()
     # M: Gegentest: Modell 6 kn Nordwest ohne Joran-Zeichen, keine Lage, aber Wind ab 3 kn → «keine Lage erkennbar», nicht «kaum Wind»
     b,pg,i,errs,tm=run(p,"nw-ohne","light",310,6,{}, kamm=(200,3), shots=False)
     pg.evaluate("()=>{const r=document.querySelector('.wbtime input'); r.value=3; r.dispatchEvent(new Event('input'));}"); pg.wait_for_timeout(500)
