@@ -1008,10 +1008,41 @@ Geändert, nur Text:
 Nachweis gegen origin/main: `aufbau` in Ordnung, `selftest` bestanden, `gleich --erlaubt lageHint`: 0 Abweichungen
 ausser `lageHint` (1249 von 9486 Schritten, Text).
 
-Nicht geändert, offen: Das «Wind kommt» vom 11.12. kam allein vom Chasseral (33–36 kn aus 300–325°, Stationsschwelle
-14 kn bei 12 kn). Cressier 5–9 kn W bis SW (Regel E nicht erfüllt), Vingelz und Ipsach 3–5 kn NO. Die Kopplung H3 hätte
-nicht geholfen: Cressier–Chasseral rund 8 K je km, also durchmischt. Im Seearchiv (16.10.–11.12., Fenster Tag, 12 kn)
-meldet der Chasseral an 13 Tagen Joran; an 6 kam am See danach nichts ab 12 kn, nur an einem dieser 13 Tage griff auch
-Regel E (25.10.). Vorschlag für eine Messung mit `eval/measure.cjs`: Chasseral-Signal im System Joran nur zusammen mit
-Regel E oder einer verlässlichen Station der unteren Schicht.
+«Wind kommt» am 11.12. (16 Uhr): kam allein vom Chasseral (33–36 kn aus 300–325°, Signal seit 1 Uhr, Stationsschwelle
+14 kn bei 12 kn). Cressier 5–9 kn W bis SW (Regel E nicht erfüllt), Vingelz und Ipsach 2–5 kn NO, Modelle 0/4. Der Tag
+war aber ab 9:46 foilbar (Ipsach 12–17 kn SW bis 11:50), und das Chasseral-Signal um 7:00 war das einzige rechtzeitige.
+Am Nachmittag stand es nach dem Wind weiter. Die Kopplung H3 hätte nichts geändert (Cressier–Chasseral rund 8 K je km).
 
+### Geprüft und verworfen: Chasseral-Signal für Joran nur mit Bestätigung aus Cressier (11.12.2026)
+
+Idee (Simon und Claude, nach dem 11.12.): Ein Chasseral-Signal im System Joran zählt nur, wenn Cressier es bestätigt.
+Varianten vor der Messung festgelegt: **e** = nur mit Regel E; **nahe** = Regel E oder Cressier die letzten 30 min im
+Sektor von Regel E und im Mittel ≥ 8 kn. Nordlage (Chasseral System n) unverändert. Messbefehl `node eval/cha-joran.cjs
+--T 12` (App wie ausgeliefert, MODEL inaktiv; Varianten legen sich über `nowcast`, kein Eingriff in den Kern). Fenster
+Tag (users/simon.json), Holdout nicht gelesen. «danach» = 11.11.–10.12., für den Chasseral noch nie ausgewertet.
+
+| Zeitraum | Schwelle | foilbar/ruhig | Recall See | Recall Ipsach | FPR See | Vorlauf See |
+|---|---|---|---|---|---|---|
+| Entwicklung 16.10.–5.11. | 12 kn | 9/12 | 0.78 → 0.67 | 0.71 → 0.57 | 0.75 → 0.42 | 106 → 21 min |
+| danach 11.11.–10.12. | 12 kn | 12/18 | 0.83 → 0.67 | 0.82 → 0.64 | 0.39 → 0.33 | 126 → 32 min |
+| Entwicklung | 14 kn | 6/15 | 0.67 → 0.50 | 0.60 → 0.40 | 0.67 → 0.47 | 75 → 20 min |
+| danach | 14 kn | 9/21 | 0.67 → 0.56 | 0.67 → 0.56 | 0.24 → 0.14 | 44 → 11 min |
+
+Beide Varianten rechnen gleich: Cressier war nie «nahe», ohne dass Regel E kam. Ohne das Chasseral-Signal kommt das erste
+Signal zu spät an 21.10. (W, See ab 9:06, Signal 7:30 → 15:50), 9.12. (W, See ab 11:47, 7:00 → 20:20), 10.12. (W, See ab
+9:58, 8:10 → 12:10) und 11.12. (W, See ab 9:46, 7:00 → 12:50). Die Nordlage 17.10. bleibt knapp rechtzeitig (11:00 →
+15:30, See ab 15:46). Weg wären die Fehlalarme vom 16., 20., 27., 28.10. und 29.11.
+
+**Entscheid: verworfen.** Der Recall sinkt bei 12 und 14 kn, der Vorlauf fällt unter 30 min (Akzeptanzregeln
+eval/README.md). Kein Reviewer, weil nichts in den Code geht.
+
+**Was die Messung zeigt:** Nordwest auf dem Kamm kündigt am See meist **Westwind** an, nicht Joran. Alle vier
+verlorenen Tage waren West (Ipsach SW bis W). Der Fehler liegt im Namen («Joran/NW») und darin, dass das Signal nach dem
+Wind stehen bleibt, nicht im Signal selbst. Foilbare Joran-Tage (Regel E um den Beginn) gibt es im Archiv weiterhin keine.
+
+**Kandidaten für später** (je eigene Messung):
+1. Name: Chasseral-Nordwest ohne Regel E als «Nordwest auf dem Kamm» statt «Joran/NW», auch im Windbild («Jetzt: Joran»).
+   Achtung: `upSys` «joran» steuert `lakeNow` und `lageHint`; eine neue System-ID ändert Verhalten.
+2. Anzeige nach dem Wind: War der See heute schon foilbar und ist wieder ruhig, nicht mehr «Wind kommt» allein wegen eines
+   Signals, das seit vor dem Wind steht. Vorher messen, wie oft am selben Tag eine zweite Phase kommt. Der Push ist nicht
+   betroffen (ein Live-Push pro Tag).
