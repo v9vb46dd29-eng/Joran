@@ -985,3 +985,196 @@ Nachweis, alles gegen origin/main 88d4180:
 - Ganze App im Browser, hell und dunkel, mit Einstellungen, Push und Erklärungen: keine Konsolenfehler.
 
 Umfang: 36 Dateien, 333 Zeilen neu, 1114 Zeilen weg (`app/windbild.js` 927 → 783 Zeilen).
+
+
+## v50 (11.12.2026): Teilung des Joran nicht mehr als Tatsache
+
+Anlass (Simon, 11.12.2026, 16:15): Die App zeigte «Wind kommt» und den Hinweis «Die Fallböen teilen sich oft zwischen
+Vingelz und Alfermée». Die Teilung ist Simons Hypothese H-B1 und sollte nicht ungeprüft ausgegeben werden.
+
+Prüfung (`node eval/bucht.cjs --bis 2026-12-11`, ganzes Seearchiv 15.10.–11.12., 58 Tage, beschreibend, kein Modell):
+eine einzige Joran-Episode nach Regel E (25.10., Front-Joran). Sie zeigt einen Ast Richtung Ipsach (15 kn W, Vingelz
+7 kn SW), keine Teilung. Ergebnis: H-B1 nicht belegt.
+
+Geändert, nur Text:
+- `lageHint` (App und Push): nennt nur noch die gemessene Differenz, und nur ab 4 kn («Ipsach misst jetzt N kn mehr als
+  Vingelz …»). Vorher stand der Teilungssatz bei jeder Joran-Lage, auch wenn nur der Chasseral Nordwest meldete.
+- Methode (`index.html`, `eval/METHODE.md`), Kommentar zu `lakeNow`, Text der Variante Abend-Joran im Windbild
+  (`eval/windbild.vorlage.json`, neu gerechnet mit `node eval/windbild.cjs`: nur Text und Stand geändert): als Annahme
+  gekennzeichnet.
+- Die Regel in `lakeNow` (bei Joran-Lage zählt am See jede Richtung) bleibt. Mit allen Richtungen aktiv, wie bei Simon,
+  wirkt sie nicht.
+
+Nachweis gegen origin/main: `aufbau` in Ordnung, `selftest` bestanden, `gleich --erlaubt lageHint`: 0 Abweichungen
+ausser `lageHint` (1249 von 9486 Schritten, Text).
+
+«Wind kommt» am 11.12. (16 Uhr): kam allein vom Chasseral (33–36 kn aus 300–325°, Signal seit 1 Uhr, Stationsschwelle
+14 kn bei 12 kn). Cressier 5–9 kn W bis SW (Regel E nicht erfüllt), Vingelz und Ipsach 2–5 kn NO, Modelle 0/4. Der Tag
+war aber ab 9:46 foilbar (Ipsach 12–17 kn SW bis 11:50), und das Chasseral-Signal um 7:00 war das einzige rechtzeitige.
+Am Nachmittag stand es nach dem Wind weiter. Die Kopplung H3 hätte nichts geändert (Cressier–Chasseral rund 8 K je km).
+
+### Geprüft und verworfen: Chasseral-Signal für Joran nur mit Bestätigung aus Cressier (11.12.2026)
+
+Idee (Simon und Claude, nach dem 11.12.): Ein Chasseral-Signal im System Joran zählt nur, wenn Cressier es bestätigt.
+Varianten vor der Messung festgelegt: **e** = nur mit Regel E; **nahe** = Regel E oder Cressier die letzten 30 min im
+Sektor von Regel E und im Mittel ≥ 8 kn. Nordlage (Chasseral System n) unverändert. Messbefehl `node eval/cha-joran.cjs
+--T 12` (App wie ausgeliefert, MODEL inaktiv; Varianten legen sich über `nowcast`, kein Eingriff in den Kern). Fenster
+Tag (users/simon.json), Holdout nicht gelesen. «danach» = 11.11.–10.12., für den Chasseral noch nie ausgewertet.
+
+| Zeitraum | Schwelle | foilbar/ruhig | Recall See | Recall Ipsach | FPR See | Vorlauf See |
+|---|---|---|---|---|---|---|
+| Entwicklung 16.10.–5.11. | 12 kn | 9/12 | 0.78 → 0.67 | 0.71 → 0.57 | 0.75 → 0.42 | 106 → 21 min |
+| danach 11.11.–10.12. | 12 kn | 12/18 | 0.83 → 0.67 | 0.82 → 0.64 | 0.39 → 0.33 | 126 → 32 min |
+| Entwicklung | 14 kn | 6/15 | 0.67 → 0.50 | 0.60 → 0.40 | 0.67 → 0.47 | 75 → 20 min |
+| danach | 14 kn | 9/21 | 0.67 → 0.56 | 0.67 → 0.56 | 0.24 → 0.14 | 44 → 11 min |
+
+Beide Varianten rechnen gleich: Cressier war nie «nahe», ohne dass Regel E kam. Ohne das Chasseral-Signal kommt das erste
+Signal zu spät an 21.10. (W, See ab 9:06, Signal 7:30 → 15:50), 9.12. (W, See ab 11:47, 7:00 → 20:20), 10.12. (W, See ab
+9:58, 8:10 → 12:10) und 11.12. (W, See ab 9:46, 7:00 → 12:50). Die Nordlage 17.10. bleibt knapp rechtzeitig (11:00 →
+15:30, See ab 15:46). Weg wären die Fehlalarme vom 16., 20., 27., 28.10. und 29.11.
+
+**Entscheid: verworfen.** Der Recall sinkt bei 12 und 14 kn, der Vorlauf fällt unter 30 min (Akzeptanzregeln
+eval/README.md). Kein Reviewer, weil nichts in den Code geht.
+
+**Was die Messung zeigt:** Nordwest auf dem Kamm kündigt am See meist **Westwind** an, nicht Joran. Alle vier
+verlorenen Tage waren West (Ipsach SW bis W). Der Fehler liegt im Namen («Joran/NW») und darin, dass das Signal nach dem
+Wind stehen bleibt, nicht im Signal selbst. Foilbare Joran-Tage (Regel E um den Beginn) gibt es im Archiv weiterhin keine.
+
+**Kandidaten für später** (je eigene Messung):
+1. Name: Chasseral-Nordwest ohne Regel E als «Nordwest auf dem Kamm» statt «Joran/NW», auch im Windbild («Jetzt: Joran»).
+   Achtung: `upSys` «joran» steuert `lakeNow` und `lageHint`; eine neue System-ID ändert Verhalten.
+2. Anzeige nach dem Wind: War der See heute schon foilbar und ist wieder ruhig, nicht mehr «Wind kommt» allein wegen eines
+   Signals, das seit vor dem Wind steht. Vorher messen, wie oft am selben Tag eine zweite Phase kommt. Der Push ist nicht
+   betroffen (ein Live-Push pro Tag).
+
+## v51 (11.12.2026): Nach dem Wind nicht mehr «Wind kommt», Name «Nordwest auf dem Kamm»
+
+Simon, 11.12.: «Es war heute Vormittag ca. von 09–11 knapp foilbar. 12 kn Schwelle war erreicht. Seither aber nicht mehr.
+Signal von vorher sollte nicht mehr ‹Wind kommt› heissen.» Dazu sein OK zum Namen (Kandidaten 1 und 2 aus v50).
+Beides ändert nur die Anzeige. Push, Nachspielen in `eval/measure.cjs` und alle bestehenden öffentlichen Namen rechnen
+wie vorher (`node eval/gleich.cjs --erlaubt lageHint`: 408'364 Vergleiche, nur `lageHint` aus v50 weicht ab, 4 neue Namen).
+
+**Regel.** `windHeute` (Silo `see`) sucht den letzten foilbaren Zeitraum von heute an Vingelz und Ipsach (aktive Spots,
+Werte ≥ Schwelle, Lücken bis 20 min, mindestens die Mindestdauer, Abdeckung wie in `lakeDay`). `nachWind` (Silo `messung`)
+lässt danach nur Signale zählen, die nach dem Ende dieses Zeitraums eingesetzt haben (`since` später als das Ende). Die ersten
+`NACH_WIND_MIN` = 30 min nach dem Ende zählen noch alle Signale: Eine kurze Flaute ist oft kein Ende. 30 min wie die
+Upwind-Regel (Mittel über 30 min), nicht unabhängig gemessen. Verbrauchte Signale nennt die App: «Chasseral seit 01:00:
+hat den Wind bis 11:47 angekündigt, zählt nicht mehr». `nochKeinWind` ändert nicht.
+
+**Nachspielen** `node eval/nach-wind.cjs` (16.10.–11.12., 57 Tage, Tag 9–21 Uhr, Mindestdauer 1 h, Schritte 10 min,
+Verzug 10 min, Stationen wie die App mit den letzten 91 Werten). Keine Akzeptanzmessung im Sinn von `eval/README.md`:
+Die Wahrheit «zweite Phase am selben Tag» hat zu wenige Fälle.
+
+| Schwelle | Wartezeit | Tage mit weniger «Wind kommt» | Minuten weg | weg, obwohl am selben Tag wieder foilbar |
+|---|---|---|---|---|
+| 12 kn | 0 min | 14 | 840 | 7 Schritte an 4 Tagen; 5 zweite Phasen verlieren die Ankündigung |
+| 12 kn | 30 min | 10 | 690 | 21.10. 12:30 (+206 min), 19.11. 11:40 (+7), 19.11. 11:50 (+147) |
+| 12 kn | 60 min | 9 | 520 | 19.11. 11:50 (+147) |
+| 13 kn | 30 min | 6 | 530 | 19.11. 11:50 (+17), 12:00 (+7) |
+| 14 kn | 30 min | 6 | 360 | 19.11. 11:50 (+17), 12:00 (+7), 20.11. 16:30 (+17), 16:40 (+7) |
+
+Am 11.12. bei 12 kn: «Wind kommt» fällt von 12:30 bis 16:40 weg (160 min). Der Preis: An einem Tag (19.11., 12 kn) kam
+eine zweite foilbare Phase, die nur ein altes Signal angekündigt hatte; diese Ankündigung fehlt jetzt. Bei 14 kn keiner.
+60 min wäre an diesen Tagen etwas vorsichtiger, 30 min ist vorab begründet und nicht auf diese 57 Tage angepasst.
+
+**Name.** `sysName`: Chasseral mit Richtung Joran/NW heisst ohne Regel E «Nordwest auf dem Kamm» (Signalzeile, Urteil,
+Push-Text, Stationsliste: «Nordwest auf dem Kamm (Joran nur mit Regel E)»). Die System-ID bleibt «joran», weil `upSys`
+`lakeNow` und `lageHint` steuert. Im Windbild heisst die Lage «Nordwest auf dem Kamm», wenn `vorwahl` sie «ohne
+Joran-Zeichen» gewählt hat. Lage, Karte und Spots bleiben die der Joran-Lage.
+
+**Offen.**
+- Live (nur Regel E) und Windbild (Regel E oder Joran-Zeichen der Modelle) nennen den Joran nach verschiedenen Regeln.
+  Zeigen die Modelle Joran-Zeichen ohne Regel E, steht in der Signalzeile «Nordwest auf dem Kamm», im Windbild «Joran».
+- Nach dem Wind zählt das Windbild das alte Signal weiter für die Lage. Das betrifft nur die Lage, nicht «Wind kommt».
+- Die Karte zeichnet bei «Nordwest auf dem Kamm» das Joran-Feld. Ob am See dann meist West kommt (v50: NW auf dem Kamm
+  ging meist West am See voraus), ist eine eigene Messung.
+
+Prüfungen: `node eval/aufbau.cjs` in Ordnung, `node eval/selftest.cjs` bestanden (14 neue Fälle zu `windHeute`,
+`nachWind`, `sysName`), `node eval/gleich.cjs --erlaubt lageHint` wie oben, `node eval/windbild.cjs --pruefen`.
+
+## v52 (11.12.2026): Kein «Wind kommt» mehr aus Upwind-Signalen
+
+Simon, 11.12.: «Das Wording muss logisch sein! ‹Wind kommt› sollte bedeuten: Wind kommt in den nächsten ~30 bis 90 Minuten.»
+
+**Messung** `node eval/wind-kommt.cjs` (16.10.–11.12., 57 Tage, Simons Fenster Tag 9–21, Mindestdauer 1 h, Schritte 10 min,
+Verzug 10 min, 91 Werte je Station wie die App). Gemessen ist die Regel bis v50: «Wind kommt», sobald Regel E oder ein
+Push-fähiges Upwind-Signal steht und der See noch nicht foilbar ist. Wahrheit: Beginn eines foilbaren Zeitraums an Vingelz
+oder Ipsach. Beschreibend, keine Anpassung; der Holdout ist mitgelesen.
+
+| | 12 kn | 14 kn |
+|---|---|---|
+| Ankündigungen (zusammenhängende Strecken mit «Wind kommt») | 161 an 32 Tagen | 131 an 26 Tagen |
+| foilbarer Wind innert 30 min / 30–90 min | 9 / 10 | 11 / 4 |
+| nach 90–180 min / später | 11 / 13 | 6 / 9 |
+| kein foilbarer Wind am selben Tag | 118 (73 %) | 101 (77 %) |
+| Schritte mit «Wind kommt», Wind innert 90 min | 14 % (467) | 8 % (377) |
+| davon Signal höchstens 60 min alt | 20 % (128) | 12 % (99) |
+
+Je Station bei 12 kn (Ankündigungen, Wind innert 90 min, kein Wind am Tag): Chasseral 67, 6, 48; Grenchen 57, 3, 50;
+Wynau 25, 2, 18; Payerne 6, 5, 0; Neuchâtel 3, 2, 1; Cressier 3, 1, 1.
+
+**Folgerung.** Nach Simons Definition stimmte «Wind kommt» fast nie. Das Alter des Signals trennt nicht: Eine Altersgrenze
+von 90 min lässt 19 % richtige Schritte übrig (ohne Grenze 14 %) und streicht dabei 31 richtige. Die Aussage «Messstationen
+in Anströmrichtung zeigen den Wind oft 30 bis 90 Minuten früher» in der Methode war nicht belegt; sie ist ersetzt.
+
+**Entscheid Simon (11.12.):** Variante «Modellwort und Signalzeile». Verworfen: eigenes Wort «Upwind-Signal» als Urteil;
+«Wind kommt» vorläufig nur für West-Stationen (zu wenige Tage, Regel: 10 Ereignistage).
+
+**Geändert, nur Anzeige und Text:**
+- Startseite und Urteil: Ein Upwind-Signal bestimmt das Wort nicht mehr. Das Wort kommt aus Sturm, Seemessung («Jetzt
+  foilbar», «Noch kein Wind») und Modellen. Das Signal steht als eigene Zeile «Upwind-Signal: Chasseral 35 kn Nordwest auf
+  dem Kamm seit 01:00», im Urteil mit «Ein Hinweis, keine Ankündigung».
+- `nochKeinWind`: Ein Signal hält «Noch kein Wind» nicht mehr auf (vorher: jedes Signal, auch ungeprüft). Sturm geht vor.
+- Push: Titel «Upwind-Signal — Messung» statt «Wind kommt — Messung». Bedingung, Zeitpunkt und Priorität unverändert;
+  `eval/measure.cjs` misst den Push wie bisher.
+- Methode (`index.html`): Abschnitt «Upwind-Signal» mit den Zahlen oben statt «oft 30 bis 90 Minuten früher».
+- v51 «nach dem Wind» zurückgenommen (`windHeute`, `nachWind`, `NACH_WIND_MIN`, `eval/nach-wind.cjs`; in Commit b2bf679
+  erhalten): Ohne Versprechen gibt es nichts, das nach dem Wind veralten könnte. Der Text «hat den Wind bis 11:47
+  angekündigt» war zudem selbst unlogisch (Signal seit 01:00, Wind ab 09:46). `sysName` aus v51 bleibt.
+- Neu `eval/IDEEN.md`: H-W1, West-Stationen als Kandidaten für ein echtes «Wind kommt».
+
+**Offen.** Push-Priorität 4 (hoch) für einen Hinweis; Simons Push ist aus. Die Farbe des Urteils kommt jetzt immer aus den
+Modellen, auch wenn ein Signal steht.
+
+## v53 (11.12.2026): Nordwest heisst «Nordwest», Joran nur mit Regel E
+
+Simon, 11.12.: «Joran/NW am See auch umbenennen.» Bisher hiess der Sektor 280–340° überall «Joran/NW»: am See (Vingelz
+3 kn NW → «Joran/NW»), in der Prognose («9 kn Joran/NW in Vingelz»), im Push-Text der Prognose und an den Upwind-Stationen.
+Belegt ist Joran aber nur mit Regel E (v50: auf Nordwest am Chasseral folgte am See meist West oder kein Wind).
+
+**Geändert, nur Text:**
+- `DIRS`: Name «Nordwest» statt «Joran/NW». Kennung bleibt «joran», Sektor 280–340° bleibt.
+- `sysName`: Nordwest heisst mit Regel E «Joran», ohne Regel E auf dem Chasseral «Nordwest auf dem Kamm», sonst «Nordwest».
+- «Jetzt foilbar» mit einer am See nicht gewählten Richtung (`viaUp`): statt «Joran (am See umgelenkt, SW)» die gemessene
+  Richtung mit «Richtung nicht gewählt, zählt, weil Regel E Joran meldet» bzw. «… weil eine Upwind-Station Nordwest meldet».
+  Die Regel in `lakeNow` selbst (Annahme H-B1) ist nicht geändert; mit allen Richtungen aktiv (Simons Einstellung) greift sie nicht.
+- Methode (`index.html`): ein Satz dazu.
+
+**Nachweis:** `node eval/gleich.cjs --erlaubt lageHint,nochKeinWind` zeigt Abweichungen in `upwindNow`, `nowcast` und
+`describe`, weil der Name in deren Ergebnis steht. Derselbe Lauf mit dem alten Namen in `DIRS` (`--erlaubt …,DIRS`) zeigt
+nur `lageHint` aus v50: Es ändert sich nur der Name. `selftest` bestanden (sysName mit und ohne Regel E),
+`windbild.cjs --pruefen` stimmt, `windbild-test.py` 131 ok, Seite mit echten Messdaten: Vingelz «NW Nordwest».
+
+**Offen.** Die Lagen im Windbild heissen weiter «Joran», «Front-Joran», «Abend-Joran»; ohne Joran-Zeichen steht seit v51
+«Nordwest auf dem Kamm». Ob Joran-Zeichen der Modelle allein den Namen «Joran» rechtfertigen, ist nicht gemessen.
+
+## v54 (11.12.2026): Lage im Windbild heisst «Joran» nur mit Regel E
+
+Nachzug zu v53. Die Lage `joran` im Windbild hiess «Joran», sobald die Modelle Joran-Zeichen zeigten; ohne Zeichen stand seit
+v51 «Nordwest auf dem Kamm». Joran-Zeichen der Modelle sind als Beleg für Joran am See nicht gemessen, Regel E schon (v50).
+
+**Geändert, nur Text (`app/windbild.js`, `joranName`):**
+- Kopf «Jetzt:», Zeitfenster, Name des Bilds live und je Modellstunde: «Joran» nur mit Regel E (`nc.eOk`), sonst nach der
+  Quelle «Nordwest auf dem Kamm» (Chasseral, Messung oder Prognose) bzw. «Nordwest». Modellstunden ohne Messung heissen «Nordwest».
+- Beschriftung der Karte (aria-label): ohne «Front-Joran»/«Abend-Joran», solange die Lage nicht «Joran» heisst.
+- Methode (`index.html`): «… und im Windbild heisst Nordwest «Nordwest»».
+
+**Nicht geändert:** Wahl der Lage (`vorwahl`, `stunde`, `mischLage`), Karte, Feld, Varianten, `data/windbild.json`.
+
+**Nachweis:** `aufbau` in Ordnung, `selftest` bestanden, `gleich` wie v53 (nur Namen in `upwindNow`, `nowcast`, `describe`
+und `lageHint` aus v50; `core` in v54 unverändert), `windbild.cjs --pruefen` stimmt, `windbild-test.py` 131 ok, 0 Fehler.
+Seite mit echten Messdaten 11.12. abends: Windbild «Jetzt: Nordwest auf dem Kamm · Messung Chasseral, ohne Joran-Zeichen»,
+keine Konsolenfehler.
+
+**Offen.** Die Varianten «Front-Joran» und «Abend-Joran» (Vorlage, Variantenwahl) und das Feld der Lage `joran` sind nicht
+gegen Messungen am See geprüft. Sie bleiben, bis eine Messung zeigt, ob ihr Bild am See stimmt.

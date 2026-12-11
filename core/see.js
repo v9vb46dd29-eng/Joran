@@ -52,8 +52,8 @@ function seeStation(lk, id){
   return rows.length ? {rows} : {err:(lk && lk.st && lk.st[id] && lk.st[id].err) || "keine Werte"};
 }
 /* Messlage am See: letzter Wert frisch (< 40 min), die letzten (bis zu zwei) frischen Werte ≥ Schwelle in aktiver Richtung */
-/* upSys: Windsystem, das die Upwind-Stationen gerade melden (nowcast().upSys). Am See wird der Joran umgelenkt
-   (Teilung zwischen Vingelz und Alfermée), darum zählt dann jede Richtung am See als dieses System. */
+/* upSys: Windsystem, das die Upwind-Stationen gerade melden (nowcast().upSys). Annahme (H-B1, nicht belegt, eval/IDEEN.md):
+   Am See wird der Joran umgelenkt, darum zählt dann jede Richtung am See als dieses System. */
 function lakeNow(lk, St, now, upSys){
   const dOk = d => dirOn(d,St) || !!(upSys && St.dirs[upSys]);
   return LAKE.map(L=>{

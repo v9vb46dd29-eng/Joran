@@ -14,7 +14,7 @@ const SILOS = {
   see: "parseMeteobase mergeLake lakeRows lakeXNow seeStation lakeNow lakeDay LAKE_COVER lakeStorm",
   prognose: "joranCheck lageTag evalHours evalDay levelOf windWindow summarize clsOf hoeheDay hoeheOk describe",
   messung: `joranType isExtra frontCheck fresh ruleE stTs stTrust stRel isTrusted stSecFn upwindNow nowcast nochKeinWind
-    lageHint chaWest lapseRate`,
+    lageHint sysName chaWest lapseRate`,
   kalibrierung: "fitModel evOf isEv stationDayMax calibrateStation",
   daten: `getJSON ortszeit fetchModel updateLake fetchLake fetchLakeNow fetchJura fetchHistory
     fetchStation fetchStations fetchAll parseSMN fetchHoehe fetchWindbild fetchPunkt`,

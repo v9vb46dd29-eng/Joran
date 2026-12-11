@@ -55,7 +55,9 @@ const DIRS = [
   {id:"so",    name:"Südost",   a:110, b:160},
   {id:"s",     name:"Süd",      a:160, b:215},
   {id:"w",     name:"West/SW",  a:215, b:280},
-  {id:"joran", name:"Joran/NW", a:280, b:340}
+  /* Name «Nordwest», nicht «Joran/NW» (v53, Simon 11.12.2026): Nordwest heisst nur dann Joran, wenn Regel E greift
+     (messung.sysName). Die Kennung bleibt «joran». */
+  {id:"joran", name:"Nordwest", a:280, b:340}
 ];
 const WINS = {abend:[16,21,"Abend 16–21"], nami:[12,21,"Nachmittag 12–21"], tag:[9,21,"Tag 9–21"]};
 const LEVELS = ["unwahrscheinlich","knapp","möglich","wahrscheinlich","sehr wahrscheinlich"];

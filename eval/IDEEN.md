@@ -54,7 +54,7 @@ danach eine Hypothese für das Modell formulieren und durch den Build-Review-Loo
 
 | | Befund | Urteil |
 |---|---|---|
-| H-B1 | Kein Abend-Joran im Archiv. | offen |
+| H-B1 | Kein Abend-Joran im Archiv. Nachgeprüft am 11.12.2026 mit `--bis 2026-12-11` (58 Tage, 15.10.–11.12.): weiterhin nur die eine Joran-Episode nach Regel E (25.10., siehe H-B2), also keine Teilung gemessen. Biel Hafen liefert erst seit 30.11., seither kein Joran. Seit v50 nennt die App die Teilung nicht mehr, nur die gemessene Differenz Ipsach − Vingelz. | offen, nicht belegt |
 | H-B2 | Eine Episode (25.10., Typ dyn, Sturm-Westlage): Ipsach 13–18 kn W–WNW, Vingelz meist SW 7–12 kn, Ipsach im Mittel 6 kn über Vingelz. Ein Ast, Vingelz nicht abgedeckt. | passt, 1 Episode |
 | H-B3 | Vingelz aus N bis ONO ohne Bise: an den Nordlagen (17. und 28.10.), kurz beim Joran (25.10., 18:30, NO 5 kn), an zwei Morgen in Sturm-Südwestlage (23.10., Courtelary 7–15 kn talabwärts, Vingelz 3–4 kn NNO–ONO, Ipsach still) und in ruhigen Nächten mit 3–5 kn. Die Richtungen passen zur Lage des Schluchtausgangs (von Vingelz aus rund 50°). Ein Wirbel im Lee des Hangs ist nicht ausgeschlossen. | passt teilweise |
 | H-B4 | 17.10., 16–18 Uhr: Chasseral 23–28 kn N, Grenchen 2–6 kn, Cressier 1–3 kn, Ipsach 11–15 kn NNO (Böen bis 24 kn), Vingelz 4–7 kn NO/ONO. Am 28.10. dasselbe Bild schwächer. Courtelary dabei O bis OSO, also talaufwärts. | passt, 2 Tage |
@@ -126,3 +126,18 @@ Musterkarte; seit v49 nicht mehr (Einfachheit).
 
 Visualisiert in der Karte «Wind in der Bieler Bucht» (Artefakt in Claude), Joran mit Varianten Abend- und Front-Joran,
 Nordlage mit Weg durchs Taubenloch, Thermik mit Seewind am Tag und Landwind am Abend (geschätzt).
+
+## «Wind kommt» wieder verdienen: Welches Upwind-Signal kündigt Wind in 30–90 min an? (Simon, 11.12.2026)
+
+**Ziel (Simon):** «Wind kommt» soll heissen: Wind am See in den nächsten rund 30 bis 90 Minuten. Seit v52 steht das Wort
+nicht mehr, weil kein Signal das bisher leistet (`node eval/wind-kommt.cjs`, 16.10.–11.12.2026, 12 kn: 161 Ankündigungen,
+19 mit foilbarem Wind innert 90 min, 118 ohne Wind am selben Tag).
+
+**H-W1 (offen, zu wenig Daten):** Die West-Stationen nahe am See (Payerne, Neuchâtel, Cressier mit Regel E) kündigen
+Wind am See in 30–90 min an. Bisher 12 Ankündigungen bei 12 kn, 8 davon mit Wind innert 90 min, 2 ohne Wind am selben Tag.
+Chasseral, Grenchen und Wynau (149 Ankündigungen) taugen dafür nicht: 11 mit Wind innert 90 min, 116 ohne Wind am selben Tag.
+
+**Prüfen, sobald 10 Ereignistage je Station vorliegen:** `node eval/wind-kommt.cjs --T 12` und `--T 14`, je Station
+Ankündigungen mit Wind innert 30–90 min und ohne Wind am selben Tag. Erst wenn eine Station die Aussage in der grossen
+Mehrheit erfüllt, für sie wieder «Wind kommt» anzeigen; mit Holdout und Reviewer (Skill modell-messen). Daneben prüfen,
+ob «Wind heute noch möglich» (Vorlauf Stunden) für Chasseral und Grenchen besser stimmt als die Modelle.

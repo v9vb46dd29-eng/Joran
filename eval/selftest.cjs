@@ -156,5 +156,20 @@ ok("Zu wenige Ereignistage → vorläufig", /VORLÄUFIG/.test(R.verdict));
   ok("meteoBase ohne Temperaturen (Erlach): Wind gelesen", pm.mean===2.5 && pm.dir===202.5 && pm.gust===3.7 && pm.air===null && pm.t==="2026-11-29T21:53:00.000Z");
 }
 
+/* Name des Signals (v51) und «Noch kein Wind» trotz Upwind-Signal (v52): Ein Signal ist ein Hinweis, keine Ankündigung */
+{
+  const at = hm => new Date(`2026-12-11T${hm}:00+01:00`);
+  const sys = C.DIRS.find(y=>y.id==="joran");
+  const cha = (since, eOk) => ({eOk:!!eOk, e:{since:at("07:30")}, front:[], sig:[{}], trusted:[{up:{name:"Chasseral", abk:"cha"}, u:{since, sys}}]});
+  const ruhig = [{fresh:true, ok:false, L:{id:"vin", name:"Vingelz"}, last:{mean:3, dir:60}}];
+  ok("nochKeinWind: Upwind-Signal hält «Noch kein Wind» nicht auf", (r=>!!r && r.length===1 && r[0]===ruhig[0])(C.nochKeinWind(cha(at("07:00")), ruhig, C.merge({T:12}))));
+  ok("nochKeinWind: Sturm geht vor", C.nochKeinWind(Object.assign(cha(at("07:00")), {front:[{}]}), ruhig, C.merge({T:12}))===null);
+  const s0 = cha(at("07:00")).trusted[0];
+  ok("sysName: Nordwest auf dem Chasseral ohne Regel E heisst «Nordwest auf dem Kamm»", C.sysName(s0, {eOk:false})==="Nordwest auf dem Kamm");
+  ok("sysName: mit Regel E heisst es Joran", C.sysName(s0, {eOk:true})==="Joran");
+  ok("sysName: andere Station ohne Regel E heisst «Nordwest», ohne System leer", C.sysName({up:{abk:"crm"}, u:{sys}}, {eOk:false})==="Nordwest" && sys.name==="Nordwest" && C.sysName({up:{abk:"cha"}, u:{}}, {eOk:false})==="");
+  ok("sysName: West bleibt West", C.sysName({up:{abk:"pay"}, u:{sys:C.DIRS.find(y=>y.id==="w")}}, {eOk:true})==="West/SW");
+}
+
 console.log(fail ? `\n${fail} Test(s) fehlgeschlagen` : "\nAlle Tests bestanden");
 process.exitCode = fail ? 1 : 0;

@@ -1,6 +1,6 @@
 # Aufbau der App
 
-Stand v49 (9.12.2026). Joran kommt ohne Build und ohne Abhängigkeiten aus: GitHub Pages liefert die Dateien, wie sie im
+Stand v54 (11.12.2026). Joran kommt ohne Build und ohne Abhängigkeiten aus: GitHub Pages liefert die Dateien, wie sie im
 Repo liegen, die Action und die Auswertung laden denselben Rechenkern mit `require`.
 
 ## Wozu der Umbau
@@ -21,17 +21,17 @@ Reihenfolge ist die der Abhängigkeit: Ein Silo darf nur Silos brauchen, die wei
 
 | Silo | Aufgabe | braucht | Zeilen |
 |---|---|---|---|
-| `konstanten` | Spots, Seestationen (`LAKE` Vingelz und Ipsach, `LAKE_X` weitere, `LAKE_ALL`), Upwind-Stationen (auch Seestationen mit `see`), Windsysteme, Zeitfenster, Grenzwerte, Standard-Einstellungen | – | 115 |
+| `konstanten` | Spots, Seestationen (`LAKE` Vingelz und Ipsach, `LAKE_X` weitere, `LAKE_ALL`), Upwind-Stationen (auch Seestationen mit `see`), Windsysteme, Zeitfenster, Grenzwerte, Standard-Einstellungen | – | 117 |
 | `helfer` | Runden, Richtungen, Zeit in Europe/Zurich | konstanten | 42 |
 | `modell` | Parameter des Prognosemodells (Modell v2, H3, H4, Lage-Faktor `LAGE`), `MODEL.active`, `LAGE.active` | – | 67 |
 | `see` | Seemessung auswerten: Lage jetzt, Sturm, Wahrheit eines Tages (nur `LAKE`), weitere Seestationen jetzt (`lakeXNow`), Seestation als Upwind-Reihe (`seeStation`) | konstanten, helfer | 113 |
 | `prognose` | Modellprognose auswerten: Stufe, Anzeichen für Joran, Höhenwind, Lage des Tages (`lageTag`), Restprognose für heute (`opt.ab`) | konstanten, helfer, modell | 163 |
-| `messung` | Live-Signal: Upwind-Regel, Regel E, Böenfront, Kopplung, `nowcast`, `nochKeinWind` | konstanten, helfer, modell, see | 195 |
+| `messung` | Live-Signal: Upwind-Regel, Regel E, Böenfront, Kopplung, `nowcast`, `nochKeinWind`, Name des Signals (`sysName`) | konstanten, helfer, modell, see | 206 |
 | `kalibrierung` | Parameter aus der Vergangenheit bestimmen: Modell v2 (`fitModel`) und Schwelle je Station (`calibrateStation`), beide nur für `eval/` und inaktiv bis zur Prüfung am 28.12.2026 | alle oben | 178 |
 | `daten` | Alles, was ins Netz geht (Open-Meteo, SwissMetNet, meteoBase, `data/windbild.json`); `ortszeit` stellt die Zeit der Open-Meteo-Reihen richtig | konstanten, see | 243 |
 | `einstellungen` | Push-Einstellungen prüfen (`users/simon.json`) | konstanten, helfer | 38 |
 
-`core.js` ist nur noch die Fassade. Sie führt die 103 öffentlichen Namen auf (75 Funktionen, 28 Konstanten) und fasst sie zu einem Objekt zusammen
+`core.js` ist nur noch die Fassade. Sie führt die 104 öffentlichen Namen auf (76 Funktionen, 28 Konstanten) und fasst sie zu einem Objekt zusammen
 (`JoranCore` im Browser, `require("./core.js")` in Node). `push/`, `eval/` und die Oberfläche kennen nur die Fassade.
 Für sie hat sich nichts geändert.
 
@@ -47,10 +47,10 @@ Jedes Silo hat denselben Rahmen aus fünf Zeilen. Er lädt die gebrauchten Silos
 | `app.css` | Darstellung (hell, dunkel, automatisch) | 313 |
 | `basis.js` | Kurzformen, Speicher im Browser (einstellbar nur Schwelle und Zeitfenster; Modellfaktor 1, Stationsschwellen, Richtungen, Spots und Mindestdauer fest auf dem Startwert, wie im Push), Gesamt-Rendern | 46 |
 | `see.js` | Karten «Am See jetzt», darunter die Zeile der weiteren Seestationen (`renderLakeX`) | 76 |
-| `live.js` | Startseite: «Wind kommt?» und die nächsten 4 Tage, kurz. Für heute ab Fensterbeginn die Restprognose (`restAb`, `vorbeiTxt`). Blatt «Erklärungen»: Urteil mit Begründung, Diagramm, Hinweise («Stimmen die Modelle gerade?», «Anzeichen für Joran», «Höhenwind»), Stationen, Quellen | 411 |
+| `live.js` | Startseite: «Wind kommt?» (Urteil aus Modellen und Seemessung, Upwind-Signal als Hinweis) und die nächsten 4 Tage, kurz. Für heute ab Fensterbeginn die Restprognose (`restAb`, `vorbeiTxt`). Blatt «Erklärungen»: Urteil mit Begründung, Diagramm, Hinweise («Stimmen die Modelle gerade?», «Anzeichen für Joran», «Höhenwind»), Stationen, Quellen | 411 |
 | `einstellungen.js` | Einstellungsblatt: Schwelle und Zeitfenster | 11 |
 | `push.js` | Push für Simon: Stand aus `users/simon.json`, mit Token speichern und Testlauf, GitHub-API | 79 |
-| `windbild.js` | Sektion «Windbild»: Karte der Bieler Bucht auf der Startseite. Lage von jetzt, an den Messungen ausgerichtet, Zahlen nur, wo gemessen wird (Chasseral in See und Bucht); Ausschnitt Region mit allen Upwind-Stationen und Mathod, Feld über der ganzen Region (live mit allen gemessenen Stationen als Stützpunkten, `regionRef`); La Neuveville als Modellmittel (`fetchPunkt`, als «Modell» gekennzeichnet); weitere Spots ohne Messung (`SPOTS_KARTE`: Wingreis, St-Blaise) als Schätzung aus dem Feld (`spotsGeschaetzt`), sobald sie im Bild sind; Lage von jetzt zuerst aus der Messung (Chasseral, bei schwachem Chasseral der See), dann aus der Prognose; bei einer Lage vom See (Chasseral schwach) daneben die abweichende Lage fürs Zeitfenster aus der Prognose («Abend: … (Prognose)»); Regler 24 h in drei Phasen: Messung führt (`FUEHRT`: Chasseral 2 h, nur See 0 h), dann Kombination, dann Prognose (`mischLage`, `mischKn`, `quote`). Zoom mit zwei Fingern, Trackpad oder Ctrl + Mausrad (`zoomen`, `Z`: Massstab und Mitte, `fit` zeichnet scharf neu), herauszoomen bis zur ganzen Region (`ZMIN`, Detailstufe `T.z` nach Massstab). Weitere Seestationen (`LAKE_X`) ersetzen live ihren geschätzten Stützpunkt (`pt`, `liveRef`) und stehen mit Zahl in See und Bucht (`seeX`), Erlach und Twann in der Region als Upwind-Stationen; misst Wingreis oder La Neuveville, zeigt der Spot die Messung statt Schätzung oder Modell (`spotsGeschaetzt`, `neuvGemessen`) | 783 |
+| `windbild.js` | Sektion «Windbild»: Karte der Bieler Bucht auf der Startseite. Lage von jetzt, an den Messungen ausgerichtet, Zahlen nur, wo gemessen wird (Chasseral in See und Bucht); Ausschnitt Region mit allen Upwind-Stationen und Mathod, Feld über der ganzen Region (live mit allen gemessenen Stationen als Stützpunkten, `regionRef`); La Neuveville als Modellmittel (`fetchPunkt`, als «Modell» gekennzeichnet); weitere Spots ohne Messung (`SPOTS_KARTE`: Wingreis, St-Blaise) als Schätzung aus dem Feld (`spotsGeschaetzt`), sobald sie im Bild sind; Lage von jetzt zuerst aus der Messung (Chasseral, bei schwachem Chasseral der See), dann aus der Prognose; bei einer Lage vom See (Chasseral schwach) daneben die abweichende Lage fürs Zeitfenster aus der Prognose («Abend: … (Prognose)»); Regler 24 h in drei Phasen: Messung führt (`FUEHRT`: Chasseral 2 h, nur See 0 h), dann Kombination, dann Prognose (`mischLage`, `mischKn`, `quote`). Zoom mit zwei Fingern, Trackpad oder Ctrl + Mausrad (`zoomen`, `Z`: Massstab und Mitte, `fit` zeichnet scharf neu), herauszoomen bis zur ganzen Region (`ZMIN`, Detailstufe `T.z` nach Massstab). Weitere Seestationen (`LAKE_X`) ersetzen live ihren geschätzten Stützpunkt (`pt`, `liveRef`) und stehen mit Zahl in See und Bucht (`seeX`), Erlach und Twann in der Region als Upwind-Stationen; misst Wingreis oder La Neuveville, zeigt der Spot die Messung statt Schätzung oder Modell (`spotsGeschaetzt`, `neuvGemessen`). Die Lage joran heisst nur mit Regel E «Joran», sonst nach der Quelle «Nordwest auf dem Kamm» oder «Nordwest» (`joranName`) | 790 |
 | `start.js` | Daten holen, auffrischen, Blätter Einstellungen und Erklärungen, Bedienelemente verdrahten | 139 |
 
 Das sind klassische Skripte. Sie teilen sich ihre Namen und werden in dieser Reihenfolge geladen. Die Grenzen sind hier
@@ -65,7 +65,7 @@ also Ordnung und keine Mauer: Eine Datei kann auf Funktionen einer anderen zugre
 2. Nur `daten` geht ins Netz. Der Rechenkern kennt weder Seite noch Browser-Speicher.
 3. Action, Auswertung und Oberfläche brauchen nur die Fassade, nie ein Silo direkt.
 4. `index.html` lädt die Silos in der Reihenfolge der Fassade, danach `core.js`, danach `app/`, `start.js` zuletzt.
-5. Alle Dateien und die Kopfzeile tragen dieselbe Version (`?v=49`, «v49»). Bei jeder Änderung an allen Stellen
+5. Alle Dateien und die Kopfzeile tragen dieselbe Version (`?v=54`, «v54»). Bei jeder Änderung an allen Stellen
    gleich hochzählen, sonst mischt der Browser alte und neue Dateien.
 6. Nur `app/push.js` spricht mit der GitHub-API. Wetterdaten holt die Oberfläche nur über den Rechenkern.
 7. `MODEL.active` und `LAGE.active` sind `false`, bis Simon eine Aktivierung mergt.

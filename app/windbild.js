@@ -273,7 +273,7 @@ function heute(){
   if(r.lage && r.art==="messung" && !r.kamm && /^Seemessung/.test(r.quelle) && x.kammM && !r.ueber && !r.unsicher && hour>=8 && hour<=h1){
     const p = vorwahl({monat:x.monat, s:x.s, kammP:x.kammP, jc:x.jc, mixP:x.mixP});
     if(p.lage && !wsGleich(p.lage, r.lage)){ const l = DATA.lagen.find(z=>z.id===p.lage);
-      r.fenster = {lage:p.lage, name:p.lage==="west" || p.lage==="sued" ? "West oder Süd" : l ? l.name : p.lage,
+      r.fenster = {lage:p.lage, name:p.lage==="west" || p.lage==="sued" ? "West oder Süd" : p.lage==="joran" ? joranName(p) : l ? l.name : p.lage,
         wort:{abend:"Abend", nami:"Nachmittag", tag:"Später"}[S.win] || "Später"}; }
   }
   return r;
@@ -613,8 +613,15 @@ function badges(){
 /* Ohne Lage: Liegt die angezeigte Stärke (Messung und Modell gemischt, nie unter dem Modell) an jedem Spot mit Wert unter
    3 kn, heisst das «kaum Wind», nicht «keine Lage erkennbar» */
 const kaum = () => { const v = ["vin","ips"].map(id=>BILD.ref[id]).filter(Boolean); return v.length>0 && v.every(z=>z.kn<3); };
+/* Name der Lage joran (v51, v54, Simon 11.12.): «Joran» nur mit Regel E (h.nc.eOk), wie überall in der App seit v53. Sonst
+   nach der Quelle: vom Chasseral (Messung oder Prognose) «Nordwest auf dem Kamm», sonst «Nordwest». Die Lage bleibt joran
+   (Karte, Spots, Variante); nur der Name ändert. Am 11.12. stand Chasseral-Nordwest ab 01 Uhr, am See kam Südwest
+   (eval/ITERATIONEN.md, v50). */
+const regelE = h => !!(h && h.nc && h.nc.eOk);
+const joranName = h => regelE(h) ? "Joran" : (h && h.quelle || "").includes("Chasseral") ? "Nordwest auf dem Kamm" : "Nordwest";
+const lageName = h => h.lage==="joran" ? joranName(h) : (DATA.lagen.find(l=>l.id===h.lage)||{}).name || "";
 function head(){
-  const h = HEUTE, hl = h.lage ? DATA.lagen.find(l=>l.id===h.lage) : null;
+  const h = HEUTE, hl0 = h.lage ? DATA.lagen.find(l=>l.id===h.lage) : null, hl = hl0 && {id:hl0.id, name:lageName(h)};
   /* «Jetzt» bei einer Messung, «Heute» bei der Prognose fürs Zeitfenster: Am Vormittag kann die Lage bis zum Abend drehen */
   const wann = h.art==="messung" ? "Jetzt" : "Heute";
   /* kurz: Lage und woher das Bild kommt */
@@ -632,7 +639,7 @@ function head(){
   el.querySelector(".wbtoday").dataset.quelle = h.quelle || "";
   const l = lageOf(), V = varOf();
   el.querySelectorAll(".wbviews button").forEach(b3=>b3.setAttribute("aria-pressed", b3.dataset.v===ST.view));
-  mapEl.setAttribute("aria-label", !BILD.lage ? `Karte ${VIEWS[ST.view].name}: keine Lage erkannt, nur der Wind an den Stationen.` : `Karte ${VIEWS[ST.view].name}: ${BILD.art==="typisch" ? "typischer" : BILD.art==="modell" ? "vorhergesagter" : "an der Messung ausgerichteter"} Wind bei ${BILD.name||l.name}${l.vars.length>1 && !ST.h ? ", "+V.label : ""}${V.status==="s" ? ", geschätzt" : ""}. ${["ips","vin"].map(id=>{ const n = BILD.ref[id], t = typ(id), nm = id==="ips" ? "Ipsach " : "Vingelz ";
+  mapEl.setAttribute("aria-label", !BILD.lage ? `Karte ${VIEWS[ST.view].name}: keine Lage erkannt, nur der Wind an den Stationen.` : `Karte ${VIEWS[ST.view].name}: ${BILD.art==="typisch" ? "typischer" : BILD.art==="modell" ? "vorhergesagter" : "an der Messung ausgerichteter"} Wind bei ${BILD.name||l.name}${l.vars.length>1 && !ST.h && !(l.id==="joran" && BILD.name && BILD.name!==l.name) ? ", "+V.label : ""}${V.status==="s" ? ", geschätzt" : ""}. ${["ips","vin"].map(id=>{ const n = BILD.ref[id], t = typ(id), nm = id==="ips" ? "Ipsach " : "Vingelz ";
     if(BILD.art!=="typisch") return nm+(n ? (BILD.art==="modell" ? "Modell " : "gemessen ")+r0(n.kn)+" kn "+card(n.dir) : "ohne Wert");
     return nm+(t ? (t.m ? "" : "geschätzt ")+r0(t.kn)+" kn "+card(t.dir) : "ohne Wert"); }).join(", ")}.`);
   const est = el.querySelector(".wbest"); est.textContent = BILD.art==="modell" ? "Prognose" : "geschätzt";
@@ -763,11 +770,11 @@ function update(){
   const bekannt = id => id && DATA.lagen.some(l=>l.id===id);
   if(ST.h===0){
     if(bekannt(HEUTE.lage)){ ST.type = HEUTE.lage; if(HEUTE.vk) ST.vk[HEUTE.lage] = HEUTE.vk; }
-    const ref = liveRef(); BILD = {art:Object.keys(ref).length ? "live" : "typisch", lage:bekannt(HEUTE.lage) ? HEUTE.lage : null, ref, name:lageOf().name};
+    const ref = liveRef(); BILD = {art:Object.keys(ref).length ? "live" : "typisch", lage:bekannt(HEUTE.lage) ? HEUTE.lage : null, ref, name:HEUTE.lage==="joran" ? joranName(HEUTE) : lageOf().name};
   } else {
     const r = stunde(ST.h, HEUTE);
     if(bekannt(r.lage)){ ST.type = r.lage; if(r.vk) ST.vk[r.lage] = r.vk; }
-    BILD = {art:"modell", lage:bekannt(r.lage) ? r.lage : null, ref:r.ref, T:r.T, name:r.westSued ? "West oder Süd" : lageOf().name, aus:r.aus, quote:r.quote};
+    BILD = {art:"modell", lage:bekannt(r.lage) ? r.lage : null, ref:r.ref, T:r.T, name:r.westSued ? "West oder Süd" : r.lage==="joran" ? (r.aus==="messung" && HEUTE.lage==="joran" ? joranName(HEUTE) : "Nordwest") : lageOf().name, aus:r.aus, quote:r.quote};
   }
   head();
   const refKey = Object.entries(Object.assign({}, regionRef(), BILD.ref)).map(([k,v])=>k+Math.round(v.kn)+"/"+Math.round(v.dir/5)).join(",");

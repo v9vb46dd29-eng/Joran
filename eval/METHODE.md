@@ -56,7 +56,7 @@ Zu Modell v2, Kopplung der Luftschichten und Höhenwind siehe auch `eval/ITERATI
 
 ## Joran am See.
 
- Die Fallböen teilen sich oft zwischen Vingelz und Alfermée: Ein Ast zieht in die Bucht Richtung Nidau, einer Richtung Sutz. Am See misst man dann Südwest oder Nordost statt Nordwest, und Vingelz liegt oft im Windschatten, während Ipsach mehr Wind hat. Darum bestimmen die Upwind-Stationen das Windsystem: Melden Regel E oder eine verlässliche Joran-Station Joran, zählt am See jede Richtung als Joran, und Joran zeigt einen Hinweis zur Joran-Lage. Die Modelle lösen diese Teilung nicht auf (Gitter 1–2 km).
+ Annahme von Simon (H-B1, eval/IDEEN.md): Die Fallböen teilen sich zwischen Vingelz und Alfermée, ein Ast zieht in die Bucht Richtung Nidau, einer Richtung Sutz. Am See misst man dann Südwest oder Nordost statt Nordwest, und Vingelz liegt im Windschatten. Belegt ist das nicht: Das Seearchiv (15.10.–11.12.2026) enthält eine einzige Joran-Episode (25.10., Front-Joran), und sie zeigt einen Ast Richtung Ipsach, keine Teilung. Die Regel bleibt trotzdem: Melden Regel E oder eine verlässliche Joran-Station Joran, zählt am See jede Richtung als Joran. Der Hinweis zur Joran-Lage nennt seit v50 nur noch die gemessene Differenz Ipsach − Vingelz (ab 4 kn), nicht mehr die Teilung.
 
 
 ## Taubenlöchler.

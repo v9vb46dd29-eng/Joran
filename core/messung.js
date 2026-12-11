@@ -147,25 +147,36 @@ function nowcast(stations, St, now, lk){
   const joran = !!St.dirs.joran && (eOk || trusted.some(s=>s.u.sys && s.u.sys.id==="joran"));
   return {sig, trusted, e, eOk, front, upSys: joran ? "joran" : null};
 }
-/* «Noch kein Wind»: Am See ist es ruhig und keine Upwind-Station meldet etwas. lake = Ergebnis von lakeNow (gefiltert
-   nach Spots). Gibt die frischen Seewerte zurück, sonst null. Ob die Prognose schon Wind erwartet, prüft die Oberfläche.
-   Nur Anzeige: Push und Stufe bleiben, wie sie sind (Entscheid Simon, 14.11.2026). */
+/* «Noch kein Wind»: Am See ist es ruhig und kein Sturm. lake = Ergebnis von lakeNow (gefiltert nach Spots). Gibt die
+   frischen Seewerte zurück, sonst null. Ob die Prognose schon Wind erwartet, prüft die Oberfläche. Nur Anzeige: Push und
+   Stufe bleiben, wie sie sind (Entscheid Simon, 14.11.2026). Ein Upwind-Signal hält «Noch kein Wind» seit v52 nicht mehr
+   auf: Es ist ein Hinweis, keine Ankündigung (Entscheid Simon 11.12.2026, eval/wind-kommt.cjs). */
 function nochKeinWind(nc, lake, St){
-  if(!nc || nc.front.length || nc.eOk || nc.sig.length) return null;
+  if(!nc || nc.front.length) return null;
   const f = (lake||[]).filter(x=>x.fresh && x.last && x.last.mean!=null);
   if(!f.length || f.some(x=>x.ok || over(x.last.mean, St))) return null;     /* gerundet, wie angezeigt */
   return f;
 }
-/* Hinweis bei Joran-Lage: Fallböen teilen sich zwischen Vingelz und Alfermée, Vingelz liegt oft im Windschatten
-   (Beobachtung Simon, Oktober 2026). lake = Ergebnis von lakeNow. */
+/* Hinweis bei Joran-Lage, nur aus der Messung: steht erst, wenn Ipsach jetzt mindestens 4 kn mehr misst als Vingelz.
+   Die Teilung der Fallböen zwischen Vingelz und Alfermée (H-B1, Simon) ist im Archiv nicht belegt (eval/IDEEN.md,
+   Stand 11.12.2026) und steht darum nicht im Text (v50). lake = Ergebnis von lakeNow. */
 function lageHint(nc, lake){
   const f = (lake||[]).filter(x=>x.fresh);
   const v = f.find(x=>x.L.id==="vin"), i = f.find(x=>x.L.id==="ips");
   const diff = v && i ? i.last.mean - v.last.mean : null;
-  if(!(nc && nc.upSys==="joran") && !(diff!=null && diff>=4 && nc && nc.sig.some(s=>s.up.sys.includes("joran") && !(s.up.extraSys||[]).includes("joran")))) return "";
-  let t = "Joran-Lage: Die Fallböen teilen sich oft zwischen Vingelz und Alfermée, Vingelz liegt dann im Windschatten. Draussen und Richtung Ipsach weht es meist stärker — vom Hafen Vingelz lohnt sich das Rausfahren auch, wenn Vingelz wenig zeigt.";
-  if(diff!=null && diff>=4) t += ` Ipsach misst jetzt ${Math.round(diff)} kn mehr als Vingelz.`;
-  return t;
+  if(diff==null || diff<4 || !nc) return "";
+  if(nc.upSys!=="joran" && !nc.sig.some(s=>s.up.sys.includes("joran") && !(s.up.extraSys||[]).includes("joran"))) return "";
+  return `Ipsach misst jetzt ${Math.round(diff)} kn mehr als Vingelz. Vom Hafen Vingelz lohnt sich das Rausfahren auch, wenn Vingelz wenig zeigt.`;
+}
+
+/* Name des Windsystems eines Signals für die Anzeige (v51, v53): Nordwest heisst nur mit Regel E «Joran». Ohne Regel E
+   heisst es auf dem Chasseral «Nordwest auf dem Kamm», an anderen Stationen «Nordwest». Im Archiv seit 15.10. folgte auf
+   Nordwest am Chasseral am See meist West oder kein Wind, Joran nur einmal, mit Regel E (eval/ITERATIONEN.md, v50). Die
+   Kennung des Systems bleibt «joran», es rechnet nichts anders. s = Signal aus nowcast().sig, nc = nowcast(). */
+function sysName(s, nc){
+  const y = s && s.u && s.u.sys; if(!y) return "";
+  if(y.id!=="joran") return y.name;
+  return nc && nc.eOk ? "Joran" : s.up.abk==="cha" ? "Nordwest auf dem Kamm" : y.name;
 }
 
 /* Typ eines Joran-Tages aus Messwerten (Hinweis, nicht kalibriert). onset = Beginn am See, S = {abk: Zeilen mit t als Date}.
@@ -191,5 +202,5 @@ function joranType(onset, S){
 }
 
 return {frontCheck, fresh, ruleE, stTs, stTrust, stRel, stSecFn, inHrs, chaWest, upwindNow, isExtra, isTrusted,
-  lapseRate, nowcast, nochKeinWind, lageHint, joranType};
+  lapseRate, nowcast, nochKeinWind, lageHint, sysName, joranType};
 });
