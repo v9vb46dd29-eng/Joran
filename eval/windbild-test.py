@@ -5,8 +5,12 @@ Abrufe ins Netz werden abgebrochen. Prüft: Vorwahl der Lage je Quelle (nach dem
 Regler (Messung führt, dann Kombination, dann Prognose; Stärke mischen, Quote), Chasseral in See und Bucht, Mathod in der Region,
 Messpunkte aufgeräumt (v58: kein Punkt unter einer Beschriftung, keine Zahl ohne Namen, kein Strich ausser Vingelz und Ipsach),
 Karte nur auf der Startseite (seit v49 ohne Musterkarte), reduzierte Bewegung, Animation nur im Bild, Konsolenfehler.
+Uhr: Szenario P (Regel E) läuft mit fester Uhr um 17 Uhr, sonst rechnet die App das Upwind-Signal nicht (nur 2 h vor bis zum Ende
+des Zeitfensters, beim Abend 14:00–21:59). Browser-Uhr und künstliche Daten gehen dann gemeinsam (stelle_uhr). Mit UHR=HH:MM laufen alle
+anderen Szenarien zu dieser Uhrzeit (heute, Europe/Zurich): So lässt sich prüfen, ob ein Szenario an der Tageszeit hängt.
 Aufruf: python3 eval/windbild-test.py [Ordner für Screenshots]   Chrome: Umgebungsvariable CHROME, sonst /usr/bin/google-chrome"""
 import json, sys, time, datetime, re, threading, http.server, functools, os, tempfile
+from zoneinfo import ZoneInfo
 from playwright.sync_api import sync_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT=sys.argv[1] if len(sys.argv)>1 else tempfile.mkdtemp(prefix="windbild-"); os.makedirs(OUT, exist_ok=True)
 CHROME=os.environ.get("CHROME","/usr/bin/google-chrome")
@@ -15,6 +19,17 @@ class Q(h.func):
     def log_message(self,*a): pass
 srv=http.server.ThreadingHTTPServer(("127.0.0.1",8765), functools.partial(Q, directory=ROOT)); threading.Thread(target=srv.serve_forever,daemon=True).start()
 fails=[]
+# Uhr des laufenden Szenarios (UTC ohne Zone) oder None = echte Zeit. Alle künstlichen Daten rechnen von hier aus.
+NOW=None; UHR=os.environ.get("UHR")
+def now_utc(): return NOW or datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+def stelle_uhr(pg, uhr=None):
+    """Szenario zu einer Uhrzeit «HH:MM» (heute, Europe/Zurich), sonst zu UHR, sonst zur echten Zeit. Vor goto aufrufen: stellt die
+    Uhr des Browsers und die Zeit der künstlichen Daten gleich."""
+    global NOW
+    u=uhr or UHR; NOW=None
+    if not u: return
+    h,m=map(int,u.split(":")); t=datetime.datetime.now(ZoneInfo("Europe/Zurich")).replace(hour=h,minute=m,second=0,microsecond=0)
+    NOW=t.astimezone(datetime.timezone.utc).replace(tzinfo=None); pg.clock.install(time=t)
 # Lage von heute: Name in der Kopfzeile des Windbilds (seit v49 gibt es keine Lagen-Knöpfe mehr)
 LAGE={l["name"]:l["id"] for l in json.load(open(os.path.join(ROOT,"data","windbild.json"),encoding="utf8"))["lagen"]}
 LAGE["Nordwest auf dem Kamm"]="joran"; LAGE["Nordwest"]="joran"   # v51, v54: Lage joran heisst ohne Regel E nach ihrer Quelle (v55: dann ohne Bild)
@@ -33,35 +48,35 @@ ORDNUNG="""()=>{ const m=document.querySelector('.wbmap').getBoundingClientRect(
     if(a.left<b.right-1 && b.left<a.right-1 && a.top<b.bottom-1 && b.top<a.bottom-1) f.push('überlappt: '+labs[i].t+' / '+labs[k].t); }
   return f; }"""
 def model_json(wd, ws):
-    base=datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).replace(hour=0,minute=0,second=0,microsecond=0)-datetime.timedelta(days=1)
+    base=now_utc().replace(hour=0,minute=0,second=0,microsecond=0)-datetime.timedelta(days=1)
     times=[(base+datetime.timedelta(hours=i)).strftime("%Y-%m-%dT%H:00") for i in range(24*6)]
     n=len(times)
     return [{"latitude":47.1,"longitude":7.2,"hourly":{"time":times,"wind_speed_10m":[ws]*n,"wind_direction_10m":[wd]*n,"wind_gusts_10m":[ws*1.4]*n,"cape":[0]*n}} for _ in range(3)]
 def punkt_json(wd, ws):
     # fetchPunkt (La Neuveville): ein Punkt, alle Modelle mit Suffix
-    base=datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).replace(hour=0,minute=0,second=0,microsecond=0)-datetime.timedelta(days=1)
+    base=now_utc().replace(hour=0,minute=0,second=0,microsecond=0)-datetime.timedelta(days=1)
     times=[(base+datetime.timedelta(hours=i)).strftime("%Y-%m-%dT%H:00") for i in range(24*3)]; n=len(times); h={"time":times}
     for k,m in enumerate(["meteoswiss_icon_ch1","meteoswiss_icon_ch2","icon_d2","meteofrance_arome_france_hd"]):
         h["wind_speed_10m_"+m]=[ws-2+k]*n; h["wind_direction_10m_"+m]=[wd]*n
     return {"latitude":47.063,"longitude":7.1,"utc_offset_seconds":0,"hourly":h}
 def jura_json(kamm):
-    base=datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).replace(hour=0,minute=0,second=0,microsecond=0)-datetime.timedelta(days=1)
+    base=now_utc().replace(hour=0,minute=0,second=0,microsecond=0)-datetime.timedelta(days=1)
     times=[(base+datetime.timedelta(hours=i)).strftime("%Y-%m-%dT%H:00") for i in range(24*6)]; n=len(times)
     return [{"hourly":{"time":times,"pressure_msl":[1015]*n,"wind_speed_10m":[kamm[1]]*n,"wind_direction_10m":[kamm[0]]*n}} for _ in range(5)]
 def lake_json(vals):
-    now=datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None); st={}
+    now=now_utc(); st={}
     for k in ("vin","ips"):
         v=vals.get(k); st[k]={"rows":[{"t":(now-datetime.timedelta(minutes=m)).strftime("%Y-%m-%dT%H:%M:00.000Z"),"mean":v[0],"dir":v[1],"gust":v[0]*1.3} for m in (25,15,5)] if v else []}
     return {"updated":now.isoformat()+"Z","st":st}
 def smn_csv(kn, d, temp):
     # SwissMetNet 10 min (data.geo.admin.ch): drei Werte der letzten halben Stunde, Wind in km/h, Zeit UTC
-    now=datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None); t0=now.replace(minute=now.minute//10*10, second=0, microsecond=0)
+    now=now_utc(); t0=now.replace(minute=now.minute//10*10, second=0, microsecond=0)
     rows=[(t0-datetime.timedelta(minutes=10*k)).strftime("%d.%m.%Y %H:%M")+f";{d};{kn*1.852:.2f};{kn*1.3*1.852:.2f};{temp}" for k in (2,1,0)]
     return "station_abbr;reference_timestamp;dkl010z0;fu3010z0;fu3010z1;tre200s0\n"+"\n".join("CHA;"+r for r in rows)
-def run(p, name, scheme, wd, ws, lake, reduced=False, shots=True, kamm=None, vh=844, smn=None):
+def run(p, name, scheme, wd, ws, lake, reduced=False, shots=True, kamm=None, vh=844, smn=None, uhr=None):
     b=p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
     ctx=b.new_context(viewport={"width":390,"height":vh}, device_scale_factor=2, color_scheme=scheme, reduced_motion="reduce" if reduced else "no-preference", locale="de-CH", timezone_id="Europe/Zurich")
-    pg=ctx.new_page(); errs=[]
+    pg=ctx.new_page(); errs=[]; stelle_uhr(pg, uhr)
     pg.on("console", lambda m: errs.append(m.text) if m.type=="error" and "Failed to load resource" not in m.text else None)
     pg.on("pageerror", lambda e: errs.append("pageerror: "+str(e)))
     def route(r):
@@ -335,8 +350,10 @@ with sync_playwright() as p:
     j=pg.evaluate("()=>({t:document.querySelector('.wbtoday').innerText, a:document.querySelector('.wbmap').getAttribute('aria-label')})")
     ok("O Regler +2 h: Nordwest fortgeschrieben, kein geprüftes Bild", "Nordwest" in j["t"] and "kein geprüftes Bild" in j["t"] and "Modellwerte an den Spots" in j["a"], j)
     ok("O keine Konsolenfehler", not errs, errs); b.close()
-    # P (v55): dazu Regel E in Cressier (13 kn aus 310°) → «Joran» mit Bild
-    b,pg,i,errs,tm=run(p,"joran-regel-e","light",315,8,{"vin":(4,230),"ips":(9,300)}, kamm=(315,17), smn={"cha":(30,315,-2),"crm":(13,310,5)})
+    # P (v55): dazu Regel E in Cressier (13 kn aus 310°) → «Joran» mit Bild. Feste Uhr 17 Uhr: Die App rechnet das Signal nur
+    #    von 14:00 bis 21:59 (Zeitfenster Abend); bis 11.12.2026 schlug P den Rest des Tages fehl
+    b,pg,i,errs,tm=run(p,"joran-regel-e","light",315,8,{"vin":(4,230),"ips":(9,300)}, kamm=(315,17), smn={"cha":(30,315,-2),"crm":(13,310,5)}, uhr="17:00")
+    ok("P Uhr des Browsers und der Daten 17 Uhr", pg.evaluate("()=>C.localHour()")==17 and re.search(r"Stand 1[67]:\d\d", pg.inner_text(".wbnote")) is not None, [pg.evaluate("()=>C.localHour()"), pg.inner_text(".wbnote")])
     t=" ".join(i["today"].split())
     j=pg.evaluate("()=>({est:document.querySelector('.wbnote').innerText, a:document.querySelector('.wbmap').getAttribute('aria-label')})")
     ok("P Kopfzeile: Joran, Bild an der Messung ausgerichtet", i["pressed"]==["joran"] and "Joran" in t and "kein geprüftes Bild" not in t and "Wind bei Joran" in j["a"] and "nur Messwerte" not in j["est"], [t, j])
@@ -346,7 +363,7 @@ with sync_playwright() as p:
     ok("P keine Konsolenfehler", not errs, errs); b.close()
     # G: Datei fehlt oder ist unvollständig: Hauptansicht steht, Meldung in der Sektion
     for nm,body in (("fehlt",None),("unvollständig",'{"stand":"2026-11-12","lagen":[{"id":"west","name":"West","vars":[]}]}')):
-        bb=p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"]); pg=bb.new_page(viewport={"width":390,"height":844}); er=[]
+        bb=p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"]); pg=bb.new_page(viewport={"width":390,"height":844}); er=[]; stelle_uhr(pg)
         pg.on("pageerror", lambda e: er.append(str(e)))
         def rt(r, _req=None, body=body):
             u=r.request.url

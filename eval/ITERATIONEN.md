@@ -1456,3 +1456,13 @@ kein Strich ausser Vingelz und Ipsach, keine Überlappung, alles im Bild).
 
 **Offen für Simon:** La Neuveville trägt nicht mehr das Wort «Modell», sondern «~» wie die geschätzten Spots (Erklärung
 unten auf der Karte und im Blatt «Erklärungen»). Wer den Unterschied Modell und Schätzung sehen will, tippt auf den Punkt.
+
+### Nachtrag v58 (11.12.2026): Browsertest P unabhängig von der Uhrzeit
+
+Szenario P (Regel E in Cressier → «Joran» mit Bild) schlug ausserhalb von 14:00–21:59 fehl: Die App rechnet das
+Upwind-Signal nur ab 2 h vor bis zum Ende des Zeitfensters (Abend 16–21). P prüft als einziges Szenario die Joran-Lage mit
+Bild im Browser; ein Test, der zwei Drittel des Tages rot ist, verdeckt einen echten Fehler genau dort.
+
+**Umbau** (nur `eval/windbild-test.py`, App unverändert, darum keine neue Version): `stelle_uhr` stellt die Uhr des
+Browsers (Playwright `clock.install`) und die Zeit der künstlichen Daten (`now_utc`) gemeinsam. P läuft fest um 17 Uhr und
+prüft das selbst («P Uhr des Browsers und der Daten 17 Uhr»). Mit `UHR=HH:MM` laufen alle anderen Szenarien zu dieser Uhrzeit.
