@@ -583,7 +583,8 @@ function platziere(L){
   const out = im.filter(s=>!s.modell || s.haupt || !im.some(q=>!q.modell && Math.hypot(q.x-s.x, q.y-s.y)<20));
   /* Beschriftungen meiden alle Punkte, die Ecke mit dem Chasseral und unten die Zeile mit dem Stand */
   const used = out.map(s=>[s.x-11, s.y-11, 22, 22]).concat(eckeText() ? [[4, 4, breite(eckeText(), false)+8, 28]] : []);
-  const fits = b => b[0]>=2 && b[0]+b[2]<=W-2 && b[1]>=2 && b[1]+b[3]<=Hh-26 && !used.some(u=>b[0]<u[0]+u[2] && u[0]<b[0]+b[2] && b[1]<u[1]+u[3] && u[1]<b[1]+b[3]);
+  const unten = seeAlt() ? 40 : 26;   /* Zeile unten links, mit dem Hinweis auf die Seestationen oft zweizeilig */
+  const fits = b => b[0]>=2 && b[0]+b[2]<=W-2 && b[1]>=2 && b[1]+b[3]<=Hh-unten && !used.some(u=>b[0]<u[0]+u[2] && u[0]<b[0]+b[2] && b[1]<u[1]+u[3] && u[1]<b[1]+b[3]);
   /* Reihenfolge: Vingelz und Ipsach, Signale, Spots, dann wie in der Stationsliste (Cressier, Chasseral, Neuchâtel, …) */
   const rang = s => s.haupt ? 0 : s.sig ? 1 : s.spot ? 2 : 3;
   out.slice().sort((a,b)=>rang(a)-rang(b)).forEach(s=>{
@@ -594,7 +595,7 @@ function platziere(L){
       [s.x+13, s.y+th/2], [s.x-13-tw, s.y+th/2], [s.x+13, s.y-th*1.5], [s.x-13-tw, s.y-th*1.5]].map(o=>[o[0], o[1], tw, th]);
     let b = at.find(fits);
     /* Vingelz und Ipsach immer beschriften: passt nichts, dann rechts oder links neben dem Punkt, ganz im Bild */
-    if(!b && s.haupt){ const r = at[0][0]+tw<=W-2 ? at[0] : at[1]; b = [Math.max(2, Math.min(W-2-tw, r[0])), Math.max(2, Math.min(Hh-26-th, r[1])), tw, th]; }
+    if(!b && s.haupt){ const r = at[0][0]+tw<=W-2 ? at[0] : at[1]; b = [Math.max(2, Math.min(W-2-tw, r[0])), Math.max(2, Math.min(Hh-unten-th, r[1])), tw, th]; }
     if(b){ used.push(b); Object.assign(s, {lx:b[0], ly:b[1], lw:tw, lh:th, txt}); }
   });
   return out.map(s=>Object.assign({lx:null, ly:null, txt:""}, s, {w:s.w}));
@@ -608,6 +609,17 @@ function eckeText(){
   if(ST.h>0 || !chaEcke()) return "";
   const c = station("cha"); return c ? `Chasseral ${r0(c.kn)} kn ${card(c.dir)}` : "";
 }
+/* Weitere Seestationen (Biel Hafen, Mörigen, Twann, Erlach …) ohne frischen Wert: Abgerufen werden sie nur tagsüber
+   (Worker proxy/wrangler.toml alle 10 Minuten von 4 bis 20 Uhr UTC: bis etwa 21:50, im Sommer 22:50), danach fallen ihre Punkte weg. Hat keine von ihnen einen Wert der letzten halben Stunde, nennt die Zeile unten
+   die letzte Messung («weitere Seestationen bis 21:50»), damit die Punkte nicht stumm verschwinden (v59, Simon 11.12.). Fällt nur
+   eine aus (Wingreis), bleibt es still: Dann liefern die anderen. Ergebnis: Uhrzeit der letzten Messung oder "" */
+function seeAlt(){
+  if(ST.h>0 || ansicht()==="region") return "";
+  const x = C.LAKE_X.map(L=>C.seeStation(LK, L.id)).filter(d=>d && d.rows && d.rows.length);
+  if(!x.length || C.LAKE_X.some(L=>station(L.id))) return "";
+  const t = new Date(Math.max(...x.map(d=>+new Date(d.rows[d.rows.length-1].t))));
+  return (C.dayOfDate(t)===localDay(0) ? "" : "gestern ") + C.hhmm(t);
+}
 /* Zeile unten links: Stand der Messung, was die Karte zeigt, Zeichen «~» (v58 statt «Schematisch · Tippen …» und der orangen Ecke) */
 function stand(sp){
   if(ST.h>0) return "Prognose";
@@ -616,6 +628,7 @@ function stand(sp){
   if(ohneBild()) teile.push("nur Messwerte");
   else if(BILD.lage && varOf().status==="s") teile.push("Muster geschätzt");
   if(sp.some(s=>s.modell && s.lx!=null)) teile.push("~ nicht gemessen");
+  const alt = seeAlt(); if(alt) teile.push(`weitere Seestationen bis ${alt}`);
   return teile.join(" · ");
 }
 function badges(){
