@@ -1430,3 +1430,29 @@ aber Vertrauen in die Zahl; Gegenmittel ist K2 (`eval/IDEEN.md`), erst nach den 
 **Prüfungen:** Aufbau in Ordnung; Selbsttest alle bestanden (ein neuer Test zu den Gründen, Tests zu Push und App
 ergänzt); Gleichheit gegen main 408'364 Vergleiche, 0 Abweichungen. Der Zähler «8 neue Tests» bei v56 stimmt (der Reviewer zählte 9).
 
+
+## v58 (11.12.2026): Karte aufgeräumt
+
+Simon (Screenshot Ausschnitt See, 21:47): «Die Karte ist noch zu unübersichtlich. Räum auf.» Nur Anzeige, keine Regel
+geändert: Vorwahl, Regler, Feld und Quoten sind zeichengleich mit v57 (`vorwahl` bis `stunde` in `app/windbild.js`).
+
+| Befund im Screenshot | Ursache | Jetzt |
+|---|---|---|
+| Punkt von Biel Hafen unter dem Schild von Vingelz, Wingreis halb unter Ipsach | zwei Systeme: grosse Schilder neben dem Messpunkt, kleine Punkte mit eigener Platzierung; die Punkte wichen den Schildern nicht aus | ein System: jeder Punkt an seinem Ort, Beschriftung daneben und nie über einem Punkt; Vingelz und Ipsach zuerst und grösser |
+| «Wingreis –», «Mathod –», graue Punkte in der Region | Punkte ohne Wert wurden gezeichnet | kein Wert, kein Punkt; nur Vingelz und Ipsach zeigen «–» |
+| «14», «12», «15» ohne Namen in der Region | Ausweg, wenn der Name keinen Platz hatte | nur der Punkt; Tippen zeigt den Wert |
+| «La Neuveville ~5 Modell» neben «nur Messwerte» | Modellwert auch ohne geprüftes Bild | ohne geprüftes Bild jetzt kein Modell; sonst «La Neuveville ~5», blass, «~ nicht gemessen» unten erklärt |
+| oranges «nur Messwerte» oben rechts | gleiche Farbe wie ein Signal | Zeile unten links, neutral: «Stand 21:47 · nur Messwerte»; Orange heisst nur noch Signal |
+| zweimal «gemessen 21:46/21:47» in den Schildern | Uhrzeit je Spot | einmal «Stand …» unten links |
+| «Schematisch · Tippen zeigt den Wert · Zoom mit zwei Fingern» | Dauertext über der Karte | in den Erklärungen |
+| «Hagneck», graue Schlieren über dem Jura | Dörfer und Reliefschatten auch im Ausschnitt See | Dörfer ohne Station erst in der Bucht, Ortsname fällt weg, wenn eine Station ihn trägt; Reliefschatten nur in der Region, die Kammlinie bleibt |
+| Region: Erlach, Twann, Biel Hafen, Mörigen, Wingreis, La Neuveville und St-Blaise aufeinander am See | alle Seestationen und Spots auch im grössten Ausschnitt | Seestationen und Spots am Bielersee nur in See und Bucht, Erlach und Twann in der Region nur mit Signal; eine Schätzung auf einem gemessenen Punkt fällt weg (St-Blaise neben Neuchâtel) |
+| Chasseral in der Ecke der Bucht auch als «Chasseral –» | Ecke ohne Messung | Ecke nur mit Messung |
+
+**Prüfungen:** Aufbau in Ordnung; Selbsttest alle bestanden; `eval/windbild-test.py` alle bestanden ausser Szenario P,
+das nach 21 Uhr schon vor v58 fehlschlug (Regel E nur im Zeitfenster); P mit gestellter Uhr (17 Uhr) bestanden. Neu im
+Browsertest: Ordnung der Messpunkte in allen Ausschnitten (kein Punkt unter einer Beschriftung, keine Zahl ohne Namen,
+kein Strich ausser Vingelz und Ipsach, keine Überlappung, alles im Bild).
+
+**Offen für Simon:** La Neuveville trägt nicht mehr das Wort «Modell», sondern «~» wie die geschätzten Spots (Erklärung
+unten auf der Karte und im Blatt «Erklärungen»). Wer den Unterschied Modell und Schätzung sehen will, tippt auf den Punkt.

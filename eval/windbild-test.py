@@ -3,6 +3,7 @@
 Lädt die Seite von einem lokalen Server in 390×844, hell und dunkel. Modelle und Seemessung sind künstlich, alle anderen
 Abrufe ins Netz werden abgebrochen. Prüft: Vorwahl der Lage je Quelle (nach dem Wind auf dem Chasseral, wie die Daten), Wind von jetzt, fehlende Messung, Südost,
 Regler (Messung führt, dann Kombination, dann Prognose; Stärke mischen, Quote), Chasseral in See und Bucht, Mathod in der Region,
+Messpunkte aufgeräumt (v58: kein Punkt unter einer Beschriftung, keine Zahl ohne Namen, kein Strich ausser Vingelz und Ipsach),
 Karte nur auf der Startseite (seit v49 ohne Musterkarte), reduzierte Bewegung, Animation nur im Bild, Konsolenfehler.
 Aufruf: python3 eval/windbild-test.py [Ordner für Screenshots]   Chrome: Umgebungsvariable CHROME, sonst /usr/bin/google-chrome"""
 import json, sys, time, datetime, re, threading, http.server, functools, os, tempfile
@@ -20,6 +21,17 @@ LAGE["Nordwest auf dem Kamm"]="joran"; LAGE["Nordwest"]="joran"   # v51, v54: La
 def ok(name, cond, info=""):
     print(("ok   " if cond else "FEHL ")+name+("" if cond else " — "+str(info)))
     if not cond: fails.append(name)
+# v58: Ordnung der Messpunkte im aktuellen Ausschnitt. Liefert Liste der Verstösse (leer = in Ordnung).
+ORDNUNG="""()=>{ const m=document.querySelector('.wbmap').getBoundingClientRect(), f=[];
+  const dots=[...document.querySelectorAll('.wbst')].map(d=>{const r=d.getBoundingClientRect(); return {x:r.left+r.width/2, y:r.top+r.height/2, t:d.title};});
+  const labs=[...document.querySelectorAll('.wbstl')].map(l=>({r:l.getBoundingClientRect(), t:l.textContent}));
+  labs.forEach(l=>{ dots.forEach(d=>{ if(d.x>l.r.left+2 && d.x<l.r.right-2 && d.y>l.r.top+2 && d.y<l.r.bottom-2) f.push('Punkt '+d.t+' unter '+l.t); });
+    if(!/[A-Za-zÄÖÜäöüé]/.test(l.t)) f.push('Zahl ohne Namen: '+l.t);
+    if(/–$/.test(l.t) && !l.t.startsWith('Vingelz') && !l.t.startsWith('Ipsach')) f.push('Strich: '+l.t);
+    if(l.r.left<m.left-1 || l.r.right>m.right+1 || l.r.top<m.top-1 || l.r.bottom>m.bottom+1) f.push('ausserhalb: '+l.t); });
+  for(let i=0;i<labs.length;i++) for(let k=i+1;k<labs.length;k++){ const a=labs[i].r, b=labs[k].r;
+    if(a.left<b.right-1 && b.left<a.right-1 && a.top<b.bottom-1 && b.top<a.bottom-1) f.push('überlappt: '+labs[i].t+' / '+labs[k].t); }
+  return f; }"""
 def model_json(wd, ws):
     base=datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).replace(hour=0,minute=0,second=0,microsecond=0)-datetime.timedelta(days=1)
     times=[(base+datetime.timedelta(hours=i)).strftime("%Y-%m-%dT%H:00") for i in range(24*6)]
@@ -69,9 +81,9 @@ def run(p, name, scheme, wd, ws, lake, reduced=False, shots=True, kamm=None, vh=
         return r.abort()
     pg.route("**/*", route)
     t0=time.time(); pg.goto("http://127.0.0.1:8765/index.html"); pg.wait_for_selector("#now .verdict", timeout=30000); tmain=time.time()-t0
-    pg.wait_for_selector("#wb .wbbadges .wbbadge", state="attached", timeout=10000); pg.wait_for_timeout(1200)
+    pg.wait_for_selector("#wb .wbbadges .wbst.main", state="attached", timeout=10000); pg.wait_for_timeout(1200)
     info=pg.evaluate("""()=>({today:document.querySelector('.wbtoday').innerText+' | '+document.querySelector('.wbtoday').dataset.quelle, lage:(document.querySelector('.wbtoday > b, .wbtoday > span > b')||{}).textContent||'',
-      badges:document.querySelector('.wbbadges').innerText, thr:document.querySelector('.wbthrt').innerText, ver:document.querySelector('.large .sub').innerText,
+      badges:document.querySelector('.wbbadges').innerText, note:document.querySelector('.wbnote').hidden?'':document.querySelector('.wbnote').innerText, thr:document.querySelector('.wbthrt').innerText, ver:document.querySelector('.large .sub').innerText,
       small:[...document.querySelectorAll('#wb button')].filter(b=>b.offsetParent && (b.getBoundingClientRect().height<40||b.getBoundingClientRect().width<40)).map(b=>b.innerText+' '+Math.round(b.getBoundingClientRect().width)+'x'+Math.round(b.getBoundingClientRect().height)),
       over:document.documentElement.scrollWidth>document.documentElement.clientWidth,
       px:(()=>{const c=document.querySelector('.wbmap canvas'); const d=c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data; return [...d];})()})""")
@@ -90,14 +102,17 @@ with sync_playwright() as p:
     want="v"+re.search(r"app/windbild\.js\?v=(\d+)", open(os.path.join(ROOT,"index.html"),encoding="utf8").read()).group(1)
     ok("A Kopfzeile zeigt die Version der Dateien ("+want+")", want in i["ver"], i["ver"])
     ok("A Vorwahl West aus der Prognose (Chasseral)", i["pressed"]==["west"] and "Prognose, Wind auf dem Chasseral" in i["today"], i)
-    ok("A Karte zeigt nur Gemessenes: Wind von jetzt mit Uhrzeit, kein typischer Wert", "Vingelz 8 kn WSW" in i["badges"] and "Ipsach 17 kn SW" in i["badges"] and re.search(r"gemessen \d\d:\d\d", i["badges"]) is not None and "typisch" not in i["badges"], i["badges"])
-    ok("A Bucht: Chasseral in der Ecke beschriftet", pg.evaluate("()=>{const c=document.querySelector('.wbcorner'); return !!c && c.textContent.startsWith('Chasseral');}"))
+    ok("A Karte zeigt nur Gemessenes: Wind von jetzt, Stand unten, kein typischer Wert", "Vingelz 8 kn" in i["badges"] and "Ipsach 17 kn" in i["badges"] and re.search(r"^Stand \d\d:\d\d", i["note"]) is not None and "typisch" not in i["badges"], [i["badges"], i["note"]])
+    ok("A Bucht: Chasseral ohne Messung, keine Ecke", pg.evaluate("()=>!document.querySelector('.wbcorner')"))
+    ok("A Bucht: Messpunkte in Ordnung", not pg.evaluate(ORDNUNG), pg.evaluate(ORDNUNG))
     pg.click(".wbviews button[data-v=see]"); pg.wait_for_timeout(500)
-    # See: als Messstation nur der Chasseral; dazu La Neuveville (Modell) und die geschätzten Spots Wingreis und St-Blaise (seit v48)
+    # See: gemessen nur Vingelz und Ipsach (der Chasseral misst in A nicht: kein Punkt, kein Strich); La Neuveville (Modell) und die
+    # geschätzten Spots mit «~» und blassem Punkt (seit v48; v58 ohne das Wort «Modell», Zeichen «~» unten erklärt)
     j=pg.evaluate("()=>({m:[...document.querySelectorAll('.wbst:not(.est):not(.mod)')].map(x=>x.title), l:[...document.querySelectorAll('.wbstl')].map(x=>x.textContent)})")
-    ok("A See: Chasseral als Station beschriftet", j["m"]==["Chasseral, Jurakamm 1594 m"] and any(t.startswith("Chasseral") for t in j["l"]), j)
-    j=pg.evaluate("()=>({l:[...document.querySelectorAll('.wbstl.mod')].map(x=>x.textContent), m:document.querySelectorAll('.wbst.mod').length})")
-    ok("A See: La Neuveville mit Modellwert, als «Modell» und mit «~» gekennzeichnet", j["m"]==1 and any(t.startswith("La Neuveville ~") and t.endswith("Modell") for t in j["l"]), j)
+    ok("A See: gemessen nur Vingelz und Ipsach, Chasseral ohne Messung nicht auf der Karte", len(j["m"])==2 and all(t.startswith(("Vingelz (gemessen","Ipsach (gemessen")) for t in j["m"]) and not any(t.startswith("Chasseral") for t in j["l"]), j)
+    j=pg.evaluate("()=>({l:[...document.querySelectorAll('.wbstl.mod')].map(x=>x.textContent), t:[...document.querySelectorAll('.wbst.mod')].map(x=>x.title), n:document.querySelector('.wbnote').innerText})")
+    ok("A See: La Neuveville mit Modellwert, «~» und blassem Punkt, «~» unten erklärt", len(j["t"])==1 and "Modell" in j["t"][0] and any(t.startswith("La Neuveville ~") for t in j["l"]) and "~ nicht gemessen" in j["n"], j)
+    ok("A See: Messpunkte in Ordnung", not pg.evaluate(ORDNUNG), pg.evaluate(ORDNUNG))
     pg.click(".wbviews button[data-v=bucht]"); pg.wait_for_timeout(300)
     # Regler: Messung fortschreiben, ausser die Prognose sagt einen Wechsel; Stärke gemischt, nie unter dem Modell
     res=pg.evaluate("""()=>{ const P=(lage)=>({lage, vk:lage==='west'?'mix':null}), J={lage:'bise', vk:'mix', kamm:true}, S={lage:'bise', vk:'stabil', kamm:false};
@@ -217,15 +232,15 @@ with sync_playwright() as p:
     ok("Ausrichten ohne Werte: Muster bleibt typisch", pg.evaluate("""()=>JSON.stringify(WB.ausrichten([["vin",240,9,1]], {}))""")=='[["vin",240,9,1]]')
     # Regler: kommende Stunde aus der Prognose, West heisst «West oder Süd»
     pg.evaluate("()=>{const r=document.querySelector('.wbtime input'); r.value=6; r.dispatchEvent(new Event('input'));}"); pg.wait_for_timeout(700)
-    j=pg.evaluate("()=>({t:document.querySelector('.wbtoday').innerText, b:document.querySelector('.wbbadges').innerText, est:document.querySelector('.wbest').hidden?'':document.querySelector('.wbest').innerText})")
-    ok("Regler +6 h: Prognose mit Uhrzeit, «West oder Süd», Modellwerte an den Spots", "Uhr" in j["t"] and "West oder Süd" in j["t"] and "Prognose" in j["t"] and "Modell" in j["b"] and j["est"]=="Prognose", j)
+    j=pg.evaluate("()=>({t:document.querySelector('.wbtoday').innerText, b:document.querySelector('.wbbadges').innerText, est:document.querySelector('.wbnote').innerText, m:[...document.querySelectorAll('.wbst.main')].map(x=>x.title)})")
+    ok("Regler +6 h: Prognose mit Uhrzeit, «West oder Süd», Modellwerte an den Spots", "Uhr" in j["t"] and "West oder Süd" in j["t"] and "Prognose" in j["t"] and "Vingelz ~" in j["b"] and "Ipsach ~" in j["b"] and all("Modell" in x for x in j["m"]) and j["est"]=="Prognose", j)
     pg.click(".wbviews button[data-v=region]"); pg.wait_for_timeout(700)
     j=pg.evaluate("()=>({n:document.querySelectorAll('.wbst').length, b:document.querySelector('.wbbadges').innerText})")
     nm=[x.split(" ~")[0] for x in j["b"].split("\n") if x]
-    ok("Regler in der Region: keine Upwind-Stationen, nur Spots mit «~» (Ipsach, La Neuveville, geschätzt Wingreis und St-Blaise)", set(nm)<={"Ipsach","La Neuveville","Wingreis","St-Blaise"} and all(" ~" in x for x in j["b"].split("\n") if x) and "Ipsach ~" in j["b"] and "La Neuveville ~" in j["b"], j)
+    ok("Regler in der Region: keine Upwind-Stationen, nur Ipsach und St-Blaise mit «~» (Spots am Bielersee in See und Bucht)", set(nm)<={"Ipsach","St-Blaise"} and all(" ~" in x for x in j["b"].split("\n") if x) and "Ipsach ~" in j["b"], j)
     pg.evaluate("()=>{const r=document.querySelector('.wbtime input'); r.value=0; r.dispatchEvent(new Event('input'));}"); pg.wait_for_timeout(700)
-    j=pg.evaluate("()=>({n:document.querySelectorAll('.wbst').length, t:document.querySelector('.wbtoday').innerText})")
-    ok("Region jetzt: alle Upwind-Stationen und Mathod als Punkte", j["n"]>=12 and "Uhr" not in j["t"], j)
+    j=pg.evaluate("()=>({n:document.querySelectorAll('.wbst:not(.est)').length, t:document.querySelector('.wbtoday').innerText, b:document.querySelector('.wbbadges').innerText})")
+    ok("Region jetzt: Stationen ohne Messung ohne Punkt und ohne Strich", j["n"]==0 and "–" not in j["b"] and "Uhr" not in j["t"], j)
     if True: pg.screenshot(path=f"{OUT}/region-hell.png")
     pg.click(".wbviews button[data-v=bucht]"); pg.wait_for_timeout(400)
     ok("Regler und Region ohne Konsolenfehler", not errs, errs)
@@ -239,14 +254,14 @@ with sync_playwright() as p:
     # B: Bise, dunkel, Vingelz ohne Messung
     b,pg,i,errs,tm=run(p,"bise-dunkel","dark",60,10,{"ips":(7,50)})
     ok("B Vorwahl Bise (Sektor am Boden, Chasseral ohne Angabe)", i["pressed"]==["bise"] and "Prognose im Zeitfenster" in i["today"], i["today"])
-    ok("B fehlende Messung als Strich", re.search(r"Vingelz –\s+keine Messung", i["badges"]) is not None, i["badges"])
+    ok("B fehlende Messung an Vingelz als Strich", "Vingelz –" in i["badges"] and "Ipsach 7 kn" in i["badges"], i["badges"])
     ok("B keine Konsolenfehler", not errs, errs); b.close()
     # C: Südost am Boden, Chasseral ohne Angabe
     b,pg,i,errs,tm=run(p,"so","light",135,9,{}, shots=False)
     ok("C Südost wird als eigene Lage vorgewählt", "Südost" in i["today"] and i["pressed"]==["suedost"], i["today"])
     pg.evaluate("()=>{const r=document.querySelector('.wbtime input'); r.value=3; r.dispatchEvent(new Event('input'));}"); pg.wait_for_timeout(600)
     j=pg.evaluate("()=>({t:document.querySelector('.wbtoday').innerText, b:document.querySelector('.wbbadges').innerText})")
-    ok("C Regler bei Südost: Lage aus der Prognose mit Quote, Modell an den Spots", "Südost" in j["t"] and "Prognose" in j["t"] and "stimmt ~" in j["t"] and "Modell" in j["b"], j); b.close()
+    ok("C Regler bei Südost: Lage aus der Prognose mit Quote, Modell an den Spots", "Südost" in j["t"] and "Prognose" in j["t"] and "stimmt ~" in j["t"] and "Ipsach ~" in j["b"], j); b.close()
     # F: Nordlage: Chasseral Nord, am See Nordost (Bodenwind allein ergäbe Bise)
     b,pg,i,errs,tm=run(p,"nord-hell","light",50,13,{"ips":(13,40),"vin":(6,65)}, kamm=(5,24))
     ok("F Nordlage trotz Nordost am See", i["pressed"]==["nord"] and "Nordlage" in i["today"], i["today"])
@@ -305,12 +320,17 @@ with sync_playwright() as p:
     b,pg,i,errs,tm=run(p,"nordwest-kamm","light",315,8,{"vin":(4,230),"ips":(5,240)}, kamm=(315,17), smn={"cha":(30,315,-2)})
     t=" ".join(i["today"].split())
     ok("O Kopfzeile: Nordwest auf dem Kamm, kein geprüftes Bild", i["pressed"]==["joran"] and "Nordwest auf dem Kamm" in t and "kein geprüftes Bild" in t and "Joran" not in t.split("|")[0], t)
-    j=pg.evaluate("()=>({est:document.querySelector('.wbest').hidden?'':document.querySelector('.wbest').innerText, a:document.querySelector('.wbmap').getAttribute('aria-label')})")
-    ok("O Ecke «nur Messwerte», Beschriftung ohne Variante", j["est"]=="nur Messwerte" and "kein geprüftes Bild" in j["a"] and "Joran," not in j["a"] and "Front-Joran" not in j["a"] and "Abend-Joran" not in j["a"], j)
+    j=pg.evaluate("()=>({est:document.querySelector('.wbnote').innerText, a:document.querySelector('.wbmap').getAttribute('aria-label')})")
+    ok("O Zeile unten «nur Messwerte», Beschriftung ohne Variante", "nur Messwerte" in j["est"] and "kein geprüftes Bild" in j["a"] and "Joran," not in j["a"] and "Front-Joran" not in j["a"] and "Abend-Joran" not in j["a"], j)
     ok("O Vingelz und Ipsach mit Messwert", "Vingelz 4 kn" in i["badges"] and "Ipsach 5 kn" in i["badges"], i["badges"])
+    ok("O Bucht: Chasseral gemessen in der Ecke", pg.evaluate("()=>(document.querySelector('.wbcorner')||{}).textContent||''")=="Chasseral 30 kn NW", pg.evaluate("()=>(document.querySelector('.wbcorner')||{}).textContent||''"))
     pg.click(".wbviews button[data-v=see]"); pg.wait_for_timeout(500)
-    j=pg.evaluate("()=>[...document.querySelectorAll('.wbstl.est')].map(x=>x.textContent)")
-    ok("O See: Spots ohne Messung ohne Wert (kein Feld)", len(j)>0 and all(x.endswith("–") for x in j), j)
+    j=pg.evaluate("()=>({est:document.querySelectorAll('.wbst.est,.wbst.mod').length, b:document.querySelector('.wbbadges').innerText})")
+    ok("O See: nur Messwerte, keine geschätzten Spots, kein Modell an La Neuveville", j["est"]==0 and "La Neuveville" not in j["b"] and "Wingreis" not in j["b"] and "Chasseral 30" in j["b"], j)
+    ok("O See: Messpunkte in Ordnung", not pg.evaluate(ORDNUNG), pg.evaluate(ORDNUNG))
+    pg.click(".wbviews button[data-v=region]"); pg.wait_for_timeout(500)
+    ok("O Region: Chasseral gemessen, Messpunkte in Ordnung", "Chasseral 30" in pg.inner_text(".wbbadges") and not pg.evaluate(ORDNUNG), [pg.inner_text(".wbbadges"), pg.evaluate(ORDNUNG)])
+    pg.click(".wbviews button[data-v=see]"); pg.wait_for_timeout(400)
     pg.evaluate("()=>{const r=document.querySelector('.wbtime input'); r.value=2; r.dispatchEvent(new Event('input'));}"); pg.wait_for_timeout(600)
     j=pg.evaluate("()=>({t:document.querySelector('.wbtoday').innerText, a:document.querySelector('.wbmap').getAttribute('aria-label')})")
     ok("O Regler +2 h: Nordwest fortgeschrieben, kein geprüftes Bild", "Nordwest" in j["t"] and "kein geprüftes Bild" in j["t"] and "Modellwerte an den Spots" in j["a"], j)
@@ -318,8 +338,8 @@ with sync_playwright() as p:
     # P (v55): dazu Regel E in Cressier (13 kn aus 310°) → «Joran» mit Bild
     b,pg,i,errs,tm=run(p,"joran-regel-e","light",315,8,{"vin":(4,230),"ips":(9,300)}, kamm=(315,17), smn={"cha":(30,315,-2),"crm":(13,310,5)})
     t=" ".join(i["today"].split())
-    j=pg.evaluate("()=>({est:document.querySelector('.wbest').hidden?'':document.querySelector('.wbest').innerText, a:document.querySelector('.wbmap').getAttribute('aria-label')})")
-    ok("P Kopfzeile: Joran, Bild an der Messung ausgerichtet", i["pressed"]==["joran"] and "Joran" in t and "kein geprüftes Bild" not in t and "Wind bei Joran" in j["a"] and j["est"]!="nur Messwerte", [t, j])
+    j=pg.evaluate("()=>({est:document.querySelector('.wbnote').innerText, a:document.querySelector('.wbmap').getAttribute('aria-label')})")
+    ok("P Kopfzeile: Joran, Bild an der Messung ausgerichtet", i["pressed"]==["joran"] and "Joran" in t and "kein geprüftes Bild" not in t and "Wind bei Joran" in j["a"] and "nur Messwerte" not in j["est"], [t, j])
     pg.click(".wbviews button[data-v=see]"); pg.wait_for_timeout(500)
     j=pg.evaluate("()=>[...document.querySelectorAll('.wbstl.est')].map(x=>x.textContent)")
     ok("P See: Spots mit geschätztem Wert aus dem Feld", len(j)>0 and any("~" in x for x in j), j)
