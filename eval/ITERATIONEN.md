@@ -1393,3 +1393,40 @@ Test-Lernstand geprüft.
 **Grenzen:** 16 Tage mit Wind, alle Westlagen im Spätherbst. Ob die Gewichte im Sommer (Thermik, Joran) tragen, ist
 offen; der Lernlauf misst über alle Wochen, ein Verfall zeigt sich darum spät (`eval/IDEEN.md`, Punkt 5). Zwei Varianten
 erhöhen die Chance, dass eine zufällig besteht, leicht.
+
+## v57 (11.12.2026): Unabhängiger Reviewer zu v56, Regeln R2 und R3 strenger
+
+**Reviewer** (Subagent ohne Kenntnis des Bauwegs, Diff von PR #50 und #51, Holdout tabu): **vorläufig annehmen, keine
+blockierenden Defekte.** Selbst gemessen: Aufbau, Selbsttest und Gleichheit grün; kein Datenleck (Merkmale nur aus
+Läufen, die zum Zeitpunkt t0 vorlagen, Gewichte nur aus früheren Wochen); `kfJetzt` der App rechnet über 2191 Fälle wie die
+Messung (0 Abweichungen); beide Veröffentlichungen im Branch `live` sicher. Seine Hinweise und was daraus wurde:
+
+| Hinweis | Entscheid |
+|---|---|
+| 20 % nur als Punktwert geprüft; «gesichert» galt nur für «besser als 0» | Simon: **20 % müssen gesichert sein** (neu in R2) |
+| R3 bleibt mit wenigen Fällen leer; bei 14 kn sagt K1 in der Klasse 0.1–0.3 im Mittel 20 %, beobachtet 77 % | Simon: **Mitte 0.1–0.9 zusammen prüfen** (neu in R3) |
+| Kein Push, wenn nur die Schwellen wechseln (gleiche Variante, 14 kn ein oder aus) | behoben |
+| Anzeige: aktiv, aber Seemessung oder Modelle fehlen → Startseite schweigt; Lernstand mit alter Version; «K1: –» ohne Testwoche bei 14 kn | behoben (Hinweis «gerade nicht berechenbar», «Lernstand veraltet», «14 kn: noch keine Testwoche, R5 nicht prüfbar») |
+| Erster Lauf der Action mit unvollständigen Läufen im Branch `live` | Lauf wird am 12.12. wiederholt, wenn die Läufe zurück bis 15.10. vorliegen |
+| Zwei Varianten erhöhen die Chance auf ein zufälliges Bestehen (etwa × 1.14) | tragbar, bleibt so |
+| Betrieb: Verzug der Läufe aus einer Ablesung; Push geht verloren, wenn ntfy ausfällt; Simon misst mit 13 kn | vermerkt, keine Änderung |
+
+**R2 neu:** zusätzlich obere Grenze des 90-%-Intervalls von B_Variante − 0.8 · B_bestes < 0 (Bootstrap über Tage, eigene
+Ziehungen, damit die übrigen Intervalle gleich bleiben). **R3 neu:** zusätzlich alle Prognosen mit 0.1 ≤ P < 0.9 zusammen,
+ab 20, höchstens 0.15 Abweichung. Beides nur strenger, nichts gelockert. K1 rechnet in allen bisherigen Zahlen gleich
+(ΔBrier, Intervalle, Klassen bei 12 und 14 kn, Stand 10.12.).
+
+| Stand 10.12., K1 | 12 kn 1–3 h | 12 kn 4–6 h | 14 kn 1–3 h | 14 kn 4–6 h |
+|---|---|---|---|---|
+| besser als AROME | 11 % | 12 % | 44 % | 33 % |
+| K1 − 0.8 · AROME, 90 % | 0.004 [−0.005, 0.013] | 0.004 [−0.010, 0.019] | −0.019 [−0.040, −0.003] | −0.009 [−0.021, −0.001] |
+| Mitte: Prognose / beobachtet (n) | 0.69 / 0.94 (120) | 0.62 / 0.97 (88) | 0.54 / 0.94 (53) | 0.55 / 0.95 (42) |
+| Tage mit Wind | 9 | 9 | 3 | 3 |
+
+Lesart: Bei 14 kn wären die 20 % sogar gesichert, aber auf 3 Windtagen; R1 fehlt. Bei 12 kn fehlen R1, R2 und neu klar
+R3: Sagt K1 50 bis 90 %, kam der Wind fast immer. K1 ist zu vorsichtig, nicht zu kühn. Das kostet keine Fehlalarme,
+aber Vertrauen in die Zahl; Gegenmittel ist K2 (`eval/IDEEN.md`), erst nach den Regeln dort.
+
+**Prüfungen:** Aufbau in Ordnung; Selbsttest alle bestanden (ein neuer Test zu den Gründen, Tests zu Push und App
+ergänzt); Gleichheit gegen main 408'364 Vergleiche, 0 Abweichungen. Der Zähler «8 neue Tests» bei v56 stimmt (der Reviewer zählte 9).
+

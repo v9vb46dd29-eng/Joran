@@ -198,7 +198,9 @@ oder K1 an R3 (zu vorsichtig) hängen bleibt, während R1 und R2 erfüllt sind.
 
 1. **K2 Kalibrierung:** nachgeschaltete Kalibrierung (isotonisch) gegen die Vorsicht in den mittleren Klassen. Kleineres λ
    ist geprüft und verworfen (11.12.2026: λ 0.1 rechnet fast gleich wie K1), ebenso Merkmale zur Persistenz (bringen
-   nichts). Die Vorsicht kommt wohl aus wenigen Windtagen, nicht aus der Strafe.
+   nichts). Die Vorsicht kommt wohl aus wenigen Windtagen, nicht aus der Strafe. Seit v57 prüft R3 auch die Mitte
+   zusammen; K1 fällt dort bei 12 kn durch (Stand 10.12.: Prognose 69 % und 62 %, beobachtet 94 % und 97 %). Bleibt das
+   so, wenn R1 erfüllt ist, ist K2 der nächste Durchgang.
 2. **Gewicht je Modell:** als K1b eingefroren (11.12.2026, Satz «einzeln», zählt ab 14.12.). AROME und ICON-CH1 erfassen
    82 % und 74 % der foilbaren Stunden, ICON-CH2 und ICON-D2 57 % und 51 % (Spätherbst, Westlagen). Ob das über Bise,
    Joran und thermischen Wind hält, zeigt K1b im Lernlauf.
