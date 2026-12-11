@@ -169,12 +169,14 @@ function lageHint(nc, lake){
   return `Ipsach misst jetzt ${Math.round(diff)} kn mehr als Vingelz. Vom Hafen Vingelz lohnt sich das Rausfahren auch, wenn Vingelz wenig zeigt.`;
 }
 
-/* Name des Windsystems eines Signals für die Anzeige (v51): Nordwest auf dem Chasseral heisst ohne Regel E «Nordwest auf dem
-   Kamm», nicht «Joran/NW». Im Archiv seit 15.10. folgte am See meist West oder kein Wind, Joran nur einmal, mit Regel E
-   (eval/ITERATIONEN.md, v50). Die Kennung des Systems bleibt «joran», es rechnet nichts anders. s = Signal aus nowcast().sig, nc = nowcast(). */
+/* Name des Windsystems eines Signals für die Anzeige (v51, v53): Nordwest heisst nur mit Regel E «Joran». Ohne Regel E
+   heisst es auf dem Chasseral «Nordwest auf dem Kamm», an anderen Stationen «Nordwest». Im Archiv seit 15.10. folgte auf
+   Nordwest am Chasseral am See meist West oder kein Wind, Joran nur einmal, mit Regel E (eval/ITERATIONEN.md, v50). Die
+   Kennung des Systems bleibt «joran», es rechnet nichts anders. s = Signal aus nowcast().sig, nc = nowcast(). */
 function sysName(s, nc){
   const y = s && s.u && s.u.sys; if(!y) return "";
-  return s.up.abk==="cha" && y.id==="joran" && !(nc && nc.eOk) ? "Nordwest auf dem Kamm" : y.name;
+  if(y.id!=="joran") return y.name;
+  return nc && nc.eOk ? "Joran" : s.up.abk==="cha" ? "Nordwest auf dem Kamm" : y.name;
 }
 
 /* Typ eines Joran-Tages aus Messwerten (Hinweis, nicht kalibriert). onset = Beginn am See, S = {abk: Zeilen mit t als Date}.

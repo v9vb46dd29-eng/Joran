@@ -166,8 +166,9 @@ ok("Zu wenige Ereignistage → vorläufig", /VORLÄUFIG/.test(R.verdict));
   ok("nochKeinWind: Sturm geht vor", C.nochKeinWind(Object.assign(cha(at("07:00")), {front:[{}]}), ruhig, C.merge({T:12}))===null);
   const s0 = cha(at("07:00")).trusted[0];
   ok("sysName: Nordwest auf dem Chasseral ohne Regel E heisst «Nordwest auf dem Kamm»", C.sysName(s0, {eOk:false})==="Nordwest auf dem Kamm");
-  ok("sysName: mit Regel E bleibt es Joran", C.sysName(s0, {eOk:true})===sys.name);
-  ok("sysName: andere Station behält den Namen", C.sysName({up:{abk:"crm"}, u:{sys}}, {eOk:false})===sys.name && C.sysName({up:{abk:"cha"}, u:{}}, {eOk:false})==="");
+  ok("sysName: mit Regel E heisst es Joran", C.sysName(s0, {eOk:true})==="Joran");
+  ok("sysName: andere Station ohne Regel E heisst «Nordwest», ohne System leer", C.sysName({up:{abk:"crm"}, u:{sys}}, {eOk:false})==="Nordwest" && sys.name==="Nordwest" && C.sysName({up:{abk:"cha"}, u:{}}, {eOk:false})==="");
+  ok("sysName: West bleibt West", C.sysName({up:{abk:"pay"}, u:{sys:C.DIRS.find(y=>y.id==="w")}}, {eOk:true})==="West/SW");
 }
 
 console.log(fail ? `\n${fail} Test(s) fehlgeschlagen` : "\nAlle Tests bestanden");

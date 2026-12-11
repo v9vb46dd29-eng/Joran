@@ -1135,3 +1135,25 @@ in Anströmrichtung zeigen den Wind oft 30 bis 90 Minuten früher» in der Metho
 
 **Offen.** Push-Priorität 4 (hoch) für einen Hinweis; Simons Push ist aus. Die Farbe des Urteils kommt jetzt immer aus den
 Modellen, auch wenn ein Signal steht.
+
+## v53 (11.12.2026): Nordwest heisst «Nordwest», Joran nur mit Regel E
+
+Simon, 11.12.: «Joran/NW am See auch umbenennen.» Bisher hiess der Sektor 280–340° überall «Joran/NW»: am See (Vingelz
+3 kn NW → «Joran/NW»), in der Prognose («9 kn Joran/NW in Vingelz»), im Push-Text der Prognose und an den Upwind-Stationen.
+Belegt ist Joran aber nur mit Regel E (v50: auf Nordwest am Chasseral folgte am See meist West oder kein Wind).
+
+**Geändert, nur Text:**
+- `DIRS`: Name «Nordwest» statt «Joran/NW». Kennung bleibt «joran», Sektor 280–340° bleibt.
+- `sysName`: Nordwest heisst mit Regel E «Joran», ohne Regel E auf dem Chasseral «Nordwest auf dem Kamm», sonst «Nordwest».
+- «Jetzt foilbar» mit einer am See nicht gewählten Richtung (`viaUp`): statt «Joran (am See umgelenkt, SW)» die gemessene
+  Richtung mit «Richtung nicht gewählt, zählt, weil Regel E Joran meldet» bzw. «… weil eine Upwind-Station Nordwest meldet».
+  Die Regel in `lakeNow` selbst (Annahme H-B1) ist nicht geändert; mit allen Richtungen aktiv (Simons Einstellung) greift sie nicht.
+- Methode (`index.html`): ein Satz dazu.
+
+**Nachweis:** `node eval/gleich.cjs --erlaubt lageHint,nochKeinWind` zeigt Abweichungen in `upwindNow`, `nowcast` und
+`describe`, weil der Name in deren Ergebnis steht. Derselbe Lauf mit dem alten Namen in `DIRS` (`--erlaubt …,DIRS`) zeigt
+nur `lageHint` aus v50: Es ändert sich nur der Name. `selftest` bestanden (sysName mit und ohne Regel E),
+`windbild.cjs --pruefen` stimmt, `windbild-test.py` 131 ok, Seite mit echten Messdaten: Vingelz «NW Nordwest».
+
+**Offen.** Die Lagen im Windbild heissen weiter «Joran», «Front-Joran», «Abend-Joran»; ohne Joran-Zeichen steht seit v51
+«Nordwest auf dem Kamm». Ob Joran-Zeichen der Modelle allein den Namen «Joran» rechtfertigen, ist nicht gemessen.

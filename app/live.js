@@ -199,7 +199,7 @@ function verdictHTML(cur, hour, nc){
   const lakeOk = live ? nc.lake.filter(x=>x.ok) : [];
   if(lakeOk.length){
     return `<div class="verdict c4"><span class="word">Jetzt foilbar</span>
-      <div class="why">${esc("Gemessen am See: " + lakeOk.map(x=>`${x.L.name} ${r0(x.last.mean)} kn ${x.viaUp?"Joran (am See umgelenkt, "+card(x.last.dir)+")":dirOf(x.last.dir)?dirOf(x.last.dir).name:card(x.last.dir)}, Böen ${r0(x.last.gust)} kn, seit ${hhmm(x.since)}`).join("; ") + ". " + why + (nc.hint?" "+nc.hint:""))}</div>
+      <div class="why">${esc("Gemessen am See: " + lakeOk.map(x=>`${x.L.name} ${r0(x.last.mean)} kn ${dirOf(x.last.dir)?dirOf(x.last.dir).name:card(x.last.dir)}${x.viaUp?` (Richtung nicht gewählt, zählt, weil ${nc.eOk?"Regel E Joran meldet":"eine Upwind-Station Nordwest meldet"})`:""}, Böen ${r0(x.last.gust)} kn, seit ${hhmm(x.since)}`).join("; ") + ". " + why + (nc.hint?" "+nc.hint:""))}</div>
       <div class="basis">Messung am See plus Prognose</div>${thrChip()}</div>`;
   }
   /* Upwind-Signal: Hinweis, keine Ankündigung (v52) */
@@ -387,7 +387,7 @@ function stationsHTML(nc){
       : u.ok ? (!C.isTrusted({u, up}) ? `<span class="sig near">Signal, ${u.trust==null&&u.rel===undefined?"ungeprüft":"unzuverlässig"}</span>` : `<span class="sig on">Signal</span>`)
       : u.block && u.last && Math.round(u.mean30)>=u.ts ? `<span class="sig off">gesperrt: ${esc(u.block)}</span>` : u.near ? `<span class="sig near">fast</span>` : "";
     h += `<div class="row"><div class="nm"><b>${up.name}</b>${tag}<em>${esc(up.role)}. Zeigt ${esc(sysTxt)}. Schwelle ${u.ts} kn, ${trust}. ${hhmm(l.t)}</em></div>
-      <div class="val ${u.ok?"on":"off"}">${arrow(l.dir)} ${dn ? (kammNW(dn.id) && !nc.eOk ? "Nordwest" : dn.name) : card(l.dir)} ${r0(l.mean)}<span class="dim"> / ${r0(l.gust)} kn</span></div></div>`;
+      <div class="val ${u.ok?"on":"off"}">${arrow(l.dir)} ${dn ? dn.name : card(l.dir)} ${r0(l.mean)}<span class="dim"> / ${r0(l.gust)} kn</span></div></div>`;
   });
   if(nc.e){
     const e = nc.e;
