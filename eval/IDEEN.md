@@ -164,3 +164,28 @@ gibt jede davon nur Rauschen.
    Entscheidungsregel steht fest: Priorität 4 für den Push aus Regel E, wenn bei 12 kn mindestens 5 Ankündigungen vorliegen
    und nach mindestens zwei Dritteln am selben Tag foilbarer Wind an den See kam. Befehle: `node eval/regel-e.cjs`,
    `node eval/wind-kommt.cjs --T 12` und `--T 14`.
+
+## Signalsuche: neue Signale finden (Simon, 11.12.2026)
+
+**Ziel (Simon):** Regel E ist eines von mehreren möglichen Signalen. Weitere finden und die Prognose über die nächsten
+Monate laufend verbessern.
+
+**Messbefehl:** `node eval/signalsuche.cjs --T 12` (Kontrolle `--T 14`). Jede SwissMetNet-Station aus dem Cache × 8
+Sektoren × 8 Schwellen (768 Kandidaten), Signal wie in der App (30 min im Sektor, im Mittel ab der Schwelle, nicht
+abnehmend), Lieferverzug 10 min, gezählt nur, solange am See noch kein foilbarer Wind weht. Suchteil 16.10.–30.11.2026
+ohne Holdout, Prüfteil ab 1.12.2026. Die Regeln stehen im Kopf des Skripts und sind vor der ersten Messung festgelegt.
+
+**Vorgehen:** monatlich laufen lassen (vorher `node eval/measure.cjs --T 12` für den Stationscache und `git fetch origin
+live`). Ein Kandidat kommt erst in die App, wenn er im Prüfteil hält; dann mit Holdout und unabhängigem Reviewer
+(Skill modell-messen) und zuerst inaktiv.
+
+**Kandidaten, Stand 11.12.2026 (Prüfteil noch zu klein, 2 foilbare Tage):**
+- 12 kn: Grenchen Ost ab 12 kn (Bise): 6 Ankündigungen an 4 Tagen, 67 % mit Wind innert 90 min, 17 % ohne Wind am Tag,
+  Vorlauf der Treffer 39 min.
+- 14 kn: Bullet/La Frétaz SW ab 10 kn (6 an 5 Tagen, 83 %) und Payerne SW ab 10 kn (5 an 4 Tagen, 80 %, Vorlauf 40 min).
+  Beide passen zu H-W1 (West-Stationen).
+
+**Grenzen:** Kein Kandidat stand vor mehr als 4 von 21 ersten foilbaren Zeiträumen 30–90 min vorher. Bei rund 800
+Kandidaten kann ein Treffer im Suchteil Zufall sein; nur der Prüfteil zählt. Das Archiv hat nur Herbst und Winter:
+Abend-Joran und Thermik lassen sich erst ab Mai suchen. Gesucht wird nur mit der Form der App-Signale; andere Formen
+(Druckdifferenz, Böen, Temperaturgradient, Modelltrend) sind eigene Hypothesen.

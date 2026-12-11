@@ -113,6 +113,24 @@ function lakeByDay(lk){
   return per;
 }
 
+/* Foilbare Zeiträume eines Tages am See (aktive Spots, je Station ≥ T über minH Stunden, Lücke höchstens 20 min,
+   Abdeckung LAKE_COVER), überlappende Zeiträume von Vingelz und Ipsach zusammengefasst. Für eval/wind-kommt.cjs und
+   eval/signalsuche.cjs. Rückgabe: [{id, onset, ende}] nach Beginn sortiert. */
+function phasen(lkD, day, St){
+  const out = [], span = St.minH*3600e3, need = St.minH*6*C.LAKE_COVER;
+  C.LAKE.forEach(L=>{ if(!St.spots[L.id]) return;
+    const rows = C.lakeRows(lkD, L.id).filter(r=>r.mean!=null && C.dayOfDate(r.t)===day);
+    let a = -1;
+    const fertig = b => { if(a<0) return; if(rows[b].t-rows[a].t+10*60000>=span && b-a+1>=need) out.push({id:L.id, onset:rows[a].t, ende:rows[b].t}); };
+    rows.forEach((r,i)=>{ if(!C.over(r.mean, St)){ fertig(i-1); a = -1; return; }
+      if(a>=0 && r.t-rows[i-1].t>20*60000){ fertig(i-1); a = i; return; } if(a<0) a = i; });
+    fertig(rows.length-1); });
+  /* überlappende Zeiträume (Vingelz und Ipsach) zu einem zusammenfassen */
+  out.sort((x,y)=>x.onset-y.onset);
+  const z = []; out.forEach(p=>{ const l = z[z.length-1]; if(l && p.onset<=l.ende){ if(p.ende>l.ende) l.ende = p.ende; l.id += "+"+p.id; } else z.push(Object.assign({}, p)); });
+  return z;
+}
+
 /* Markierungen prüfen (Format «Markierungen kopieren» der App). Unbekannte Einträge werden gemeldet und nicht verwendet. */
 const MARK_DAY = /^\d{4}-\d{2}-\d{2}$/;
 function checkMarks(raw){
@@ -458,4 +476,4 @@ async function main(){
   if(o.json) fs.writeFileSync(o.json, JSON.stringify(R, (k,v)=>k==="leads"||k==="models"?undefined:v, 1)+"\n");
 }
 if(require.main===module) main().catch(e=>{ console.error(e.message||e); process.exitCode = 1; });
-module.exports = {VERZUG, coreAt, checkMarks, measureAll, buildTruth, score, forecastStage, replay, folds, stepsOf, classify, loadArchive, lakeByDay, report};
+module.exports = {VERZUG, coreAt, checkMarks, measureAll, buildTruth, score, forecastStage, replay, folds, stepsOf, classify, loadArchive, lakeByDay, phasen, report};

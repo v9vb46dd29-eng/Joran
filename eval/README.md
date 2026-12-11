@@ -17,6 +17,8 @@ node eval/selftest.cjs                    # prüft Messskript und Modell mit syn
 node eval/aufbau.cjs                      # prüft die Regeln aus ARCHITEKTUR.md (Silos, Reihenfolge, Version)
 node eval/gleich.cjs                      # rechnet der Rechenkern wie origin/main? Für Umbauten ohne Verhaltensänderung
 node eval/windbild.cjs --pruefen          # rechnet data/windbild.json (Sektion «Windbild») neu, Abgleich mit eval/schichten.cjs
+node eval/signalsuche.cjs --T 12          # sucht neue Signale: Station × Sektor × Schwelle gegen den See, Suchteil und Prüfteil (monatlich)
+node eval/wind-kommt.cjs --T 12           # misst die Signale der App als Ankündigung (Wind innert 30–90 min?)
 ```
 
 Derselbe Befehl misst jeden Stand: `--neu git:REV` oder `--neu pfad/core.js` misst einen anderen Rechenkern, `--basis` ersetzt die
