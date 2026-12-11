@@ -88,7 +88,10 @@ async function checkUser(u, topic, D){
       if(nc.eOk) parts.push(`Joran-Regel E in Cressier: ${C.r0(nc.e.mean30)} kn seit ${C.hhmm(nc.e.since)}`);
       nc.trusted.forEach(x=>{ if(nc.eOk && x.up.abk==="crm") return;
         parts.push(`${x.up.name} ${C.r0(x.u.mean30)} kn ${x.u.sys?C.sysName(x, nc):C.card(x.u.last.dir)}${x.u.since?" seit "+C.hhmm(x.u.since):""}${x.u.trust==null?" (ungeprüft)":""}`); });
-      await send(topic, "Upwind-Signal — Messung", parts.join("; ") + (lakeTxt ? `. Am See jetzt: ${lakeTxt}` : "") + (hint ? `. ${hint}` : ""), 4, ["ocean"]);
+      /* Hinweis, keine Ankündigung (v55, Simon 11.12.2026): Nach einem Signal kam bei 12 kn nur 19 von 161 Mal innert 90 min
+         Wind an den See (eval/wind-kommt.cjs). Darum Priorität 2 (ntfy: ohne Ton und Vibration) statt 4. Das gilt auch für
+         Regel E: Gegen den See hat sie bis 11.12. keinen Wind vorher angekündigt (eval/ITERATIONEN.md, v55, Regel E). */
+      await send(topic, "Hinweis: Upwind-Signal", parts.join("; ") + (lakeTxt ? `. Am See jetzt: ${lakeTxt}` : "") + (hint ? `. ${hint}` : ""), 2, ["ocean"]);
       state.sent[K("live:"+today)] = {at:NOW.toISOString()};
     }
   }
