@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Joran">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Joran · Wingfoil Bielersee</title>
-<link rel="stylesheet" href="app/app.css?v=62">
+<link rel="stylesheet" href="app/app.css?v=63">
 </head>
 <body>
 
@@ -30,7 +30,7 @@
 
 <div class="wrap">
 <div class="large">
-  <div><h1>Joran</h1><div class="sub">Wingfoil Bielersee · v62</div></div>
+  <div><h1>Joran</h1><div class="sub">Wingfoil Bielersee · v63</div></div>
   <div id="stamp">noch nicht geladen</div>
 </div>
 
@@ -86,7 +86,7 @@
     <div id="detail"><div class="skel">Noch keine Daten.</div></div>
     <h2>Methode und Quellen</h2>
     <div class="note meth">
-<p><b>Prognose.</b> Vier Wettermodelle rechnen den Wind über dem See (ICON-CH1, ICON-CH2, ICON-D2, AROME). Je Stunde zählt der stärkste der drei Spots (Vingelz, Ipsach, Seemitte). Ein Modell trifft, wenn es im Zeitfenster mindestens 1 Stunde am Stück deine Schwelle erreicht.</p>
+<p><b>Prognose.</b> Vier Wettermodelle rechnen den Wind über dem See (ICON-CH1, ICON-CH2, ICON-D2, AROME). Je Stunde zählt der stärkste von drei Modellpunkten: Vingelz, Ipsach und Seemitte. In Seemitte misst niemand. Der Punkt steht für den offenen See: Ohne ihn hätte die Prognose im Archiv einen foilbaren Tag verpasst. Bei Bise rechnet er meist zu viel Wind. Ein Modell trifft, wenn es im Zeitfenster mindestens 1 Stunde am Stück deine Schwelle erreicht.</p>
 <p><b>Wie sicher?</b> Ein Modell «trifft», wenn es deine Schwelle im Zeitfenster lange genug hält. «Sehr wahrscheinlich»: mindestens drei Viertel der Modelle treffen (und mindestens zwei). «Wahrscheinlich»: die Hälfte. «Möglich»: eines. «Knapp»: keines hält die Schwelle lange genug, aber das stärkste liegt höchstens 3 kn darunter. Ein Tag zählt ab «wahrscheinlich»: Erst dann kommt der Push am Vortag. Ab übermorgen rechnet nur noch ICON-CH2.</p>
 <p><b>Wann?</b> Angezeigt werden die Stunden, in denen mindestens die Hälfte der Modelle deine Schwelle erreicht. Gibt es keine, zählen Stunden mit einem einzelnen Modell («nur einzelne Modelle»).</p>
 <p><b>Am See jetzt.</b> Messwerte von Vingelz und Ipsach (meteoBase.ch), alle 10 Minuten. Ist deine Schwelle erreicht, werden Windzahl und Verlauf der Kachel blau. Im Tagesdiagramm stehen die Messwerte als Punkte.</p>
@@ -112,23 +112,23 @@
 
 <!-- Rechenkern: Silos in der Reihenfolge ihrer Abhängigkeit, dann die Fassade. Oberfläche: Reihenfolge wie aufgeführt.
      Bei jeder Änderung die Version an allen Dateien und in der Kopfzeile gleich hochzählen (node eval/aufbau.cjs prüft das). -->
-<script src="core/konstanten.js?v=62"></script>
-<script src="core/helfer.js?v=62"></script>
-<script src="core/modell.js?v=62"></script>
-<script src="core/see.js?v=62"></script>
-<script src="core/prognose.js?v=62"></script>
-<script src="core/messung.js?v=62"></script>
-<script src="core/kalibrierung.js?v=62"></script>
-<script src="core/kurzfrist.js?v=62"></script>
-<script src="core/daten.js?v=62"></script>
-<script src="core/einstellungen.js?v=62"></script>
-<script src="core.js?v=62"></script>
-<script src="app/basis.js?v=62"></script>
-<script src="app/see.js?v=62"></script>
-<script src="app/live.js?v=62"></script>
-<script src="app/einstellungen.js?v=62"></script>
-<script src="app/push.js?v=62"></script>
-<script src="app/windbild.js?v=62"></script>
-<script src="app/start.js?v=62"></script>
+<script src="core/konstanten.js?v=63"></script>
+<script src="core/helfer.js?v=63"></script>
+<script src="core/modell.js?v=63"></script>
+<script src="core/see.js?v=63"></script>
+<script src="core/prognose.js?v=63"></script>
+<script src="core/messung.js?v=63"></script>
+<script src="core/kalibrierung.js?v=63"></script>
+<script src="core/kurzfrist.js?v=63"></script>
+<script src="core/daten.js?v=63"></script>
+<script src="core/einstellungen.js?v=63"></script>
+<script src="core.js?v=63"></script>
+<script src="app/basis.js?v=63"></script>
+<script src="app/see.js?v=63"></script>
+<script src="app/live.js?v=63"></script>
+<script src="app/einstellungen.js?v=63"></script>
+<script src="app/push.js?v=63"></script>
+<script src="app/windbild.js?v=63"></script>
+<script src="app/start.js?v=63"></script>
 </body>
 </html>

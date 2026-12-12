@@ -1805,3 +1805,39 @@ nur bei Satz k3 (K1/K1b unberührt), Warnung und Exit 1 bei gesperrtem Abruf (Ar
 Korrekturen). Danach nur drei Textkorrekturen in diesem Eintrag (ein Intervall um eine Stelle, «passt zu» statt
 «bestätigt», ein nicht gemessener Satz gestrichen). Offen und vertretbar: Die Messung rechnet bei fehlender Schichtung mit
 dem Ersatzwert, die App zeigt dann keine Zahl; heute ist die Schichtung in allen 2672 Fällen gemessen.
+
+## v63 (12.12.2026): Biel als Prognosepunkt verworfen, Erklärtext präzisiert
+
+**Auftrag (Simon, 12.12.):** Die Stufe soll je Stunde den stärksten Wert von Vingelz, Ipsach und Biel nehmen statt
+Seemitte, «Seemitte ist nicht gemessen». Nach dem Hinweis auf v29: «du entscheidest, ob es sich lohnt, Biel Hafen
+aufzunehmen und einen PR zu öffnen».
+
+**Entscheid (Claude): Biel Hafen kommt nicht in die Stufe.**
+- In der Stufe zählen Modellpunkte, keine Messstationen. Die Wahrheit kommt weiter nur aus Vingelz und Ipsach.
+- Ohne Seemitte geht der foilbare 17.10. verloren (v29). Ein Ersatz müsste diesen Tag halten.
+- An der Bucht haben die Modelle nur wenige Wasserzellen (`cell_selection=sea`, Zellen aus
+  `eval/data/prognose_vortag.json`, Abruf 11.11.2026):
+
+| Modell | Vingelz | Ipsach | Seemitte |
+|---|---|---|---|
+| ICON-CH1 | 47.116, 7.222 | 47.116, 7.222 | 47.085, 7.180 |
+| ICON-CH2 | 47.105, 7.179 | 47.127, 7.236 | 47.085, 7.180 |
+| ICON-D2 | 47.126, 7.219 | 47.126, 7.219 | 47.095, 7.171 |
+| AROME | 47.13, 7.22 | 47.12, 7.22 | 47.09, 7.18 |
+
+  In ICON-CH1 und ICON-D2 teilen Vingelz und Ipsach schon eine Zelle, in ICON-CH2 liegt die Zelle von Ipsach 0,7 km
+  vom Hafen Biel. Biel Hafen (47.133, 7.238) fällt deshalb in drei von vier Modellen vermutlich auf eine Zelle, die schon
+  zählt [Annahme: am 12.12. nicht abgefragt, Tageskontingent von Open-Meteo erschöpft, Previous Runs API in der
+  Cloud-Umgebung gesperrt]. Der Tausch wirkte dann wie «Seemitte raus», und das ist seit v29 verworfen.
+- Nordlage wie am 17.10. kommt in Biel über Land. Dass der Punkt dort mehr Wind rechnet als Seemitte, ist nicht zu
+  erwarten [Einschätzung, nicht gemessen].
+- Wieder aufnehmen nur, wenn eine Abfrage zeigt, dass Biel Hafen in mindestens zwei Modellen eine eigene Wasserzelle
+  hat. Dann messen wie in v29: Der Recall darf in keiner Zeile und bei keiner Nutzer-Einstellung sinken, Prüffall 17.10.
+
+**Gebaut:** nur Text. Erklärung «Prognose» in `index.html`: «der stärkste von drei Modellpunkten … In Seemitte misst
+niemand … Bei Bise rechnet er meist zu viel Wind» (v29: an allen 9 Bise-Tagen 0.56–0.66 der Modellwerte). Grund:
+«Spot» liess sich als Messstation lesen. Stufe, Push und Rückblick unverändert.
+
+**Nebenbefund:** ICON-CH2 rechnet «Vingelz» 3,8 km SW auf dem offenen See vor Wingreis. Ein Vergleich von Modell und
+Messung an Vingelz betrifft in ICON-CH2 nicht denselben Ort. Zur Kenntnis, Eintrag in `eval/NAECHSTE-SCHRITTE.md`
+(Technische Restpunkte).

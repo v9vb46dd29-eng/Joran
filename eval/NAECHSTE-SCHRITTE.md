@@ -135,46 +135,6 @@ Ziel von Simon: die Prognose kurzfristig schlagen, Kette Messung → Regeln → 
    langen Reihe bestimmen und mit `eval/kette.cjs` gegen Holdout prüfen. Eine feinere Abstimmung je Stunde (1, 3, 6,
    12 h) ist am 14.11. verworfen worden: zu wenige Tage, bei 1, 3 und 6 h ist die Regel schon die beste Variante.
 
-## Prognosespots: Biel statt Seemitte? (Simon, 12.12.2026)
-
-Wunsch Simon: Die Prognosestufe soll je Stunde den stärksten Wert von Vingelz, Ipsach und Biel nehmen, nicht Seemitte,
-weil in Seemitte niemand misst. Am 12.12. nicht umgesetzt: Das Tageskontingent von Open-Meteo war erschöpft, und die
-Previous Runs API war in der Cloud-Umgebung gesperrt. Ohne Messung kein Tausch, denn er ändert Stufe, Push und Rückblick.
-
-Was heute dagegen spricht:
-- In der Stufe zählen Modellpunkte, keine Messstationen. Die Wahrheit kommt schon heute nur aus Vingelz und Ipsach.
-- Ohne Seemitte geht der foilbare 17.10. verloren (v29 in `eval/ITERATIONEN.md`): Modelle an Ipsach 11 kn, in Seemitte
-  13–14 kn, gemessen an Ipsach 11–15 kn.
-- Biel Hafen liegt 1,6 km von Vingelz. In Modellen mit 1–2 km Gitter fällt der Punkt vermutlich in dieselbe Zelle wie
-  Vingelz oder in die Nachbarzelle [Annahme, ungeprüft]. Dann wirkt der Tausch wie «Seemitte raus», und das ist verworfen.
-- Was an Seemitte stört, ist bekannt: Bei Bise liegt der Punkt rund 40 % zu hoch (Fehlalarm 14.11.). Ein fester
-  Abschlag hielt den foilbaren 2.11. nicht (v30).
-
-Messplan:
-1. Voraussetzungen: Host `previous-runs-api.open-meteo.com` in der Umgebung freigeben, Kontingent von Open-Meteo frei.
-2. Modellzellen prüfen: Biel Hafen (47.133, 7.238, `cell_selection=sea`) für die vier Modelle abfragen und mit Vingelz
-   vergleichen. Liegt Biel in mindestens drei Modellen in der Zelle von Vingelz, bringt der Punkt nichts Neues: Befund
-   Simon vorlegen, bevor weitergemessen wird.
-3. Vortagsprognosen (`_previous_day1`) der vier Modelle an Vingelz, Ipsach, Seemitte und Biel Hafen ab 16.10.2026 holen.
-4. Stufe je Tag vergleichen: A = Vingelz, Ipsach, Seemitte (heute), B = Vingelz, Ipsach, Biel Hafen. Bei 12, 13 und
-   14 kn, Fenster Abend und Tag, dazu `users/simon.json` (13 kn, Tag). Wahrheit wie heute (`lakeDay`, Vingelz und Ipsach).
-5. Akzeptanz wie in v29 und v30: Der Recall darf in keiner Zeile sinken, auch nicht bei den Einstellungen der Nutzer.
-   Prüffall ist der 17.10. Der erhoffte Gewinn sind weniger Fehlalarme wie am 14.11.
-6. Getrennter Entscheid Simon: Soll Biel Hafen auch in der Wahrheit und in «Am See jetzt» zählen? Messwerte gibt es
-   erst seit 29.11.2026.
-
-Besteht B, im Code nachführen (`SPOTS[2]` trägt heute mehr als die Stufe):
-- `core/konstanten.js`: `SPOTS` und `DEF.spots`. Seemitte bleibt als eigener Punkt für den Höhenwind (`fetchHoehe`) und
-  den Druck am See (`fetchJura`, `eval/joran-prognose.cjs`).
-- `core/modell.js`: `LAGE` senkt bei Bise `mit`. Neu messen oder streichen.
-- `push/laeufe.cjs`: Das Archiv der Läufe speichert je Spot. Biel kommt als neuer Schlüssel dazu, `mit` bleibt in den
-  alten Tagesdateien.
-- `users/simon.json` (`spots`), `eval/selftest.cjs`, `eval/windbild-stunde.cjs`, `eval/lage-faktor.cjs`.
-- Texte: Erklärungen in `index.html`, `README.md`, `PRODUCT.md`. Version hochzählen.
-
-Besteht B nicht: Den Erklärtext in `index.html` präzisieren («der stärkste der drei Modellpunkte … in Seemitte misst
-niemand»), damit «Spot» nicht als Messstation gelesen wird.
-
 ## Wartet auf mehr Daten
 
 | Thema | Braucht | Erwartet |
@@ -210,3 +170,8 @@ niemand»), damit «Spot» nicht als Messstation gelesen wird.
   Jura gegen See kündigt den Joran allein nicht an).
 - Höhenwind-Archiv: ICON-CH2 liefert keine Druckflächen, Previous Runs auch nicht. Die Auswertung nutzt die jüngsten
   Läufe von ICON-EU und ist damit eher zu günstig.
+- Modellzellen am See (`cell_selection=sea`, Abruf 11.11.2026, `eval/data/prognose_vortag.json`): ICON-CH1 und ICON-D2
+  legen Vingelz und Ipsach in dieselbe Zelle. ICON-CH2 rechnet «Vingelz» 3,8 km SW auf dem offenen See vor Wingreis
+  (47.105, 7.179). Wer Modell und Messung an Vingelz vergleicht, vergleicht in ICON-CH2 nicht denselben Ort. Zur
+  Kenntnis; die App zeigt die Zellen unter «Diagnose: verwendete Modellzellen». Biel Hafen als Prognosepunkt statt
+  Seemitte ist verworfen (v63 in `eval/ITERATIONEN.md`).
