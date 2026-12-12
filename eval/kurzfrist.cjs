@@ -19,7 +19,7 @@
      · je Modell roh: 1, wenn der Modellwert gerundet ≥ T, sonst 0 (so zeigt die App die Modelle);
      · «Modelle»: Anteil der vier Modelle mit Modellwert ≥ T (die Messlatte «besser als die Modelle»);
      · «Persistenz»: 1, wenn die Stunde vor t0 foilbar war (Seewerte mit 10 min Lieferverzug wie eval/measure.cjs);
-     · K1 (lernend): logistische Regression mit Ridge (λ = 1, Merkmale standardisiert), Merkmale fest: Mittel und
+     · K1 (lernend, K1b und K3 siehe Varianten): logistische Regression mit Ridge (λ = 1, Merkmale standardisiert), Merkmale fest: Mittel und
        Maximum der Modellwerte / T, Anteil Modelle ≥ T, Seewind der letzten Stunde / T (Maximum der Zehnminutenmittel),
        Änderung zur Stunde davor / T, Vorlauf / 6, Seewind × Vorlauf, Sektor des Modellwinds West/SW (215–280°) und Bise
        (20–110°). Lernt nur aus früheren Wochen: Für jede Testwoche (Montag bis Sonntag) wird auf allen Fällen mit Zieltag
@@ -50,11 +50,17 @@
      der Woche vom 14.12.2026: dieselbe Regression, aber jedes Modell mit eigenem Gewicht statt Mittel, Maximum und
      Anteil (Satz «einzeln» in core/kurzfrist.js). Gewählt nach einer Probe auf den Testwochen bis 10.12. (zählt nicht):
      weniger Strafe (λ 0.1) rechnete fast gleich wie K1, Merkmale zur Persistenz brachten nichts.
+     K3 ist am 12.12.2026 eingefroren, ohne Probe auf den Testwochen, und zählt ab der Woche vom 14.12.2026: K1 und drei
+     Merkmale der Schichtung bei t0 (Satz «k3» in core/kurzfrist.js): Temperaturabnahme Cressier → Chasseral in K je km,
+     Kammwind Chasseral und das Produkt (Kopplung). Werte mit Lieferverzug 10 min, höchstens 60 min alt; fehlt einer,
+     gilt 6.5 K je km bzw. 0 kn. Grund: eval/joran-druck.cjs (2020–2025: Nordwest auf dem Kamm kommt nur bei durchmischter
+     Luft in Cressier an; Druck trägt nicht) und das Lagebild vom 10.11.2026 (West: Ipsach 18 kn durchmischt, 2 kn
+     stabil). Daten: eval/data/stationen/ (node eval/stationen.cjs).
    Aktiv wird höchstens eine Variante, und nur über den Lernlauf (Simon, 11.12.2026: «Automatisch nach Regeln»).
 
    Aufruf: node eval/kurzfrist.cjs [--T 12] [--bis JJJJ-MM-TT] [--json datei]
-   Braucht das Seearchiv (git fetch origin live) und die Läufe (origin/live:laeufe oder node push/laeufe.cjs --ordner
-   eval/cache/laeufe). */
+   Braucht das Seearchiv (git fetch origin live), die Läufe (origin/live:laeufe oder node push/laeufe.cjs --ordner
+   eval/cache/laeufe) und für K3 das Stationsarchiv (eval/data/stationen/, vorher node eval/stationen.cjs). */
 "use strict";
 const fs = require("fs"), path = require("path"), {execFileSync} = require("child_process");
 const ROOT = path.join(__dirname, ".."), C = require(path.join(ROOT, "core.js")), M = require("./measure.cjs");
@@ -65,7 +71,8 @@ const VERZUG = C.KF.VERZUG, MODELLE = Object.keys(VERZUG);
 const KURZ = {meteoswiss_icon_ch1:"ICON-CH1", meteoswiss_icon_ch2:"ICON-CH2", icon_d2:"ICON-D2", meteofrance_arome_france_hd:"AROME"};
 const VARIANTEN = [
   {name:"K1",  satz:"k1",      lambda:1, ab:null,         eingefroren:"2026-12-11"},
-  {name:"K1b", satz:"einzeln", lambda:1, ab:"2026-12-14", eingefroren:"2026-12-11"}];
+  {name:"K1b", satz:"einzeln", lambda:1, ab:"2026-12-14", eingefroren:"2026-12-11"},
+  {name:"K3",  satz:"k3",      lambda:1, ab:"2026-12-14", eingefroren:"2026-12-12"}];
 const ALARM = 0.3, ZIEHUNGEN = 2000, MIN_LERN = {h:20, tage:5}, SEED = 20261211;
 const REGEL = {tage:10, stunden:40, klasse:20, abw:0.15, skill:0.20};
 const KLASSEN = [0, 0.1, 0.3, 0.5, 0.7, 0.9, 1.0001];
@@ -90,7 +97,8 @@ function ladeDaten(){
   if(fs.existsSync(LOKAL)) fs.readdirSync(LOKAL).filter(f=>/^\d{4}-\d{2}-\d{2}\.json$/.test(f)).forEach(f=>{ try{ nimm(JSON.parse(fs.readFileSync(path.join(LOKAL, f), "utf8"))); nDateien++; }catch(e){} });
   Object.keys(LAEUFE).forEach(m=>{ LAEUFE[m] = [...LAEUFE[m].entries()].map(([t, sp])=>({t, sp})).sort((a,b)=>a.t-b.t); });
   const fehlt = MODELLE.filter(m=>!(LAEUFE[m] && LAEUFE[m].length));
-  return (DATEN = {reihe, LAEUFE, nDateien, fehlt});
+  const STAT = require("./stationen.cjs").lade();   /* Schichtung für K3 (eval/data/stationen/) */
+  return (DATEN = {reihe, LAEUFE, nDateien, fehlt, STAT});
 }
 
 /* Einstellungen wie in der App: Simons Datei, Schwelle T */
@@ -120,13 +128,15 @@ function faelle(T, bis){
     /* Seewind vor t0 mit Lieferverzug (wie eval/measure.cjs): die Stunde bis t0 − VERZUG */
     const lag = C.KF.SEE_VERZUG*60000, vor = stunde(t0-3600e3-lag), vor2 = stunde(t0-7200e3-lag);
     if(vor.y==null || vor.mx==null || vor2.mx==null) continue;
+    const sch = C.kfSchicht(D.STAT, t0);
     for(let L=1; L<=C.KF.VORLAUF; L++){
       const a = t0 + (L-1)*3600e3, day = C.dayOfDate(new Date(a)), ha = C.localHour(new Date(a));
       if(day>bis || tabu(day) || ha<H0 || ha>=H1) continue;
       const w = stunde(a); if(w.y==null) continue;
       const mw = MODELLE.map(m=>modellwert(m, t0, a)); if(mw.some(x=>x==null)) continue;
-      const {k1, einzeln, anteil} = C.kfMerkmale(mw, vor.mx, vor2.mx, L, St);
-      F.push({t0, a, L, day, y:w.y, v:mw.map(z=>z.v), roh:Object.fromEntries(MODELLE.map((m,i)=>[m, C.over(mw[i].v, St) ? 1 : 0])), modelle:anteil, pers:vor.y, xs:{k1, einzeln}});
+      const {k1, einzeln, k3, anteil} = C.kfMerkmale(mw, vor.mx, vor2.mx, L, St, sch);
+      F.push({t0, a, L, day, y:w.y, v:mw.map(z=>z.v), roh:Object.fromEntries(MODELLE.map((m,i)=>[m, C.over(mw[i].v, St) ? 1 : 0])), modelle:anteil, pers:vor.y,
+        schicht:sch.lapse!=null && sch.kamm!=null, xs:{k1, einzeln, k3}});
       tage.add(day);
     }
   }
@@ -221,6 +231,7 @@ if(require.main===module){
   console.log(`Kurzfristprognose: T ${T} kn, Zeitfenster ${R.win}, Seestationen ${R.see.join("+")}, bis ${BIS}`);
   console.log(`Läufe: ${R.nDateien} Tagesdateien; ${MODELLE.map(m=>KURZ[m]+" "+D.LAEUFE[m].length).join(", ")}. Verzug bis abrufbar: ${MODELLE.map(m=>KURZ[m]+" "+VERZUG[m]+" h").join(", ")}`);
   console.log(`Fälle: ${F.length} (Stunde × Vorlauf) an ${R.tage} Tagen, davon foilbar ${R.foilbar} an ${R.tageFoilbar} Tagen. Holdout 6.–10.11. tabu.`);
+  console.log(`Schichtung (K3): bei ${F.filter(f=>f.schicht).length} von ${F.length} Fällen gemessen, sonst Ersatzwert. Archiv eval/data/stationen/ (node eval/stationen.cjs).`);
   console.log(`Lernen: erste Testwoche ab ${R.ersteTestwoche || "– (zu wenig foilbare Stunden zum Lernen)"}; Testfälle ${TEST.length}, davon foilbar ${nPos(TEST)} an ${nTagePos(TEST)} Tagen.\n`);
 
   const PROG = [...VARIANTEN.map(v=>[v.name, f=>f.p[v.name]]), ["Modelle", f=>f.modelle], ["Persistenz", f=>f.pers], ...MODELLE.map(m=>[KURZ[m], f=>f.roh[m]])];
@@ -237,7 +248,7 @@ if(require.main===module){
     R.rueckblick = {foilbar:P, ruhig:N, tage:nTagePos(F)};
   }
   if(TEST.length){
-    console.log("Brier-Score je Vorlauf (kleiner ist besser; alle Testwochen, dieselben Fälle für alle; K1b zählt erst ab 14.12.):");
+    console.log("Brier-Score je Vorlauf (kleiner ist besser; alle Testwochen, dieselben Fälle für alle; K1b und K3 zählen erst ab 14.12.):");
     console.log(["Vorlauf".padEnd(8), "Fälle", "foilb.", ...PROG.map(p=>p[0].padStart(10))].join(" "));
     for(let L=1; L<=6; L++){ const G = TEST.filter(f=>f.L===L);
       console.log([(L-1)+"–"+L+" h".padEnd(4), String(G.length).padStart(5), String(nPos(G)).padStart(6), ...PROG.map(p=>f3(brier(G, p[1])).padStart(10))].join(" ")); }

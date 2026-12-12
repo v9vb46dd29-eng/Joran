@@ -205,6 +205,16 @@ ok("Zu wenige Ereignistage → vorläufig", /VORLÄUFIG/.test(R.verdict));
   const mw = [{v:12, wd:240}, {v:10, wd:250}, {v:14, wd:230}, {v:8, wd:245}], m = C.kfMerkmale(mw, 12, 6, 3, St);
   ok("Kurzfrist: Merkmale je Satz in der festen Länge, Sektor West erkannt",
     m.k1.length===C.KF.SAETZE.k1.length && m.einzeln.length===C.KF.SAETZE.einzeln.length && m.anteil===0.5 && m.k1[7]===1 && m.k1[8]===0 && m.einzeln[3]===8/12 && Math.abs(m.k1[4]-0.5)<1e-12);
+  /* K3: Schichtung mit Lieferverzug und Höchstalter, Ersatzwert, wenn sie fehlt */
+  const ts = Date.parse("2026-11-20T12:00:00Z"), zr = (v, k) => v.map((x, i)=>Object.assign({t:ts-(v.length-1-i)*600e3}, {[k]:x}));
+  const stU = zr([9, 10, 11, 12], "temp"), stO = zr([0, 1, 2, 3], "temp").map((r, i)=>Object.assign(r, {mean:[10, 11, 12, 30][i]}));
+  const sc = C.kfSchicht({crm:stU, cha:stO}, ts), alt = C.kfSchicht({crm:stU, cha:stO}, ts+2*3600e3);
+  const mE = C.kfMerkmale(mw, 12, 6, 3, St), mS = C.kfMerkmale(mw, 12, 6, 3, St, {lapse:8, kamm:24});
+  ok("Kurzfrist K3: Schichtung ohne den Wert ab t0 − 10 min (Lieferverzug), zu alte Werte fehlen, Ersatz 6.5 K/km und 0 kn",
+    Math.abs(sc.lapse-(11-2)/1.163)<1e-9 && sc.kamm===12 && alt.lapse===null && alt.kamm===null
+    && C.kfSchicht(null, ts).lapse===null && C.kfSchicht({crm:stU}, ts).lapse===null
+    && mE.k3.length===C.KF.SAETZE.k3.length && JSON.stringify(mE.k3.slice(0,9))===JSON.stringify(mE.k1)
+    && Math.abs(mE.k3[9]-0.65)<1e-12 && mE.k3[10]===0 && mE.k3[11]===0 && Math.abs(mS.k3[9]-0.8)<1e-12 && mS.k3[10]===2 && Math.abs(mS.k3[11]-1.6)<1e-12);
   /* Lernen: getrennte Daten → Wahrscheinlichkeit folgt dem Merkmal */
   const X = [], y = []; for(let i=0;i<200;i++){ const a = i/200; X.push([a, Math.sin(i)]); y.push(a>0.5 ? 1 : 0); }
   const par = C.kfFit(X, y, 1);
@@ -229,6 +239,14 @@ ok("Zu wenige Ereignistage → vorläufig", /VORLÄUFIG/.test(R.verdict));
     && C.kfJetzt(models, lk, Object.assign(C.merge(null), {T:14}), lern, 9, 21, new Date(now))===null
     && C.kfJetzt(models, null, Object.assign(C.merge(null), {T:12}), lern, 9, 21, new Date(now)).fehlt==="Seemessung"
     && C.kfJetzt(Object.fromEntries(Object.keys(models).slice(0,3).map(mm=>[mm, models[mm]])), lk, Object.assign(C.merge(null), {T:12}), lern, 9, 21, new Date(now)).stunden.length===0);
+  /* K3 in der App: Stationen gehen in die Merkmale ein, ohne Stationen gilt der Ersatzwert */
+  const w3 = new Array(C.KF.SAETZE.k3.length+1).fill(0); w3[11] = 1;   /* nur der Kammwind zählt */
+  const lern3 = {version:C.KF.VERSION, aktiv:"K3", varianten:{K3:{satz:"k3"}}, T:{"12":{aktiv:true, par:{K3:{w:w3, mu:new Array(C.KF.SAETZE.k3.length).fill(0), sd:new Array(C.KF.SAETZE.k3.length).fill(1)}}}}};
+  const stApp = {crm:{rows:[{t:new Date(t0-20*60000), temp:10, mean:3}]}, cha:{rows:[{t:new Date(t0-20*60000), temp:2, mean:24}]}};
+  const k3a = C.kfJetzt(models, lk, Object.assign(C.merge(null), {T:12}), lern3, 9, 21, new Date(now), stApp);
+  const k3b = C.kfJetzt(models, lk, Object.assign(C.merge(null), {T:12}), lern3, 9, 21, new Date(now));
+  ok("Kurzfrist K3: App übergibt die Stationen (Kammwind 24 kn hebt P), ohne Stationen Ersatzwert (P = 0.5)",
+    k3a && k3a.stunden.length===6 && Math.abs(k3a.stunden[0].p-1/(1+Math.exp(-2)))<1e-9 && Math.abs(k3b.stunden[0].p-0.5)<1e-9);
   const LL = require("./lernlauf.cjs"), neu = a => ({aktiv:a, grund:"g", T:{"12":{aktiv:!!a}, "14":{aktiv:false}}});
   ok("Lernlauf: Push nur, wenn sich ändert, was aktiv ist",
     LL.meldung({aktiv:null}, neu(null))===null && LL.meldung(null, neu(null))===null && /eingeschaltet/.test(LL.meldung({aktiv:null}, neu("K1")).titel)

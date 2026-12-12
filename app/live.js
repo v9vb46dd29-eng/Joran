@@ -121,7 +121,7 @@ function nowHTML(cur, hour, nc){
 /* Lernende Kurzfristprognose (v56): nur, wenn der monatliche Lernlauf sie nach den Regeln eingeschaltet hat
    (eval/lernlauf.cjs, Regeln in eval/kurzfrist.cjs). Wahrscheinlichkeit je Stunde im Zeitfenster, die nächsten 6 h. */
 function kfLine(h0, h1){
-  const k = C.kfJetzt(D.models, LK, S, LERN, h0, h1);
+  const k = C.kfJetzt(D.models, LK, S, LERN, h0, h1, undefined, D.stations);
   if(!k) return "";
   if(k.stunden.length) return "Lernende Prognose: " + k.stunden.map(x=>`${x.hour} Uhr ${Math.round(100*x.p)} %`).join(" · ");
   /* Eingeschaltet, aber nichts zu rechnen: still nur, wenn in den nächsten 6 Stunden keine Stunde im Zeitfenster liegt */
