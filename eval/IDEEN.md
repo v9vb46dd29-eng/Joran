@@ -212,11 +212,11 @@ oder K1 an R3 (zu vorsichtig) hängen bleibt, während R1 und R2 erfüllt sind.
 6. **K3 Schichtung als Merkmal (Simon, 12.12.2026: vorgemerkt; am selben Tag eingefroren, Entscheid an Claude delegiert,
    zählt ab 14.12.2026; Umsetzung in `eval/ITERATIONEN.md`, v62).** Der Text unten ist der Stand vor dem Bau: Gebaut ist
    die Temperaturabnahme Cressier → Chasseral, Kammwind aus jeder Richtung. Grundlage: `eval/joran-druck.cjs` (Eintrag
-   «Druck und Temperatur als Joran-Zeichen» in `eval/ITERATIONEN.md`). Druck trägt nicht, weder in Neuchâtel noch als
-   Gefälle Jura–See; die Schichtung schon: Nordwest auf dem Kamm kommt nur an, wenn die Luft bis über den Kamm durchmischt
+   «Druck und Temperatur als Joran-Zeichen» in `eval/ITERATIONEN.md`). Druck allein trägt nicht, weder in Neuchâtel noch
+   als Gefälle Jura–See (als Ergänzung zu Nordwest auf dem Kamm beim Abend-Joran knapp, K0 ∨ D2); die Schichtung deutlich: Nordwest auf dem Kamm kommt nur an, wenn die Luft bis über den Kamm durchmischt
    ist. Merkmale für K3, gemessen bei t0 mit 10 min Lieferverzug: Temperatur Neuchâtel − La Chaux-de-Fonds (K) oder
    Temperaturabnahme Cressier → Chasseral (K je km, wie H3), Kammwind Chasseral aus 270–350° / T und das Produkt der
-   beiden (Kopplung). Keine Druckmerkmale. Wie K1b vor der ersten Messung einfrieren (Satz in `core/kurzfrist.js`, Zeile in
+   beiden (Kopplung). Keine Druckmerkmale (der knappe Beitrag von D2 erst nach dem Holdout). Wie K1b vor der ersten Messung einfrieren (Satz in `core/kurzfrist.js`, Zeile in
    `VARIANTEN`); zählt erst ab dem Startmontag danach. Die Kopplung wirkte im Lagebild vom 10.11. auch bei West (Ipsach
    18 kn durchmischt gegen 2 kn stabil); K3 könnte also schon im Winter etwas zeigen. Je früher eingefroren, desto früher
    zählen unabhängige Wochen. Braucht die Temperaturen von Neuchâtel, La Chaux-de-Fonds bzw. Cressier und Chasseral für

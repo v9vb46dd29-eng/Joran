@@ -34,7 +34,8 @@
      D2  Druck Jura gegen See: g = QNH CDF − QNH NEU; g jetzt minus Tiefstwert von g in den letzten 3 h ≥ x hPa.
          x ∈ {0.3, 0.5, 0.75, 1, 1.5, 2}.
      T1  Temperatursturz Cressier: Höchstwert von 2 h bis 30 min vorher minus Wert jetzt ≥ x °C. x ∈ {1, 2, 3, 4, 5}.
-     T2  Kaltluft auf dem Jura: Temperatur CDF − NEU ≤ −x K. x ∈ {4, 5, 6, 7, 8, 9}.
+     T2  Schichtung Jura gegen See: Temperatur CDF − NEU ≤ −x K (je grösser x, desto stärker durchmischt). x ∈ {4, 5, 6,
+         7, 8, 9}. (Bis zum Review «Kaltluft auf dem Jura» genannt; gemessen wird die Durchmischung, Review 12.12.2026.)
      K0∧X und K0∨X für X ∈ {D1, D2, T1, T2}, beide Schwellen gemeinsam gewählt.
    Messung Entwicklung: Kreuzvalidierung über Jahre (Schwellen auf fünf Jahren gewählt, auf dem sechsten gezählt).
      ΔPSS gegen K0 mit 90-%-Intervall (Bootstrap über Tage, 2000×, Joran-Tage und Tage ohne Joran getrennt gezogen).
@@ -96,7 +97,7 @@ function wahrheit(crm, neu){
   const zeiten = [...crm.keys()].sort((a,b)=>a-b), tage = {};
   const tagVon = t => C.dayOfDate(new Date(t)), stunde = t => C.localHour(new Date(t));
   zeiten.forEach(t=>{ const h = stunde(t); if(h<6) return; const d = tagVon(t), o = tage[d] = tage[d] || {n:0, beginn:null, zeiten:[]};
-    o.n++; o.zeiten.push(t); });
+    if(crm.get(t).mean!=null) o.n++; o.zeiten.push(t); });   /* Werte zählen, nicht Zeilen (Review 12.12.2026: die CSV haben alle Zeilen) */
   const erg = {};
   Object.entries(tage).forEach(([d, o])=>{
     if(o.n < 0.9*108){ erg[d] = {art:"lücke"}; return; }   /* 06:00–23:50 = 108 Werte */
@@ -109,7 +110,7 @@ function wahrheit(crm, neu){
     if(beginn==null){ erg[d] = {art:"ohne"}; return; }
     const h = stunde(beginn);
     if(h<12 || h>=22){ erg[d] = {art:h<12 ? "morgen" : "spät", beginn}; return; }
-    let sw = 0; for(let x=beginn-6*H; x<=beginn-H; x+=10*MIN){ const r = neu.get(x); if(r && inArc(r.dir, 215, 280) && r.mean>=8) sw++; }
+    let sw = 0; for(let x=beginn-6*H; x<=beginn-H; x+=10*MIN){ const r = neu.get(x); if(r && r.dir!=null && r.dir>=215 && r.dir<280 && r.mean>=8) sw++; }   /* [215, 280) wie core.joranType */
     erg[d] = {art:"joran", beginn, typ:sw>=3 ? "Front" : h>=15 ? "Abend" : "übrig"};
   });
   return erg;

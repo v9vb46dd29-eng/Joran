@@ -28,10 +28,15 @@ async function hole(){
   const altD = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : null;
   if(altD) Z.umrechnen("joran_prognose.json", altD);   /* ältere Ablage ohne Umrechnung zuerst in Ortszeit */
   const alt = altD ? altD.punkte : null;
+  /* Zusammenführen je Feld: Ein neuer Wert ersetzt den alten, ein leerer neuer Wert löscht ihn nicht. Die Ortszeit trägt bei
+     der Rückstellung der Sommerzeit eine Stunde doppelt (25.10.2026 02:00): Schlüssel ist die Beschriftung mit ihrem
+     Vorkommen, so bleiben beide Stunden (Review 12.12.2026). */
   const punkte = neu.map((h, p)=>{ const m = new Map();
-    [alt && alt[p], h].filter(Boolean).forEach(o=>o.time.forEach((t,i)=>{ const z = {}; Object.keys(o).forEach(k=>{ if(k!=="time") z[k] = o[k][i]; });
-      if(!m.has(t) || Object.values(z).some(v=>v!=null)) m.set(t, z); }));
-    const ts = [...m.keys()].sort(), out = {time:ts}; Object.keys(h).filter(k=>k!=="time").forEach(k=>{ out[k] = ts.map(t=>m.get(t)[k] ?? null); }); return out; });
+    [alt && alt[p], h].filter(Boolean).forEach(o=>{ const n = {};
+      o.time.forEach((t,i)=>{ n[t] = (n[t]||0)+1; const key = t+"#"+n[t], z = m.get(key) || {t};
+        Object.keys(o).forEach(k=>{ if(k!=="time" && o[k][i]!=null) z[k] = o[k][i]; }); m.set(key, z); }); });
+    const keys = [...m.keys()].sort(), out = {time:keys.map(x=>m.get(x).t)};
+    Object.keys(h).filter(k=>k!=="time").forEach(k=>{ out[k] = keys.map(x=>m.get(x)[k] ?? null); }); return out; });
   const D = {geholt:new Date().toISOString(), zeit:Z.MARK, punkte};
   fs.writeFileSync(FILE, JSON.stringify(D)); return D;
 }

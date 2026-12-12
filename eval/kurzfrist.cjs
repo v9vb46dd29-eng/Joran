@@ -54,7 +54,7 @@
      Merkmale der Schichtung bei t0 (Satz «k3» in core/kurzfrist.js): Temperaturabnahme Cressier → Chasseral in K je km,
      Kammwind Chasseral und das Produkt (Kopplung). Werte mit Lieferverzug 10 min, höchstens 60 min alt; fehlt einer,
      gilt 6.5 K je km bzw. 0 kn. Grund: eval/joran-druck.cjs (2020–2025: Nordwest auf dem Kamm kommt nur bei durchmischter
-     Luft in Cressier an; Druck trägt nicht) und das Lagebild vom 10.11.2026 (West: Ipsach 18 kn durchmischt, 2 kn
+     Luft in Cressier an; Druck allein trägt nicht) und das Lagebild vom 10.11.2026 (West: Ipsach 18 kn durchmischt, 2 kn
      stabil). Daten: eval/data/stationen/ (node eval/stationen.cjs).
    Aktiv wird höchstens eine Variante, und nur über den Lernlauf (Simon, 11.12.2026: «Automatisch nach Regeln»).
 
