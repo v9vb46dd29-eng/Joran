@@ -1544,3 +1544,39 @@ Prognose (+6/+9/+12 h; schlechter als die heutige Regel).
 
 **Prüfungen:** Aufbau in Ordnung; Selbsttest alle bestanden; `eval/windbild-test.py` 174 bestanden, 0 Fehler (neu: R, ein
 Wechsel und kein Zurück im Browser; O ab +3 h Prognose mit Quote; Einheitstests der Regel und der Quote).
+
+## v61 (12.12.2026): Karte zeichnet den Wind immer; jetzt aus den Messstationen
+
+**Auftrag (Simon, 12.12.):** «Die Karte soll den Wind immer anzeigen / visualisieren. Für "jetzt" sind die live Daten der
+Wind-Messstationen die Grundlage.»
+
+**Befund:** Seit v55 zeichnete die Karte kein Feld, wenn die Lage joran nicht «Joran» heisst (`ohneBild`, Regel E greift
+nicht), und ebenso ohne erkannte Lage. Dann standen nur die Messpunkte auf blauem Grund («nur Messwerte»). Das Muster von
+Joran bleibt ohne Regel E weiterhin weg: Es ist am See nicht geprüft (v55), und auf Nordwest am Chasseral kam am See meist
+West oder kein Wind (v50).
+
+**Änderung:** Ohne geprüftes Muster (`nurMessfeld`: keine Lage oder `ohneBild`) tragen die Werte allein das Feld
+(`messAnker`, gleiche Interpolation `fieldAt`):
+- jetzt (live): Vingelz, Ipsach, die weiteren Seestationen und alle frisch messenden Stationen der Region, in jedem
+  Ausschnitt;
+- im Regler: Vingelz und Ipsach (Messung und Modell gemischt) und das Modellmittel vor La Neuveville.
+
+Die Stationen auf dem Jura (`JURA_ST`: Chasseral, Chaumont, La Chaux-de-Fonds, Bullet, La Brévine, Courtelary) gehen nicht
+ins Feld, ihre Punkte bleiben. Grund, im Bild geprüft (Szenario O: Chasseral 30 kn NW, Vingelz 4 kn, Ipsach 5 kn): Mit dem
+Chasseral im Feld stand vor La Neuveville und Erlach rund 20 kn, also der Kammwind genau in der Lage, in der er den See
+nicht erreicht. Ohne ihn steht dort 4–5 kn. Im Regler entfällt aus demselben Grund die Kammprognose als Stützpunkt.
+
+Spots ohne Messung bekommen aus diesem Feld keinen Wert (`spotsGeschaetzt`), La Neuveville bei «Nordwest» weiterhin kein
+Modell. Texte: unten «Feld aus Messungen» (Regler: «Prognose · Feld aus Modellwerten», ohne Werte «keine Messung»), oben
+«kein geprüftes Muster» statt «kein geprüftes Bild», Tipp auf die Karte «zwischen den Werten geschätzt»; Beschriftung der
+Karte (aria-label) und Info-Text angepasst.
+
+**Grenzen:** Das Feld ist schematisch. Mit nur zwei Stationen (nachts, wenn die weiteren Seestationen nicht abgerufen
+werden) zeigt es in jedem Ausschnitt den Wind der Bucht, auch weit weg davon. Die Liste der Jura-Stationen beruht auf ihrer
+Lage (Kamm, Hochtäler ab etwa 700 m), Höhen nicht aus der Datei der Stationen geprüft (dort stehen nur Cressier,
+Chasseral, Erlach, Twann). Mit Muster (Lage erkannt, «Joran» mit Regel E) ändert sich nichts.
+
+**Prüfungen:** Aufbau in Ordnung; Selbsttest alle bestanden; `node --check` auf allen JS-Dateien; `eval/windbild-test.py`
+178 bestanden, 0 Fehler, ebenso mit `UHR=07:30` (neu: O jetzt Feld aus Vingelz und Ipsach ohne Chasseral, vor La
+Neuveville unter 6 kn; O See Feld gezeichnet; O Regler Feld aus Modellwerten; M ohne Lage Feld aus Modellwerten). Neuer
+Testzugang `WB.feld()` (Zahl der Stützpunkte) und `WB.feldKn(ll)` (Wind des Felds an einem Ort).
