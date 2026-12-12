@@ -209,3 +209,19 @@ oder K1 an R3 (zu vorsichtig) hängen bleibt, während R1 und R2 erfüllt sind.
 3. **Stationen als Merkmal:** Kandidaten aus `eval/signalsuche.cjs`, sobald einer im Prüfteil bestätigt ist.
 4. **Längerer Vorlauf:** Die gesicherten Läufe reichen bis 24 h. Dieselbe Messung für 6–12 h und für den Vortag («so früh
    wie möglich»), sobald 1–6 h trägt.
+6. **K3 Schichtung als Merkmal (Simon, 12.12.2026: vorgemerkt).** Grundlage: `eval/joran-druck.cjs` (Eintrag
+   «Druck und Temperatur als Joran-Zeichen» in `eval/ITERATIONEN.md`). Druck trägt nicht, weder in Neuchâtel noch als
+   Gefälle Jura–See; die Schichtung schon: Nordwest auf dem Kamm kommt nur an, wenn die Luft bis über den Kamm durchmischt
+   ist. Merkmale für K3, gemessen bei t0 mit 10 min Lieferverzug: Temperatur Neuchâtel − La Chaux-de-Fonds (K) oder
+   Temperaturabnahme Cressier → Chasseral (K je km, wie H3), Kammwind Chasseral aus 270–350° / T und das Produkt der
+   beiden (Kopplung). Keine Druckmerkmale. Wie K1b vor der ersten Messung einfrieren (Satz in `core/kurzfrist.js`, Zeile in
+   `VARIANTEN`); zählt erst ab dem Startmontag danach. Die Kopplung wirkte im Lagebild vom 10.11. auch bei West (Ipsach
+   18 kn durchmischt gegen 2 kn stabil); K3 könnte also schon im Winter etwas zeigen. Je früher eingefroren, desto früher
+   zählen unabhängige Wochen. Braucht die Temperaturen von Neuchâtel, La Chaux-de-Fonds bzw. Cressier und Chasseral für
+   die Lernfälle (SwissMetNet, Zehnminutenwerte).
+7. **Sommer 2027 am See (Simon, 12.12.2026: vorgemerkt).** Hält «Nordwest auf dem Kamm und durchmischte Luft» auch für
+   foilbaren Wind an Vingelz, Ipsach und Biel Hafen, Abend- und Front-Joran getrennt? Wahrheit dort statt Regel E in
+   Cressier. Dazu die Joran-Zeichen der Modelle (Archiv `eval/data/joran_prognose.json`, monatlich gesichert) gegen
+   dieselben Abende: Erst dann ist messbar, ob die App beim Joran die Modelle schlägt. Befehle: `node eval/joran-druck.cjs`
+   (Wahrheit Cressier), `node eval/joran-prognose.cjs`, `node eval/kurzfrist.cjs --T 12` (K3 gegen K1 und die Modelle).
+   Vorher nicht prüfen: bis 11.12.2026 gibt es eine einzige Joran-Episode mit Seemessung.

@@ -145,6 +145,8 @@ Ziel von Simon: die Prognose kurzfristig schlagen, Kette Messung → Regeln → 
 | Taubenlöchler | Markierungen `tl:` in `eval/truth.json` und Abende mit Nord/Bise am See | offen |
 | Bieler Bucht: Joran-Äste, Taubenloch, Nordlage, Seewind (H-B1 bis H-B8 in `eval/IDEEN.md`, `node eval/bucht.cjs`) | Joran-Episoden je Typ, Nordlage-Abende, Seemessung im Sommer | Sommer 2027 |
 | Joran in der Prognose: Kamm-Schwelle und Druckzeichen kalibrieren (`node eval/joran-prognose.cjs`) | 15–20 Abende mit Regel E im Archiv der Läufe (heute 7) | Sommer 2027 |
+| Lernende Prognose: K3 mit Schichtung als Merkmal einfrieren und messen (`eval/IDEEN.md`, Kurzfristprognose Punkt 6) | Entscheid Simon, wann einfrieren; danach unabhängige Wochen | vorgemerkt 12.12.2026 |
+| Schichtung und Joran-Zeichen der Modelle am See prüfen (`eval/IDEEN.md`, Kurzfristprognose Punkt 7) | 10 Joran-Episoden mit Seemessung (heute 1) | Sommer 2027 |
 | Südost: eigene Werte am See statt der Schätzung (heute 3 Tage) | 4 Tage Südost auf dem Chasseral | laufend |
 | H4: Grenze je Windrichtung | mehr Abende je Richtung; echte Vortagesprognose auf 850 hPa | laufend |
 
