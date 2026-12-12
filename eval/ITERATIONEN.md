@@ -1624,3 +1624,184 @@ Chaumont im Feld, vor La Neuveville 6,9 kn). Befunde und was ich daraus gemacht 
 
 **Prüfungen nach dem Review:** `node --check` alle JS-Dateien; Aufbau in Ordnung; Selbsttest alle bestanden;
 `eval/windbild-test.py` 188 bestanden, 0 Fehler, ebenso mit `UHR=07:30`.
+
+## Druck und Temperatur als Joran-Zeichen (12.12.2026): Messung 2020–2026, Archiv der Modellzeichen wöchentlich
+
+**Auftrag (Simon, 12.12.):** «Luftdruck und Temperatur sind Parameter, die es sich lohnt zu beobachten, insbesondere für die
+Joran-Prognose.» Umgesetzt wie vorgeschlagen: (1) Archiv der Joran-Zeichen der Modelle sichern, (2) die These mit den
+Jahresdaten prüfen, Abend- und Front-Joran getrennt, gegen Nordwest auf dem Kamm allein, Holdout 2026, unabhängiger
+Reviewer. Keine Änderung an der App.
+
+### Archiv der Joran-Zeichen
+
+`.github/workflows/joran-archiv.yml` holt jeden Montag (02:17 UTC; zuerst monatlich gebaut, mit K3 auf wöchentlich
+gestellt) mit `node eval/joran-prognose.cjs --nur-holen` die Läufe von ICON-CH2 und hängt sie an `eval/data/joran_prognose.json` auf main an. Grund: Die Previous Runs API hält nur
+92 Tage, und die Cloud-Umgebung von Claude erreicht sie nicht (403); bei GitHub ist sie erreichbar. Die Datei liegt auf
+main, weil `joran-push.yml` den Branch `live` alle 10 min aus einer festen Liste neu baut. Getestet mit nachgebildeter
+Antwort auf einer Kopie. Das Review fand zwei Fehler im Zusammenführen: Die doppelte Stunde der Sommerzeit-Rückstellung
+(25.10. 02:00) fiel zusammen (eine Stunde weniger), und ein leerer neuer Wert hätte einen alten gelöscht. Behoben (je Feld
+zusammenführen, Schlüssel mit Vorkommen): Test mit 92 Tagen neuer Antwort 2232 → 2928 Stunden, keine alte Stunde verloren,
+nichts gelöscht, die Doppelstunde bleibt; Test des Reviewers (eine Stunde mit leerem Vortageslauf) 2232 → 2232, nichts
+gelöscht.
+
+### Messung (`node eval/joran-druck.cjs`)
+
+**Wahrheit:** Joran in Cressier nach Regel E (wie die App), Beginn 12:00–21:50 Ortszeit. Typ aus der Messung: Front, wenn
+Neuchâtel 6 bis 1 h vorher mindestens 3 Werte aus 215–280° ab 8 kn misst (wie «sw» in `core.joranType`), sonst Abend ab
+15:00. Tage ohne Regel E von 06:00 bis 23:50 sind die Gegenprobe; Tage mit weniger als 90 % Werten in Cressier fallen
+weg (5 Tage 2020–2026).
+
+| | Front | Abend | übrig | ohne Joran |
+|---|---|---|---|---|
+| Entwicklung 2020–2025 | 76 | 119 | 21 | 1929 |
+| Holdout 2026 (bis 11.12.) | 5 | 21 | 5 | 306 |
+
+Abend-Joran liegt zu 72 % in Mai bis August, Front-Joran über das ganze Jahr. Zusammen 247 Joran-Tage 2020–2026, passt zu
+den 249 Abenden aus `eval/regel-e.cjs`.
+
+**Nachspielen:** Prüfung alle 10 min von 09:00 bis 21:50, Lieferverzug 10 min. Treffer: Signal 30–180 min vor dem Beginn.
+Fehlalarm: Signal an einem Tag ohne Joran. Mass PSS (Recall − FPR). Schwellen in Kreuzvalidierung über die Jahre gewählt
+(fünf Jahre wählen, das sechste zählt), ΔPSS gegen K0 mit 90-%-Intervall (Bootstrap über Tage, gepaart).
+
+**Ergebnis Entwicklung (Kreuzvalidierung):**
+
+| Kandidat | Front: Recall / FPR / PSS | ΔPSS [90 %] | Abend: Recall / FPR / PSS | ΔPSS [90 %] |
+|---|---|---|---|---|
+| K0 Nordwest auf dem Kamm (Baseline) | 63 / 29 / +0.34 | – | 79 / 36 / +0.42 | – |
+| D1 Druckanstieg Neuchâtel | 7 / 9 / −0.02 | −0.36 | 1 / 9 / −0.08 | −0.50 |
+| D2 Druck Jura gegen See | 21 / 16 / +0.05 | −0.29 | 19 / 15 / +0.04 | −0.38 |
+| T1 Temperatursturz Cressier | 14 / 30 / −0.16 | −0.50 | 77 / 90 / −0.13 | −0.55 |
+| T2 Schichtung (Jura kälter als See) | 63 / 40 / +0.23 | −0.11 | 91 / 55 / +0.36 | −0.07 |
+| K0 ∧ D2 | 51 / 19 / +0.33 | −0.02 [−0.08, +0.04] | 76 / 31 / +0.46 | +0.03 [+0.00, +0.05] |
+| K0 ∨ D2 | 63 / 29 / +0.34 | −0.01 | 87 / 38 / +0.49 | **+0.06 [+0.03, +0.11]** |
+| K0 ∧ T1 | 42 / 19 / +0.23 | −0.11 | 51 / 24 / +0.28 | −0.15 |
+| **K0 ∧ T2** | 67 / 24 / +0.43 | **+0.09 [+0.06, +0.13]** | 79 / 22 / +0.57 | **+0.14 [+0.13, +0.16]** |
+
+Schwellen auf allen Entwicklungsjahren: K0 15 kn (Front) bzw. 12 kn (Abend); K0 ∧ T2: La Chaux-de-Fonds mindestens 4 K
+(Front) bzw. 5 K (Abend) kälter als Neuchâtel; K0 ∨ D2: Gefälle QNH La Chaux-de-Fonds − Neuchâtel steigt in 3 h um
+1.5 hPa. Median-Vorlauf aller Kandidaten über 45 min (R4).
+
+**Gegenprobe (nachträglich, nach der ersten Messung; nicht Teil der Regeln):** Ist K0 ∧ T2 nur «Nachmittag» oder
+«Sommer»? `--gegenprobe` vergleicht mit K0 ∧ Uhr (Prüfung erst ab einer Uhrzeit), K0 ∧ April–September und mit der
+Kopplung H3 (Temperaturabnahme Cressier → Chasseral).
+- Abend: K0 ∧ T2 schlägt K0 ∧ Uhr um +0.11 [+0.09, +0.13] und K0 ∧ Uhr ∧ Sommer um +0.07 [+0.02, +0.12]; innerhalb von
+  Uhr und Sommer bringt T2 +0.05 [+0.04, +0.06]. Nur Mai–August (86 Joran-Tage, 595 ohne): FPR 45 → 34 % bei gleichem
+  Recall 76 %. **T2 trägt mehr als Tages- und Jahreszeit, aber nur etwa die Hälfte der +0.14 ist Schichtung.**
+- Front: Der Gewinn ist grösstenteils Tageszeit (K0 ∧ T2 gegen K0 ∧ Uhr nur +0.04 [+0.03, +0.05]).
+- H3 (Kopplung) leistet beim Abend-Joran dasselbe wie T2 (Differenz +0.00 [−0.01, +0.02]), aber erst ab 8 K je km
+  (Rand des Rasters; die inaktive Regel H3 steht auf 4 K je km und bringt dort nur +0.04 statt +0.14, angepasst gemessen).
+  Front: K0 ∧ H3 +0.05 [−0.01, +0.10], nicht gesichert.
+
+**Deutung:** Druck allein kündigt den Joran in Cressier nicht an, weder über Neuchâtel noch über das Gefälle Jura–See; als
+Ergänzung zu Nordwest auf dem Kamm (K0 ∨ D2) hilft er beim Abend-Joran knapp.
+Temperatursturz kommt zu spät oder zu oft. Was trägt, ist die Schichtung: Nordwest auf dem Kamm kommt nur dann in Cressier
+an, wenn die Luft bis über den Kamm durchmischt ist (Jura deutlich kälter als der See). Das passt zum Lagebild vom 10.11.
+(«Kopplung entscheidet», H3; dort West am See), hier für Joran in Cressier über sechs Jahre und 119 Abend-Joran-Tage. Der Gewinn kommt aus weniger
+Fehlalarmen, nicht aus mehr Vorlauf.
+
+**Grenzen:** Wahrheit ist Joran in Cressier, nicht foilbarer Wind am See. Modellprognosen lassen sich über diese Jahre nicht
+vergleichen (kein Archiv); ob die App hier die Modelle schlägt, ist nicht gemessen. Front im Holdout nur 5 Tage. Je Typ
+werden verschiedene Schwellen gewählt, den Typ kennt man vorher aber nicht (eine einzige Regel K0 12 ∧ T2 5 über alle 216
+Joran-Tage, angepasst: Recall 76 → 74 %, FPR 37 → 22 %, Reviewer). Schwellen am Rand des Rasters: T2 4 K beim
+Front-Joran ist ein echtes Optimum (T2 2/3/4/5: PSS 0.39/0.40/0.43/0.41, Reviewer), H3 8 K je km liegt auf einem Plateau
+mit 9 K je km (0.56/0.57, bei 10 nur 0.35). 24 Prüfungen (12 Kandidaten × 2 Typen): Ein knapper Kandidat wie K0 ∨ D2
+kann Zufall sein.
+
+**Holdout 2026** (`node eval/joran-druck.cjs --holdout`, einmal gelesen nach dem Review, Schwellen aus 2020–2025,
+Protokoll `eval/HOLDOUT.txt`):
+
+| Kandidat | Front (5 Tage): Recall / FPR / PSS | ΔPSS | Abend (21 Tage): Recall / FPR / PSS | ΔPSS |
+|---|---|---|---|---|
+| K0 (Baseline) | 100 / 33 / +0.67 | – | 90 / 41 / +0.50 | – |
+| **K0 ∧ T2** | 100 / 27 / +0.73 | **+0.07** | 90 / 26 / +0.64 | **+0.14** |
+| K0 ∨ D2 | 100 / 36 / +0.64 | −0.03 | 100 / 42 / +0.58 | +0.08 |
+| K0 ∧ D2 (R2 in der Entwicklung verfehlt) | 80 / 23 / +0.57 | −0.10 | 90 / 33 / +0.57 | +0.08 |
+| D1, D2, T1, T2 allein | PSS −0.07 bis +0.14 | −0.53 bis −0.73 | PSS −0.13 bis +0.18 | −0.32 bis −0.63 |
+
+**Ergebnis nach den Regeln:**
+- Abend-Joran: **K0 ∧ T2 besteht R1–R5**, im Holdout gleich viel Gewinn wie in der Entwicklung (Fehlalarme 41 → 26 % bei
+  gleichem Recall). K0 ∨ D2 besteht R1–R5 ebenfalls, der Gewinn hängt im Holdout an 2 Tagen (Recall 90 → 100 %).
+- Front-Joran: K0 ∧ T2 besteht R1–R5 formal (R1 mit genau 5 Tagen, Gewinn nur aus Fehlalarmen 33 → 27 %). Nach der
+  Gegenprobe ist das vor allem Tageszeit, kein Temperaturzeichen.
+- Verworfen: Druck allein (D1, D2), Temperatursturz (T1, auch mit K0), T2 allein, K0 ∨ T2, K0 mit D1, K0 ∧ D2 (R2 in der
+  Entwicklung verfehlt).
+
+**Entscheid:** Keine Änderung an der App, nichts aktiv. Die Schichtung geht als Merkmal in K3 der lernenden Prognose
+(v62, unten) und wird dort am See gemessen. Für das Joran-Zeichen der App (`joranCheck`, «reiner Hinweis») und für H3
+gilt: erst nach der Seemessung im Sommer 2027 (`eval/IDEEN.md`, Kurzfristprognose Punkt 7). Dabei H3 nicht mit 4 K je km
+übernehmen: Für den Joran trägt erst die Grenze um 8 K je km.
+
+**Review (unabhängiger Reviewer, Commit 7c403f1): ANNEHMEN**, keine blockierenden Defekte. Er hat Wahrheit, Signale und
+Kreuzvalidierung selbst nachgebaut und kommt auf dieselben Zahlen (Regel E an 2192 von 2192 Tagen wie `eval/regel-e.cjs`,
+kein Leck, Bootstrap auch über Blöcke Jahr–Monat gleich). Hinweise und was daraus wurde:
+- Archiv verliert die Doppelstunde der Sommerzeit-Rückstellung, leere neue Werte löschen alte: behoben (oben).
+- Lückenregel zählte Zeilen statt Werte (die CSV haben alle Zeilen): behoben, 4 Entwicklungstage und 1 Holdout-Tag sind
+  jetzt Lücke; Ergebnis praktisch gleich (K0 Abend FPR 37 → 36 %).
+- Sektor 280° geschlossen statt halb offen wie `core.joranType`: angeglichen, kein Typ ändert sich.
+- Front-Gewinn ist Tageszeit, Abend-Gewinn etwa zur Hälfte Schichtung, T2 und H3 messen dasselbe; «Kaltluft auf dem
+  Jura» heisst jetzt «Schichtung»; «Druck trägt nicht» in `eval/IDEEN.md` zu stark: präzisiert (allein nicht, als
+  Ergänzung knapp).
+- R4 (Vorlauf) greift kaum, weil der Vorlauf ab dem ersten Schritt im Fenster zählt; der Bootstrap lässt die Unsicherheit
+  der Schwellenwahl aus. Zur Kenntnis genommen, Regeln nicht nachträglich geändert.
+
+## v62 (12.12.2026): K3 mit Schichtung für die lernende Prognose eingefroren
+
+**Auftrag (Simon, 12.12.):** «Merke dir die Punkte 3 und 4 vor für die lernende Prognose» (Punkt 3: Druck und Temperatur als
+neue lernende Variante, erst nach der Messung; Punkt 4: Prüfung im Sommer 2027 am See), dann: «du entscheidest k3».
+
+**Entscheid (Claude):** K3 jetzt einfrieren. Unabhängig gemessen wird erst ab dem Startmontag; jeder Monat Warten fehlt im
+Sommer 2027. Die Kopplung wirkte im Lagebild vom 10.11. auch bei West, K3 kann also schon im Winter etwas zeigen. Risiko
+klein: K3 rechnet in der App erst, wenn der Lernlauf es nach R1–R5 einschaltet (20 % besser als das beste Einzelmodell,
+gesichert). Druck kommt nicht hinein: Allein trägt er in `eval/joran-druck.cjs` nicht, als Ergänzung (K0 ∨ D2) nur beim
+Abend-Joran knapp; die Schichtung trägt deutlich mehr.
+
+**Gebaut (Satz `k3` in `core/kurzfrist.js`, Variante K3 in `eval/kurzfrist.cjs`, eingefroren 12.12.2026, zählt ab der Woche
+vom 14.12.2026, ohne Probe auf den Testwochen):** die neun Merkmale von K1 und
+- Temperaturabnahme Cressier (431 m) → Chasseral (1594 m) in K je km / 10, wie H3 (`core.lapseRate`);
+- Kammwind Chasseral / T, aus jeder Richtung. Vorgemerkt war «aus 270–350°»; vor dem Einfrieren geändert, weil die
+  Kopplung im Lagebild vom 10.11. auch bei West wirkte (Ipsach 18 kn durchmischt, 2 kn stabil) und die lernende Prognose
+  alle Windsysteme vorhersagt, nicht nur Joran;
+- das Produkt beider (Kopplung: viel Wind oben und durchmischt).
+Werte bei t0 mit Lieferverzug 10 min, höchstens 60 min alt (`kfSchicht`); fehlt einer, gilt in der Messung 6.5 K je km
+bzw. 0 kn (bisher in keinem Fall nötig). In der App übergibt `kfLine` die Stationen (`D.stations`); fehlt dort ein frischer
+Wert, zeigt sie keine Zahl, sondern «gerade nicht berechenbar (Cressier oder Chasseral ohne frischen Wert)».
+
+**Daten:** `eval/stationen.cjs` sichert die Zehnminutenwerte von Cressier und Chasseral ab Oktober 2026 in
+`eval/data/stationen/` (eine Datei je Monat, rund 210 KB). Grund: SwissMetNet «recent» reicht nur bis Neujahr zurück, der
+Lernlauf im Februar fände den Herbst sonst nicht. `joran-archiv.yml` läuft dafür wöchentlich (montags) und sichert auch die
+Läufe, dazu am 31.12. um 22:17 UTC («now» enthält nur den laufenden UTC-Tag, «recent» springt an Neujahr ins neue Jahr);
+`joran-lernen.yml` ergänzt die Stationen vor dem Messen lokal. Scheitert ein Abruf, warnt der Lauf; scheitern alle, wird
+er rot, das Archiv bleibt. Nach dem Merge schreibt nur noch der Bot in `eval/data/stationen/` (einzeilige JSON, Konflikte
+mit Branches). Heute: 10'422 Werte je Station, 100 % vollständig.
+
+**Prüfungen:** K1 und K1b rechnen mit K3 im Skript genau wie auf main (`--T 12` und `--T 14`, bis 11.12.: Fälle, Testfälle,
+alle Kennzahlen und Intervalle gleich). Schichtung bei 2672 von 2672 Fällen gemessen. Selbsttest neu: Lieferverzug,
+Höchstalter, Ersatzwert, K3 in der App mit Stationen (P wie erwartet) und ohne frische Stationen (keine Zahl). `node --check`, Aufbau, Selbsttest, `eval/windbild-test.py`
+0 Fehler, `node eval/windbild.cjs --pruefen` unverändert.
+
+**Rückblick (zählt nicht, Testwochen 9.11.–11.12., 13 Tage mit Wind, 12 kn):** K3 liegt gleichauf oder knapp hinter K1
+(Brier je Vorlauf 0.049–0.066 gegen 0.047–0.064). Im Spätherbst kam kaum Joran; ob die Schichtung am See trägt, zeigen
+erst die Wochen ab 14.12. und der Sommer.
+
+**Review (derselbe unabhängige Reviewer, zweite Runde, 7c403f1..365ad80): ANNEHMEN**, keine blockierenden Defekte. Seine
+Nachmessungen: K1/K1b bei 12 und 14 kn identisch mit main (eigene Auspackung beider Stände); `kfSchicht` auf dem ganzen
+Archiv gegen das bei t0 − 10 min abgeschnittene Archiv: 0 von 1368 Stunden verschieden (kein Leck); App-Form gegen
+Messung: nur Stunden mit t0 = 00:00 UTC verschieden (App hat dann noch keine Zeilen), ausserhalb des Zeitfensters;
+Stationsarchiv gegen `crm_t_recent.csv`: 0 fehlen, 0 verschieden; Lernlauf in einer Kopie fehlerfrei, Gewichte von K3 mit
+13 Werten, `kfAktiv` nimmt sie an; eine App vor v62 kennt k3 nicht und zeigt nichts (sicherer Ausfall); Browsertest 0
+Fehler. Hinweise und was daraus wurde:
+- App rechnete ohne Stationen still mit dem Ersatzwert: jetzt «Stationen» statt einer Zahl (Selbsttest).
+- Jahreswechsel: Nach dem Lauf vom 28.12. fehlten die Werte bis 31.12. dauerhaft: zusätzlicher Lauf am 31.12. 22:17 UTC.
+- Gescheiterter Abruf blieb stumm: `::warning::`, Exit 1, wenn alle scheitern (geprüft mit gesperrtem Abruf: Archiv
+  unverändert). «Läufe holen» läuft auch, wenn die Stationen scheitern (`if: !cancelled()`).
+- Abweichung vom vorgemerkten Kammwind-Sektor war nicht begründet: oben ergänzt. «Eingefroren ohne Probe» lässt sich nicht
+  beweisen; gezählt wird aber nur ab 14.12., und K3 lag auf den früheren Wochen knapp hinter K1 (keine Feinabstimmung).
+- Veraltete Texte («monatlich», Fehlermeldung nur mit 92 Tagen): angepasst.
+- Jede weitere Variante erhöht die Chance, dass eine zufällig besteht; R2 (20 % gesichert) ist streng. Zur Kenntnis.
+
+**Dritte Prüfung (365ad80..7b6b553): ANNEHMEN**, keine blockierenden Defekte. Geprüft: «Stationen» statt einer Zahl
+nur bei Satz k3 (K1/K1b unberührt), Warnung und Exit 1 bei gesperrtem Abruf (Archiv unverändert), beide Zeitpläne und
+`!cancelled()` im Workflow, Holdout-Zahlen im Log Wert für Wert gegen `eval/HOLDOUT.txt` (ein einziger Lauf, nach den
+Korrekturen). Danach nur drei Textkorrekturen in diesem Eintrag (ein Intervall um eine Stelle, «passt zu» statt
+«bestätigt», ein nicht gemessener Satz gestrichen). Offen und vertretbar: Die Messung rechnet bei fehlender Schichtung mit
+dem Ersatzwert, die App zeigt dann keine Zahl; heute ist die Schichtung in allen 2672 Fällen gemessen.

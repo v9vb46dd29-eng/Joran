@@ -28,6 +28,9 @@ jobs:
         run: |
           git fetch -q origin "+refs/heads/live:refs/remotes/origin/live"
           git show origin/live:lernen/kurzfrist.json > "$RUNNER_TEMP/alt.json" 2>/dev/null || echo "noch kein Lernstand"
+      - name: Stationen ergänzen (K3, nur lokal; gesichert wird in joran-archiv.yml)
+        run: node eval/stationen.cjs
+        continue-on-error: true
       - name: Messen und lernen
         run: node eval/lernlauf.cjs --aus "$RUNNER_TEMP/kurzfrist.json" --alt "$RUNNER_TEMP/alt.json" --meldung "$RUNNER_TEMP/meldung.json"
       - name: Lernstand veröffentlichen

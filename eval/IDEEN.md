@@ -209,3 +209,25 @@ oder K1 an R3 (zu vorsichtig) hängen bleibt, während R1 und R2 erfüllt sind.
 3. **Stationen als Merkmal:** Kandidaten aus `eval/signalsuche.cjs`, sobald einer im Prüfteil bestätigt ist.
 4. **Längerer Vorlauf:** Die gesicherten Läufe reichen bis 24 h. Dieselbe Messung für 6–12 h und für den Vortag («so früh
    wie möglich»), sobald 1–6 h trägt.
+6. **K3 Schichtung als Merkmal (Simon, 12.12.2026: vorgemerkt; am selben Tag eingefroren, Entscheid an Claude delegiert,
+   zählt ab 14.12.2026; Umsetzung in `eval/ITERATIONEN.md`, v62).** Der Text unten ist der Stand vor dem Bau: Gebaut ist
+   die Temperaturabnahme Cressier → Chasseral, Kammwind aus jeder Richtung. Grundlage: `eval/joran-druck.cjs` (Eintrag
+   «Druck und Temperatur als Joran-Zeichen» in `eval/ITERATIONEN.md`). Druck allein trägt nicht, weder in Neuchâtel noch
+   als Gefälle Jura–See (als Ergänzung zu Nordwest auf dem Kamm beim Abend-Joran knapp, K0 ∨ D2); die Schichtung deutlich: Nordwest auf dem Kamm kommt nur an, wenn die Luft bis über den Kamm durchmischt
+   ist. Merkmale für K3, gemessen bei t0 mit 10 min Lieferverzug: Temperatur Neuchâtel − La Chaux-de-Fonds (K) oder
+   Temperaturabnahme Cressier → Chasseral (K je km, wie H3), Kammwind Chasseral aus 270–350° / T und das Produkt der
+   beiden (Kopplung). Keine Druckmerkmale (der knappe Beitrag von D2 erst nach dem Holdout). Wie K1b vor der ersten Messung einfrieren (Satz in `core/kurzfrist.js`, Zeile in
+   `VARIANTEN`); zählt erst ab dem Startmontag danach. Die Kopplung wirkte im Lagebild vom 10.11. auch bei West (Ipsach
+   18 kn durchmischt gegen 2 kn stabil); K3 könnte also schon im Winter etwas zeigen. Je früher eingefroren, desto früher
+   zählen unabhängige Wochen. Braucht die Temperaturen von Neuchâtel, La Chaux-de-Fonds bzw. Cressier und Chasseral für
+   die Lernfälle (SwissMetNet, Zehnminutenwerte).
+7. **Sommer 2027 am See (Simon, 12.12.2026: vorgemerkt).** Hält «Nordwest auf dem Kamm und durchmischte Luft» auch für
+   foilbaren Wind an Vingelz, Ipsach und Biel Hafen, Abend- und Front-Joran getrennt? Wahrheit dort statt Regel E in
+   Cressier. Dazu die Joran-Zeichen der Modelle (Archiv `eval/data/joran_prognose.json`, wöchentlich gesichert) gegen
+   dieselben Abende: Erst dann ist messbar, ob die App beim Joran die Modelle schlägt. Befehle: `node eval/joran-druck.cjs`
+   (Wahrheit Cressier), `node eval/joran-prognose.cjs`, `node eval/kurzfrist.cjs --T 12` (K3 gegen K1 und die Modelle).
+   Vorher nicht prüfen: bis 11.12.2026 gibt es eine einzige Joran-Episode mit Seemessung. Kandidaten aus
+   `eval/joran-druck.cjs` (bestanden in Cressier, Holdout 2026, inaktiv): Abend-Joran «Nordwest am Chasseral ab 12 kn und
+   La Chaux-de-Fonds mindestens 5 K kälter als Neuchâtel» bzw. gleichwertig «Cressier → Chasseral mindestens 8 K je km»
+   (H3 steht auf 4 K je km, für den Joran zu locker); knapp: «Nordwest ab 12 kn oder Druckgefälle Jura–See +1.5 hPa in 3 h».
+   Front-Joran: der Gewinn ist dort vor allem Tageszeit.

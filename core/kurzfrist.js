@@ -16,14 +16,22 @@ const {over, localHour, dayOfDate} = dep("helfer");
    VERZUG: Stunden, bis ein Lauf abrufbar ist (Open-Meteo meta.json, 11.12.2026: CH1 1.95, CH2 3.21, D2 1.28, AROME 4.29).
    SEE_VERZUG: Minuten, bis die Seemessung da ist (wie eval/measure.cjs).
    SAETZE: die Merkmalsätze der Varianten. k1 (K1): Modelle zusammengefasst; einzeln (K1b): jedes Modell mit eigenem
-   Gewicht, so kann das Lernen ein Modell stärker gewichten als ein anderes. */
+   Gewicht, so kann das Lernen ein Modell stärker gewichten als ein anderes; k3 (K3, eingefroren 12.12.2026): k1 und die
+   Schichtung. Grund: eval/joran-druck.cjs (Nordwest auf dem Kamm kommt nur bei durchmischter Luft an) und das Lagebild vom
+   10.11.2026 (West: Ipsach 18 kn durchmischt, 2 kn stabil). SCHICHT: Stationen und Höhen dafür, höchstes Alter der Werte
+   (min), Ersatz, wenn ein Wert fehlt (Standardatmosphäre 6.5 K je km, kein Kammwind). Neue Sätze lassen die alten
+   unverändert, VERSION bleibt. */
 const KF = {VERSION:1, VORLAUF:6, SEE_VERZUG:10,
   VERZUG:{meteoswiss_icon_ch1:2, meteoswiss_icon_ch2:3.25, icon_d2:1.5, meteofrance_arome_france_hd:4.5},
   SAETZE:{
     k1:["Mittel der Modelle / T", "Maximum der Modelle / T", "Anteil Modelle ≥ T", "See letzte Stunde / T",
       "Änderung See / T", "Vorlauf / 6", "See × Vorlauf / 6", "Sektor West/SW 215–280°", "Sektor Bise 20–110°"],
     einzeln:["ICON-CH1 / T", "ICON-CH2 / T", "ICON-D2 / T", "AROME / T", "See letzte Stunde / T", "Änderung See / T",
-      "Vorlauf / 6", "See × Vorlauf / 6", "Sektor West/SW 215–280°", "Sektor Bise 20–110°"]}};
+      "Vorlauf / 6", "See × Vorlauf / 6", "Sektor West/SW 215–280°", "Sektor Bise 20–110°"],
+    k3:["Mittel der Modelle / T", "Maximum der Modelle / T", "Anteil Modelle ≥ T", "See letzte Stunde / T",
+      "Änderung See / T", "Vorlauf / 6", "See × Vorlauf / 6", "Sektor West/SW 215–280°", "Sektor Bise 20–110°",
+      "Schichtung Cressier–Chasseral (K je km) / 10", "Kammwind Chasseral / T", "Kammwind / T × Schichtung / 10"]},
+  SCHICHT:{unten:"crm", oben:"cha", hoehe:[431, 1594], alter:60, ersatz:{lapse:6.5, kamm:0}}};
 const MODELLE = Object.keys(KF.VERZUG);
 
 const ms = t => typeof t==="number" ? t : t instanceof Date ? +t : Date.parse(t);
@@ -52,17 +60,30 @@ function kfModellwert(spots){
   return best;
 }
 
+/* Schichtung und Kammwind bei t0, wie die App sie zu t0 hätte: je Station der jüngste Wert bis t0 − Lieferverzug
+   (KF.SEE_VERZUG), höchstens KF.SCHICHT.alter min alt. st: {crm: rows, cha: rows}, rows nach Zeit sortiert, t als Zahl,
+   Date oder ISO-Text. Gibt {lapse (K je km), kamm (kn)} zurück, fehlende Werte als null. */
+function kfSchicht(st, t0){
+  const S = KF.SCHICHT, bis = ms(t0)-KF.SEE_VERZUG*60000, ab = bis-S.alter*60000;
+  const wert = (rows, k) => { if(!rows || !rows.length) return null; for(let i = letzter(rows, bis); i>=0 && ms(rows[i].t)>=ab; i--) if(rows[i][k]!=null) return rows[i][k]; return null; };
+  const u = st && st[S.unten], o = st && st[S.oben], tu = wert(u, "temp"), to = wert(o, "temp");
+  return {lapse: tu!=null && to!=null ? (tu-to)/((S.hoehe[1]-S.hoehe[0])/1000) : null, kamm: wert(o, "mean")};
+}
+
 const inBogen = (d, a, b) => d!=null && d>=a && d<b;
 /* Merkmale eines Falls, je Satz (KF.SAETZE). mw: Modellwert je Modell (Reihenfolge KF.VERZUG), see/see2: Höchstwert der
-   Seemessung in der Stunde vor t0 und der Stunde davor (je mit Lieferverzug), L: Vorlauf in Stunden. */
-function kfMerkmale(mw, see, see2, L, St){
+   Seemessung in der Stunde vor t0 und der Stunde davor (je mit Lieferverzug), L: Vorlauf in Stunden, sch: kfSchicht bei
+   t0 (fehlt sie oder ein Wert, gilt KF.SCHICHT.ersatz). */
+function kfMerkmale(mw, see, see2, L, St, sch){
   const T = St.T, v = mw.map(x=>x.v), mean = v.reduce((s,x)=>s+x,0)/v.length, max = Math.max(...v), anteil = v.filter(x=>over(x, St)).length/v.length;
   /* Sektor aus dem Mittel der Richtungsvektoren */
   let sx = 0, sy = 0; mw.forEach(x=>{ if(x.wd!=null){ sx += Math.sin(x.wd*Math.PI/180); sy += Math.cos(x.wd*Math.PI/180); } });
   const wd = (Math.atan2(sx, sy)*180/Math.PI+360)%360;
   const s = see/T, ds = (see-see2)/T;
   const sek = [inBogen(wd,215,280)?1:0, inBogen(wd,20,110)?1:0];
-  return {anteil, k1:[mean/T, max/T, anteil, s, ds, L/6, s*L/6, ...sek], einzeln:[...v.map(x=>x/T), s, ds, L/6, s*L/6, ...sek]};
+  const E = KF.SCHICHT.ersatz, lp = (sch && sch.lapse!=null ? sch.lapse : E.lapse)/10, km = (sch && sch.kamm!=null ? sch.kamm : E.kamm)/T;
+  const k1 = [mean/T, max/T, anteil, s, ds, L/6, s*L/6, ...sek];
+  return {anteil, k1, einzeln:[...v.map(x=>x/T), s, ds, L/6, s*L/6, ...sek], k3:[...k1, lp, km, km*lp]};
 }
 
 /* Logistische Regression mit Ridge (Strafe lambda, Achsenabschnitt frei), Merkmale standardisiert, Newton-Verfahren.
@@ -103,8 +124,10 @@ function kfAktiv(lern, St){
 /* Wahrscheinlichkeit je Stunde für die nächsten 6 Stunden, wie in der Messung nachgespielt: Stand t0 = volle Stunde,
    Seemessung bis t0 mit Lieferverzug, Modelle mit ihrer jüngsten Prognose. models: wie fetchModel sie liefert
    ({modell: [{id, h:{ws, wd}, idx}]}, Zeit in Ortszeit), lk: Seemessung (mergeLake). Nur Zielstunden im Zeitfenster
-   [h0, h1). Gibt null zurück, wenn die Prognose nicht aktiv ist; fehlen Daten, ist stunden leer und fehlt nennt, was. */
-function kfJetzt(models, lk, St, lern, h0, h1, now){
+   [h0, h1). stations: wie fetchStations sie liefert ({abk: {rows}}), nur für den Satz k3 (Schichtung; fehlt sie, ist
+   stunden leer und fehlt "Stationen"). Gibt null zurück,
+   wenn die Prognose nicht aktiv ist; fehlen Daten, ist stunden leer und fehlt nennt, was. */
+function kfJetzt(models, lk, St, lern, h0, h1, now, stations){
   const e = kfAktiv(lern, St); if(!e) return null;
   if(!lk || !lk.st) return {t0:null, stunden:[], fehlt:"Seemessung"};
   if(!models) return {t0:null, stunden:[], fehlt:"Modelle"};
@@ -115,6 +138,10 @@ function kfJetzt(models, lk, St, lern, h0, h1, now){
   const vor = kfSeeStunde(reihen, t0-3600e3-lag, St), vor2 = kfSeeStunde(reihen, t0-7200e3-lag, St);
   if(vor.y==null || vor.mx==null || vor2.mx==null) return {t0, stunden:[], fehlt:"Seemessung"};
   const lab = t => { const d = new Date(t); return dayOfDate(d)+"T"+String(localHour(d)).padStart(2,"0")+":00"; };
+  const rowsOf = abk => stations && stations[abk] && !stations[abk].err ? stations[abk].rows : null;
+  const sch = satz==="k3" ? kfSchicht({[KF.SCHICHT.unten]:rowsOf(KF.SCHICHT.unten), [KF.SCHICHT.oben]:rowsOf(KF.SCHICHT.oben)}, t0) : null;
+  /* Ohne gemessene Schichtung keine Zahl: Die Lernfälle sind gemessen, der Ersatzwert gilt nur für seltene Lücken dort (Review 12.12.2026) */
+  if(sch && (sch.lapse==null || sch.kamm==null)) return {t0, stunden:[], fehlt:"Stationen", variante:lern.aktiv, eintrag:e};
   const stunden = [];
   for(let L=1; L<=KF.VORLAUF; L++){
     const a = t0+(L-1)*3600e3, ha = localHour(new Date(a));
@@ -123,10 +150,10 @@ function kfJetzt(models, lk, St, lern, h0, h1, now){
     const mw = MODELLE.map(m=>kfModellwert(see.map(id=>{ const s = (models[m]||[]).find(x=>x.id===id); if(!s) return null;
       const i0 = s.idx[k0], i1 = s.idx[k1]; return i0==null || i1==null ? null : {v0:s.h.ws[i0], v1:s.h.ws[i1], wd:s.h.wd[i0]}; })));
     if(mw.some(x=>x==null)) continue;
-    stunden.push({a, L, hour:ha, p:kfP(par, kfMerkmale(mw, vor.mx, vor2.mx, L, St)[satz])});
+    stunden.push({a, L, hour:ha, p:kfP(par, kfMerkmale(mw, vor.mx, vor2.mx, L, St, sch)[satz])});
   }
   return {t0, stunden, variante:lern.aktiv, eintrag:e};
 }
 
-return {KF, kfSeeStunde, kfModellwert, kfMerkmale, kfFit, kfP, kfAktiv, kfJetzt};
+return {KF, kfSeeStunde, kfModellwert, kfSchicht, kfMerkmale, kfFit, kfP, kfAktiv, kfJetzt};
 });

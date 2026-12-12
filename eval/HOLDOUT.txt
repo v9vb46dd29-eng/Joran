@@ -83,3 +83,39 @@ Akzeptanzregeln (Holdout):
   [ ] Je Station und Windsystem mindestens 10 Ereignistage: 0 von 24 Zellen (Ereignistage: bise 1, w 4)
 Ergebnis nach Regeln: TEILWEISE NICHT AUSWERTBAR (keine Ereignisse) — VORLÄUFIG (zu wenige Ereignistage: committen, nicht aktiv setzen)
 Archiv: 27 Tagesdateien; Markierungen: keine (nur automatische Wahrheit)
+
+=== eval/joran-druck.cjs --holdout, 2026-12-12T09:13:05.115Z ===
+
+Holdout 2026 (bis 2026-12-11), Schwellen aus 2020–2025. Tage ohne Joran: 306.
+
+Front-Joran: Entwicklung 76 Tage, Holdout 5 Tage → R1 erfüllt
+  Kandidat    Schwelle                      Recall  FPR   PSS   ΔPSS  Vorlauf   R5
+  K0          K0 15                        100 %   33 %  +0.67          100 min    –
+  D1          D1 3                           0 %    7 %  -0.07  -0.73     – min  nein
+  D2          D2 1.5                        20 %    6 %  +0.14  -0.53    60 min  nein
+  T1          T1 5                          20 %   24 %  -0.04  -0.71   120 min  nein
+  T2          T2 7                          40 %   44 %  -0.04  -0.71   140 min  nein
+  K0∧D1       K0 15 ∧ D1 0.5                80 %   29 %  +0.51  -0.15   115 min  nein
+  K0∨D1       K0 15 ∨ D1 3                 100 %   35 %  +0.65  -0.02   100 min  nein
+  K0∧D2       K0 18 ∧ D2 0.3                80 %   23 %  +0.57  -0.10   115 min  nein
+  K0∨D2       K0 15 ∨ D2 1.5               100 %   36 %  +0.64  -0.03   100 min  nein
+  K0∧T1       K0 15 ∧ T1 1                  60 %   22 %  +0.38  -0.28   150 min  nein
+  K0∨T1       K0 15 ∨ T1 5                 100 %   52 %  +0.48  -0.18   100 min  nein
+  K0∧T2       K0 15 ∧ T2 4                 100 %   27 %  +0.73  +0.07   100 min    ja
+  K0∨T2       K0 18 ∨ T2 7                  80 %   59 %  +0.21  -0.46   145 min  nein
+
+Abend-Joran: Entwicklung 119 Tage, Holdout 21 Tage → R1 erfüllt
+  Kandidat    Schwelle                      Recall  FPR   PSS   ΔPSS  Vorlauf   R5
+  K0          K0 12                         90 %   41 %  +0.50          170 min    –
+  D1          D1 3                           0 %    7 %  -0.07  -0.56     – min  nein
+  D2          D2 1.5                        24 %    6 %  +0.18  -0.32    80 min  nein
+  T1          T1 1                          76 %   89 %  -0.13  -0.63   120 min  nein
+  T2          T2 6                          76 %   63 %  +0.13  -0.37   155 min  nein
+  K0∧D1       K0 12 ∧ D1 0.5                52 %   32 %  +0.20  -0.30    80 min  nein
+  K0∨D1       K0 12 ∨ D1 3                  90 %   42 %  +0.48  -0.02   170 min  nein
+  K0∧D2       K0 12 ∧ D2 0.3                90 %   33 %  +0.57  +0.08   140 min    ja
+  K0∨D2       K0 12 ∨ D2 1.5               100 %   42 %  +0.58  +0.08   140 min    ja
+  K0∧T1       K0 12 ∧ T1 1                  67 %   26 %  +0.40  -0.10    90 min  nein
+  K0∨T1       K0 12 ∨ T1 5                  90 %   56 %  +0.35  -0.15   170 min  nein
+  K0∧T2       K0 12 ∧ T2 5                  90 %   26 %  +0.64  +0.14   140 min    ja
+  K0∨T2       K0 12 ∨ T2 9                  95 %   46 %  +0.49  -0.00   160 min  nein
