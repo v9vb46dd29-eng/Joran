@@ -1835,8 +1835,9 @@ aufzunehmen und einen PR zu öffnen».
   hat. Dann messen wie in v29: Der Recall darf in keiner Zeile und bei keiner Nutzer-Einstellung sinken, Prüffall 17.10.
 
 **Gebaut:** nur Text. Erklärung «Prognose» in `index.html`: «der stärkste von drei Modellpunkten … In Seemitte misst
-niemand … Bei Bise rechnet er meist zu viel Wind» (v29: an allen 9 Bise-Tagen 0.56–0.66 der Modellwerte). Grund:
-«Spot» liess sich als Messstation lesen. Stufe, Push und Rückblick unverändert.
+niemand … Bei Bise rechnet er meist zu viel Wind». Beleg: An jedem der 9 Bise-Tage mass der stärkere Seespot nur 0.62
+bis 0.75 des Modellwerts in Seemitte (v30). Grund: «Spot» liess sich als Messstation lesen. Stufe, Push und Rückblick
+unverändert.
 
 **Nebenbefund:** ICON-CH2 rechnet «Vingelz» 3,8 km SW auf dem offenen See vor Wingreis. Ein Vergleich von Modell und
 Messung an Vingelz betrifft in ICON-CH2 nicht denselben Ort. Zur Kenntnis, Eintrag in `eval/NAECHSTE-SCHRITTE.md`
