@@ -33,6 +33,29 @@ def stelle_uhr(pg, uhr=None):
 # Lage von heute: Name in der Kopfzeile des Windbilds (seit v49 gibt es keine Lagen-Knöpfe mehr)
 LAGE={l["name"]:l["id"] for l in json.load(open(os.path.join(ROOT,"data","windbild.json"),encoding="utf8"))["lagen"]}
 LAGE["Nordwest auf dem Kamm"]="joran"; LAGE["Nordwest"]="joran"   # v51, v54: Lage joran heisst ohne Regel E nach ihrer Quelle (v55: dann ohne Bild)
+VL=json.load(open(os.path.join(ROOT,"data","windbild.json"),encoding="utf8"))["vorlauf"]
+def quote_py(zweig, h, start=None):
+    # wie quote() in app/windbild.js, für v.regler (m oder p): zwischen den Vorlaufzeiten linear (Rundung wie Math.round);
+    # seit v61 nie höher als die lange Reihe der Startlage nach h, höchstens 2 Stunden (FUEHRT.kamm)
+    L=VL["leads"]
+    def bei(a, x):
+        if x<=L[0]: return a[0]
+        for i in range(1,len(L)):
+            if x<=L[i]:
+                p_,q_=a[i-1],a[i]
+                return (q_ if q_ is not None else p_) if p_ is None or q_ is None else int(p_+(q_-p_)*(x-L[i-1])/(L[i]-L[i-1])+0.5)
+        return a[-1]
+    q=bei(VL["regler"]["m" if zweig=="messung" else "p"], h)
+    if start and q is not None: q=min(q, bei(VL["fort"][start], min(h, 2)))
+    return q
+def quoten(pg):
+    # Quote «stimmt ~N %» je Stunde über den ganzen Regler (1–24 h), Stunden ohne Quote fallen weg
+    q=[]
+    for h in range(1,25):
+        pg.evaluate(f"()=>{{const r=document.querySelector('.wbtime input'); r.value={h}; r.dispatchEvent(new Event('input'));}}"); pg.wait_for_timeout(150)
+        m=re.search(r"stimmt ~(\d+) %", pg.evaluate("()=>document.querySelector('.wbtoday').innerText"))
+        if m: q.append(int(m.group(1)))
+    return q
 def ok(name, cond, info=""):
     print(("ok   " if cond else "FEHL ")+name+("" if cond else " — "+str(info)))
     if not cond: fails.append(name)
@@ -59,10 +82,14 @@ def punkt_json(wd, ws):
     for k,m in enumerate(["meteoswiss_icon_ch1","meteoswiss_icon_ch2","icon_d2","meteofrance_arome_france_hd"]):
         h["wind_speed_10m_"+m]=[ws-2+k]*n; h["wind_direction_10m_"+m]=[wd]*n
     return {"latitude":47.063,"longitude":7.1,"utc_offset_seconds":0,"hourly":h}
-def jura_json(kamm):
+def jura_json(kamm, anders=None):
+    # anders = (von, bis, Richtung, kn): Kammprognose in den Stunden jetzt+von bis jetzt+bis (Ortszeit, wie stundeKey) anders (v60)
     base=now_utc().replace(hour=0,minute=0,second=0,microsecond=0)-datetime.timedelta(days=1)
     times=[(base+datetime.timedelta(hours=i)).strftime("%Y-%m-%dT%H:00") for i in range(24*6)]; n=len(times)
-    return [{"hourly":{"time":times,"pressure_msl":[1015]*n,"wind_speed_10m":[kamm[1]]*n,"wind_direction_10m":[kamm[0]]*n}} for _ in range(5)]
+    loc=now_utc().replace(tzinfo=datetime.timezone.utc).astimezone(ZoneInfo("Europe/Zurich"))
+    weg=set((loc+datetime.timedelta(hours=h)).strftime("%Y-%m-%dT%H:00") for h in range(anders[0], anders[1]+1)) if anders else set()
+    ws=[anders[3] if t in weg else kamm[1] for t in times]; wd=[anders[2] if t in weg else kamm[0] for t in times]
+    return [{"hourly":{"time":times,"pressure_msl":[1015]*n,"wind_speed_10m":ws,"wind_direction_10m":wd}} for _ in range(5)]
 def lake_json(vals):
     # vals: id → (kn, Richtung) oder (kn, Richtung, Alter in Minuten); Vingelz und Ipsach immer (ohne Wert leer), weitere Seestationen nach Bedarf
     now=now_utc(); st={}
@@ -75,7 +102,7 @@ def smn_csv(kn, d, temp):
     now=now_utc(); t0=now.replace(minute=now.minute//10*10, second=0, microsecond=0)
     rows=[(t0-datetime.timedelta(minutes=10*k)).strftime("%d.%m.%Y %H:%M")+f";{d};{kn*1.852:.2f};{kn*1.3*1.852:.2f};{temp}" for k in (2,1,0)]
     return "station_abbr;reference_timestamp;dkl010z0;fu3010z0;fu3010z1;tre200s0\n"+"\n".join("CHA;"+r for r in rows)
-def run(p, name, scheme, wd, ws, lake, reduced=False, shots=True, kamm=None, vh=844, smn=None, uhr=None):
+def run(p, name, scheme, wd, ws, lake, reduced=False, shots=True, kamm=None, vh=844, smn=None, uhr=None, kamm_anders=None):
     b=p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
     ctx=b.new_context(viewport={"width":390,"height":vh}, device_scale_factor=2, color_scheme=scheme, reduced_motion="reduce" if reduced else "no-preference", locale="de-CH", timezone_id="Europe/Zurich")
     pg=ctx.new_page(); errs=[]; stelle_uhr(pg, uhr)
@@ -89,7 +116,7 @@ def run(p, name, scheme, wd, ws, lake, reduced=False, shots=True, kamm=None, vh=
         if "api.open-meteo.com/v1/forecast" in u and "models=" in u and "850hPa" not in u and "pressure_msl" not in u:
             return r.fulfill(status=200, content_type="application/json", body=json.dumps(model_json(wd,ws)))
         if kamm and "api.open-meteo.com/v1/forecast" in u and "pressure_msl" in u:
-            return r.fulfill(status=200, content_type="application/json", body=json.dumps(jura_json(kamm)))
+            return r.fulfill(status=200, content_type="application/json", body=json.dumps(jura_json(kamm, kamm_anders)))
         if smn and "ogd-smn_" in u and "_t_now" in u:
             ab=u.split("ogd-smn_")[1].split("_")[0]
             if ab in smn: return r.fulfill(status=200, content_type="text/csv", body=smn_csv(*smn[ab]).encode("cp1252"))
@@ -134,7 +161,7 @@ with sync_playwright() as p:
     pg.click(".wbviews button[data-v=bucht]"); pg.wait_for_timeout(300)
     # Regler: Messung fortschreiben, ausser die Prognose sagt einen Wechsel; Stärke gemischt, nie unter dem Modell
     res=pg.evaluate("""()=>{ const P=(lage)=>({lage, vk:lage==='west'?'mix':null}), J={lage:'bise', vk:'mix', kamm:true}, S={lage:'bise', vk:'stabil', kamm:false};
-      const v={leads:[1,2,3], fort:{bise:[90,80,70]}, prog:[60,62,64]};
+      const v={leads:[1,2,3], fort:{bise:[90,80,70], sued:[60,52,47]}, prog:[60,62,64]}, v2=Object.assign({regler:{m:[85,85,85], p:[null,null,51]}}, v), v3=Object.assign({}, v2, {regler:{m:[85,85,85], p:[null,null,60]}});
       const T=[
        ['Messung, Prognose ohne Wechsel → Messung', WB.mischLage(J, P('bise'), P('bise')), 'bise', 'messung'],
        ['Messung, Prognose ohne Lage → Messung', WB.mischLage(J, P('bise'), P(null)), 'bise', 'messung'],
@@ -148,15 +175,38 @@ with sync_playwright() as p:
        ['Chasseral +12 h, Prognose ohne Lage → Messung', WB.mischLage(J, P('bise'), P(null), 12), 'bise', 'messung'],
        ['nur See +1 h, Prognose ohne Lage → keine Lage', WB.mischLage(S, P(null), P(null), 1), null, 'prognose'],
        ['nur See +1 h, Prognose West → Prognose', WB.mischLage(S, P('bise'), P('west'), 1), 'west', 'wechsel'],
-       ['nur See +1 h, Prognose Bise → Prognose', WB.mischLage(S, P('bise'), P('bise'), 1), 'bise', 'prognose'] ];
+       ['nur See +1 h, Prognose Bise → Prognose', WB.mischLage(S, P('bise'), P('bise'), 1), 'bise', 'prognose'],
+       // v60 (Simon 11.12.): Joran, Nord, Südost nach FUEHRT an die Prognose; sonst ab der ersten anderen Lage Prognose, kein Zurück
+       ['Chasseral Joran +2 h → Messung führt', WB.mischLage({lage:'joran', kamm:true}, P(null), P(null), 2), 'joran', 'messung'],
+       ['Chasseral Joran +3 h, Prognose ohne Lage → Prognose', WB.mischLage({lage:'joran', kamm:true}, P(null), P(null), 3), null, 'prognose'],
+       ['Chasseral Nord +3 h, Prognose Nord → Prognose', WB.mischLage({lage:'nord', kamm:true}, P('nord'), P('nord'), 3), 'nord', 'prognose'],
+       ['Chasseral Bise +6 h, Prognose nennt jetzt und später West → Prognose', WB.mischLage(J, P('west'), P('west'), 6), 'west', 'wechsel'],
+       ['Chasseral Bise +6 h, Prognose hat vorher abgelöst, jetzt wieder Bise → Prognose, kein Zurück', WB.mischLage(J, P('west'), P('bise'), 6, true), 'bise', 'prognose'],
+       ['Chasseral Bise +6 h, vorher abgelöst, Prognose ohne Lage → keine Lage', WB.mischLage(J, P('west'), P(null), 6, true), null, 'prognose'] ];
       const k1=WB.mischKn({kn:20,dir:240},{kn:10,dir:240},1,3.75), k2=WB.mischKn({kn:4,dir:240},{kn:12,dir:240},2,3.75), k3=WB.mischKn(null,{kn:9,dir:60},2,3.75);
       return T.map(([n,r,l,a])=>[n, r.lage===l && r.aus===a, JSON.stringify(r)]).concat([
        ['Stärke +1 h: Messung zählt mehr', k1.kn>17 && k1.kn<20, JSON.stringify(k1)],
        ['Stärke nie unter dem Modell', k2.kn===12, JSON.stringify(k2)],
        ['Stärke ohne Messung = Modell', k3.kn===9 && k3.w===0, JSON.stringify(k3)],
        ['Quote fortgeschrieben, zwischen den Stützstellen linear', WB.quote(v,'messung','bise',2.5)===75, String(WB.quote(v,'messung','bise',2.5))],
-       ['Quote Prognose', WB.quote(v,'prognose','bise',2)===62, String(WB.quote(v,'prognose','bise',2))] ]); }""")
+       ['Quote Prognose', WB.quote(v,'prognose','bise',2)===62, String(WB.quote(v,'prognose','bise',2))],
+       ['Quote v60: Messung aus dem Regler, ohne Startlage', WB.quote(v2,'messung','bise',2)===85, String(WB.quote(v2,'messung','bise',2))],
+       ['Quote v61: +1 h nie über der langen Reihe der Startlage (85 vs 90 → 85)', WB.quote(v2,'messung','bise',1,'bise')===85, String(WB.quote(v2,'messung','bise',1,'bise'))],
+       ['Quote v61: +2 h lange Reihe der Startlage, wenn tiefer (80)', WB.quote(v2,'messung','bise',2,'bise')===80, String(WB.quote(v2,'messung','bise',2,'bise'))],
+       ['Quote v61: +3 h nie höher als bei +2 h (80, nicht 85)', WB.quote(v2,'messung','bise',3,'bise')===80, String(WB.quote(v2,'messung','bise',3,'bise'))],
+       ['Quote v60: Prognose nach der Übernahme', WB.quote(v2,'regler','west',3,'bise')===51, String(WB.quote(v2,'regler','west',3,'bise'))],
+       ['Quote v61: Prognose nach der Übernahme nie über der Startlage (Süd 52, nicht 60)', WB.quote(v3,'regler','west',3,'sued')===52, String(WB.quote(v3,'regler','west',3,'sued'))],
+       ['Quote v60: Prognose ohne gemessene Lage wie bisher', WB.quote(v2,'prognose','bise',2)===62, String(WB.quote(v2,'prognose','bise',2))],
+       ['Übernahme ab Stunde 3 bei Joran, nicht vorher', WB.mischLage({lage:'joran',kamm:true}, P('joran'), P('joran'), 3).ueber===true && !WB.mischLage({lage:'joran',kamm:true}, P('joran'), P('joran'), 2).ueber, ''] ]); }""")
     for n,c,r in res: ok("Regler: "+n, c, r)
+    # v61 (Review): Quote mit den echten Zahlen aus data/windbild.json für jede Startlage und jede Stunde der Übernahme
+    #    (3 bis 24, oder nie): über 1–24 h nie steigend. Ebenso ohne gemessene Lage (nur Prognose).
+    res=pg.evaluate("""async ()=>{ const v=(await (await fetch('data/windbild.json')).json()).vorlauf, bad=[];
+      const nie=a=>a.every((x,i)=>i===0 || x==null || a[i-1]==null || x<=a[i-1]);
+      Object.keys(v.fort).forEach(st=>{ for(let s=3;s<=25;s++){ const q=[]; for(let h=1;h<=24;h++) q.push(h<s ? WB.quote(v,'messung',st,h,st) : WB.quote(v,'regler','west',h,st)); if(!nie(q)) bad.push(st+' ab '+s+': '+q.join('/')); } });
+      const qp=[]; for(let h=1;h<=24;h++) qp.push(WB.quote(v,'prognose','west',h)); if(!nie(qp)) bad.push('nur Prognose: '+qp.join('/'));
+      return bad; }""")
+    ok("Regler: Quote mit echten Zahlen steigt nie (jede Startlage, jede Übernahme)", not res, res[:3])
     ok("A Legende: Strich bei der eingestellten Schwelle (14 kn)", i["thr"]=="Strich: 14 kn", i["thr"])
     ok("A Karte gezeichnet", i["px"][3]==255, i["px"])
     ok("A Ziele ab 40 px, kein Querscrollen", not i["small"] and not i["over"], i["small"])
@@ -332,7 +382,7 @@ with sync_playwright() as p:
     t=" ".join(i["today"].split())
     ok("N nach dem Fenster (22:30) keine Abendlage", pg.evaluate("()=>C.localHour()")==22 and "Abend:" not in t, t)
     ok("N nach dem Fenster ohne Konsolenfehler", not errs, errs); b.close()
-    # Q (v59): weitere Seestationen ohne frischen Wert (Action holt sie nur bis etwa 21:40): Punkte weg, Hinweis unten mit der letzten Messung
+    # Q (v59): weitere Seestationen ohne frischen Wert (nur tagsüber abgerufen, bis etwa 21:50): Punkte weg, Hinweis unten mit der letzten Messung
     b,pg,i,errs,tm=run(p,"see-alt","dark",240,16,{"vin":(8,240),"ips":(17,235),"bhf":(12,240,50),"twa":(13,245,50),"erl":(16,240,50)}, kamm=(250,20), shots=False)
     letzte=pg.evaluate("()=>C.hhmm(new Date(Math.max(...['bhf','twa','erl'].map(id=>+new Date(C.seeStation(LK,id).rows.slice(-1)[0].t)))))")
     ok("Q Bucht: Hinweis «weitere Seestationen bis …» mit der letzten Messung", re.search(r"weitere Seestationen bis (gestern )?"+letzte, i["note"]) is not None, [i["note"], letzte])
@@ -349,31 +399,69 @@ with sync_playwright() as p:
     b,pg,i,errs,tm=run(p,"see-frisch","dark",240,16,{"vin":(8,240),"ips":(17,235),"bhf":(12,240),"twa":(13,245,50)}, kamm=(250,20), shots=False)
     ok("Q2 eine Seestation frisch: Biel Hafen da, kein Hinweis", "Biel Hafen 12" in i["badges"] and "Seestationen" not in i["note"], [i["badges"], i["note"]])
     ok("Q2 keine Konsolenfehler", not errs, errs); b.close()
+    # R (v60, Simon 11.12.): Chasseral misst West; die Kammprognose sagt in +4 bis +5 h Bise, danach wieder West. Der Regler
+    #    zeigt bis +3 h die Messung, ab +4 h die Prognose und bleibt bei ihr (ein Wechsel, kein Zurück zur Messung)
+    b,pg,i,errs,tm=run(p,"regler-ein-wechsel","light",240,12,{"vin":(12,240),"ips":(14,245)}, kamm=(250,20), smn={"cha":(20,250,4)}, shots=False, uhr="12:00", kamm_anders=(4,5,60,15))
+    ok("R Jetzt: West vom Chasseral", i["pressed"]==["west"], i["today"])
+    R={}
+    for h in (3, 4, 7, 12):
+        pg.evaluate(f"()=>{{const r=document.querySelector('.wbtime input'); r.value={h}; r.dispatchEvent(new Event('input'));}}"); pg.wait_for_timeout(500)
+        R[h]=" ".join(pg.evaluate("()=>document.querySelector('.wbtoday').innerText").split())
+    ok("R +3 h: Messung fortgeschrieben (West)", "Messung fortgeschrieben" in R[3] and "West" in R[3] and f"stimmt ~{quote_py('messung',3,'west')} %" in R[3], R[3])
+    ok("R +4 h: Prognose sagt Wechsel auf Bise", "Prognose sagt Wechsel" in R[4] and "Bise" in R[4], R[4])
+    ok("R +7 h und +12 h: Prognose bleibt (West oder Süd), kein Zurück zur Messung", all("fortgeschrieben" not in R[h] and "Prognose" in R[h] and "West oder Süd" in R[h] for h in (7,12)) and f"stimmt ~{quote_py('regler',7,'west')} %" in R[7], [R[7], R[12]])
+    # v61 (Review): die angezeigte Quote steigt über den Regler nie, sie sinkt oder bleibt (Simon 11.12.)
+    Q=quoten(pg)
+    ok("R Quote über 1–24 h sinkt oder bleibt, steigt nie", len(Q)>=20 and all(b_<=a_ for a_,b_ in zip(Q,Q[1:])), Q)
+    ok("R keine Konsolenfehler", not errs, errs); b.close()
     # M: Gegentest: Modell 6 kn Nordwest ohne Joran-Zeichen, keine Lage, aber Wind ab 3 kn → «keine Lage erkennbar», nicht «kaum Wind»
     b,pg,i,errs,tm=run(p,"nw-ohne","light",310,6,{}, kamm=(200,3), shots=False)
+    # v61: jetzt ganz ohne Messung (kein See, keine Station): kein Feld, ehrlich «keine Messung»
+    j=pg.evaluate("()=>({f:WB.feld(), n:document.querySelector('.wbnote').innerText, a:document.querySelector('.wbmap').getAttribute('aria-label')})")
+    ok("M Jetzt ohne Messung: kein Feld, «keine Messung», Beschriftung «kein Feld»", j["f"]==0 and "keine Messung" in j["n"] and "kein Feld" in j["a"], j)
     pg.evaluate("()=>{const r=document.querySelector('.wbtime input'); r.value=3; r.dispatchEvent(new Event('input'));}"); pg.wait_for_timeout(500)
     j=pg.evaluate("()=>document.querySelector('.wbtoday').innerText")
     ok("M Regler +3 h: keine Lage erkennbar bei Modell ab 3 kn", "keine Lage erkennbar" in j and "kaum Wind" not in j, j)
+    # v61: auch ohne Lage zeichnet die Karte ein Feld, im Regler aus den Modellwerten an den Spots
+    j=pg.evaluate("()=>({f:WB.feld(), n:document.querySelector('.wbnote').innerText})")
+    ok("M Regler +3 h ohne Lage: Feld aus den Werten an den Spots", j["f"]>0 and "Feld aus den Werten an den Spots" in j["n"], j)
     ok("M keine Konsolenfehler", not errs, errs); b.close()
-    # O (v55): Chasseral misst Nordwest, Regel E greift nicht → «Nordwest auf dem Kamm», kein Feld, nur Messwerte;
-    #    geschätzte Spots ohne Wert; im Regler ebenfalls kein Bild
+    # S (v61, Simon 12.12.): jetzt keine Lage (Chasseral schwach, See unter 3 kn, Prognose ohne Lage), aber Messungen →
+    #    Feld aus den Messungen (Vingelz, Ipsach, Neuchâtel), Chasseral nicht im Feld
+    b,pg,i,errs,tm=run(p,"ohne-lage-live","light",310,6,{"vin":(2,200),"ips":(2,220)}, kamm=(200,3), smn={"cha":(5,200,3),"neu":(4,230,8)}, shots=False)
+    j=pg.evaluate("()=>({f:WB.feld(), n:document.querySelector('.wbnote').innerText, a:document.querySelector('.wbmap').getAttribute('aria-label'), t:document.querySelector('.wbtoday').innerText})")
+    ok("S Jetzt ohne Lage mit Messungen: Feld aus Messungen (3 Stationen, ohne Chasseral)", j["f"]==3 and "Feld aus Messungen" in j["n"] and "keine Lage erkannt" in j["a"] and "Messungen der Stationen" in j["a"], j)
+    ok("S keine Konsolenfehler", not errs, errs); b.close()
+    # O (v55, v61): Chasseral misst Nordwest, Regel E greift nicht → «Nordwest auf dem Kamm», kein geprüftes Muster;
+    #    seit v61 ein Feld nur aus den Messungen, geschätzte Spots ohne Wert; im Regler das Feld aus den Modellwerten
     b,pg,i,errs,tm=run(p,"nordwest-kamm","light",315,8,{"vin":(4,230),"ips":(5,240)}, kamm=(315,17), smn={"cha":(30,315,-2)})
     t=" ".join(i["today"].split())
-    ok("O Kopfzeile: Nordwest auf dem Kamm, kein geprüftes Bild", i["pressed"]==["joran"] and "Nordwest auf dem Kamm" in t and "kein geprüftes Bild" in t and "Joran" not in t.split("|")[0], t)
-    j=pg.evaluate("()=>({est:document.querySelector('.wbnote').innerText, a:document.querySelector('.wbmap').getAttribute('aria-label')})")
-    ok("O Zeile unten «nur Messwerte», Beschriftung ohne Variante", "nur Messwerte" in j["est"] and "kein geprüftes Bild" in j["a"] and "Joran," not in j["a"] and "Front-Joran" not in j["a"] and "Abend-Joran" not in j["a"], j)
+    ok("O Kopfzeile: Nordwest auf dem Kamm, kein geprüftes Muster", i["pressed"]==["joran"] and "Nordwest auf dem Kamm" in t and "kein geprüftes Muster" in t and "Joran" not in t.split("|")[0], t)
+    j=pg.evaluate("()=>({est:document.querySelector('.wbnote').innerText, a:document.querySelector('.wbmap').getAttribute('aria-label'), f:WB.feld()})")
+    ok("O Zeile unten «Feld aus Messungen», Beschriftung ohne Variante", "Feld aus Messungen" in j["est"] and "nur Messwerte" not in j["est"] and "kein geprüftes Muster" in j["a"] and "Messungen der Stationen" in j["a"] and "Joran," not in j["a"] and "Front-Joran" not in j["a"] and "Abend-Joran" not in j["a"], j)
+    ok("O Jetzt: Feld aus den Messungen gezeichnet (Vingelz, Ipsach), ohne Chasseral", j["f"]==2, j["f"])
+    kn=pg.evaluate("()=>WB.feldKn([47.063,7.100])")
+    ok("O Jetzt: vor La Neuveville kein Kammwind im Feld (Chasseral 30 kn, See 4–5 kn)", kn is not None and kn<6, kn)
     ok("O Vingelz und Ipsach mit Messwert", "Vingelz 4 kn" in i["badges"] and "Ipsach 5 kn" in i["badges"], i["badges"])
     ok("O Bucht: Chasseral gemessen in der Ecke", pg.evaluate("()=>(document.querySelector('.wbcorner')||{}).textContent||''")=="Chasseral 30 kn NW", pg.evaluate("()=>(document.querySelector('.wbcorner')||{}).textContent||''"))
     pg.click(".wbviews button[data-v=see]"); pg.wait_for_timeout(500)
     j=pg.evaluate("()=>({est:document.querySelectorAll('.wbst.est,.wbst.mod').length, b:document.querySelector('.wbbadges').innerText})")
-    ok("O See: nur Messwerte, keine geschätzten Spots, kein Modell an La Neuveville", j["est"]==0 and "La Neuveville" not in j["b"] and "Wingreis" not in j["b"] and "Chasseral 30" in j["b"], j)
+    ok("O See: keine geschätzten Spots, kein Modell an La Neuveville", j["est"]==0 and "La Neuveville" not in j["b"] and "Wingreis" not in j["b"] and "Chasseral 30" in j["b"], j)
+    ok("O See: Feld gezeichnet", pg.evaluate("()=>WB.feld()")>=2, pg.evaluate("()=>WB.feld()"))
     ok("O See: Messpunkte in Ordnung", not pg.evaluate(ORDNUNG), pg.evaluate(ORDNUNG))
     pg.click(".wbviews button[data-v=region]"); pg.wait_for_timeout(500)
     ok("O Region: Chasseral gemessen, Messpunkte in Ordnung", "Chasseral 30" in pg.inner_text(".wbbadges") and not pg.evaluate(ORDNUNG), [pg.inner_text(".wbbadges"), pg.evaluate(ORDNUNG)])
     pg.click(".wbviews button[data-v=see]"); pg.wait_for_timeout(400)
     pg.evaluate("()=>{const r=document.querySelector('.wbtime input'); r.value=2; r.dispatchEvent(new Event('input'));}"); pg.wait_for_timeout(600)
-    j=pg.evaluate("()=>({t:document.querySelector('.wbtoday').innerText, a:document.querySelector('.wbmap').getAttribute('aria-label')})")
-    ok("O Regler +2 h: Nordwest fortgeschrieben, kein geprüftes Bild", "Nordwest" in j["t"] and "kein geprüftes Bild" in j["t"] and "Modellwerte an den Spots" in j["a"], j)
+    j=pg.evaluate("()=>({t:document.querySelector('.wbtoday').innerText, a:document.querySelector('.wbmap').getAttribute('aria-label'), f:WB.feld(), n:document.querySelector('.wbnote').innerText})")
+    ok("O Regler +2 h: Nordwest fortgeschrieben, kein geprüftes Muster, Feld aus den Werten an den Spots", "Nordwest" in j["t"] and "kein geprüftes Muster" in j["t"] and "Werten an den Spots" in j["a"] and j["f"]>0 and "Feld aus den Werten an den Spots" in j["n"], j)
+    # v60: Nordwest auf dem Kamm hält selten länger → ab +3 h die Prognose (hier ebenfalls Nordwest), Quote der Prognose nach der Übernahme
+    for h in (3, 12):
+        pg.evaluate(f"()=>{{const r=document.querySelector('.wbtime input'); r.value={h}; r.dispatchEvent(new Event('input'));}}"); pg.wait_for_timeout(500)
+        t=pg.evaluate("()=>document.querySelector('.wbtoday').innerText")
+        ok(f"O Regler +{h} h: Prognose statt fortgeschriebener Messung, mit Quote {quote_py('regler',h,'joran')} %", "Prognose" in t and "fortgeschrieben" not in t and f"stimmt ~{quote_py('regler',h,'joran')} %" in t, t)
+    Q=quoten(pg)
+    ok("O Quote über 1–24 h sinkt oder bleibt, steigt nie", len(Q)>=20 and all(b_<=a_ for a_,b_ in zip(Q,Q[1:])), Q)
     ok("O keine Konsolenfehler", not errs, errs); b.close()
     # P (v55): dazu Regel E in Cressier (13 kn aus 310°) → «Joran» mit Bild. Feste Uhr 17 Uhr: Die App rechnet das Signal nur
     #    von 14:00 bis 21:59 (Zeitfenster Abend); bis 11.12.2026 schlug P den Rest des Tages fehl
@@ -381,7 +469,7 @@ with sync_playwright() as p:
     ok("P Uhr des Browsers und der Daten 17 Uhr", pg.evaluate("()=>C.localHour()")==17 and re.search(r"Stand 1[67]:\d\d", pg.inner_text(".wbnote")) is not None, [pg.evaluate("()=>C.localHour()"), pg.inner_text(".wbnote")])
     t=" ".join(i["today"].split())
     j=pg.evaluate("()=>({est:document.querySelector('.wbnote').innerText, a:document.querySelector('.wbmap').getAttribute('aria-label')})")
-    ok("P Kopfzeile: Joran, Bild an der Messung ausgerichtet", i["pressed"]==["joran"] and "Joran" in t and "kein geprüftes Bild" not in t and "Wind bei Joran" in j["a"] and "nur Messwerte" not in j["est"], [t, j])
+    ok("P Kopfzeile: Joran, Bild an der Messung ausgerichtet", i["pressed"]==["joran"] and "Joran" in t and "kein geprüftes Muster" not in t and "Wind bei Joran" in j["a"] and "Feld aus Messungen" not in j["est"], [t, j])
     pg.click(".wbviews button[data-v=see]"); pg.wait_for_timeout(500)
     j=pg.evaluate("()=>[...document.querySelectorAll('.wbstl.est')].map(x=>x.textContent)")
     ok("P See: Spots mit geschätztem Wert aus dem Feld", len(j)>0 and any("~" in x for x in j), j)

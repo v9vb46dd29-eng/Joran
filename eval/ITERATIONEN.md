@@ -1494,3 +1494,133 @@ Twann alt: Biel Hafen 12 sichtbar, kein Hinweis), A (ohne Daten der weiteren See
 
 **Prüfungen:** Aufbau in Ordnung; Selbsttest alle bestanden; `eval/windbild-test.py` 157 bestanden, 0 Fehler zur echten
 Zeit (22:3x) und mit `UHR=07:30`.
+
+## v60 (11.12.2026): Regler zeigt, was häufiger stimmt; ein Wechsel, kein Zurück; ehrliche Quote
+
+Simon (Screenshots 22:33, Regler auf morgen 5, 7, 8, 14 und 15 Uhr): Die Anzeige wechselt je Stunde zwischen «Messung
+fortgeschrieben» (~62, 55, 44 %, ohne Feld) und «Prognose sagt Wechsel» (~75, 72 %, mit Feld). «Idealerweise ist die
+fortgeschriebene Messung besser als das Modell. Dann diese anzeigen. Wenn nicht, das Modell nehmen.»
+
+**Befund.** Die Quote war nicht die Quote dessen, was die Karte zeigt: bei «Messung» die lange Reihe des Chasseral je Lage
+(alle Fälle, auch die, in denen die Prognose einen Wechsel sieht), bei «Prognose» die Gesamtquote des Modells. Darum
+sprang sie. Die Regel «höhere angezeigte Zahl gewinnt» wäre schlechter gewesen (Entwicklung +3–4 h 77 statt 85 %): Für
+West und Bise ist die lange Reihe zu tief (angezeigt ~70 %, im Zweig «Messung» 86–94 %). In Simons Fall stimmte er: Nordwest
+auf dem Kamm fortgeschrieben ab +5 h nur 46–64 % (+19–24 h 18 %), die Prognose in diesen Stunden 77–80 %.
+
+**Messung** (Skript im Arbeitsbereich, Logik wie `eval/lage-vorlauf.cjs` 2b: Startstunden mit Lage auf dem Chasseral, Ziel 8–22
+Uhr, Soll Lage auf dem Chasseral, unter kammMin «schwach»; Lauf, den die App um t0 hat). Stunden, in denen Prognose und
+Messung verschieden sind (Entwicklung): Nennt die Prognose eine andere Lage, hat sie bei West und Bise fast immer recht, bei
+Joran und Südost ab +5 h (Joran +5–6 h 70 gegen 15 %); nennt sie keine Lage, hat bei West die Messung recht (59–96 %).
+
+| Lage richtig in % | +1–2 h | +3–4 h | +5–6 h | +7–9 h | +10–12 h | +13–18 h | +19–24 h | mehr als 1 Wechsel |
+|---|---|---|---|---|---|---|---|---|
+| Entwicklung 16.10.–5.11. (21 Tage, 425 Startstunden): heute | 83 | 77 | 71 | 67 | 66 | 63 | 66 | 30 % |
+| v60 | 83 | 79 | 78 | 74 | 70 | 68 | 68 | 0 % |
+| nur Prognose | 73 | 73 | 74 | 72 | 69 | 65 | 65 | – |
+| 6.–13.11. (8 Tage, 148 Startstunden): heute | 95 | 94 | 90 | 83 | 76 | 74 | 74 | 14 % |
+| v60 | 95 | 99 | 99 | 98 | 92 | 87 | 79 | 0 % |
+| nur Prognose | 85 | 85 | 86 | 86 | 88 | 89 | 87 | – |
+
+95 % über Tage, v60 − heute, Entwicklung: +3–4 h −3…+9, +5–6 h +3…+15, +7–9 h 0…+15, +13–18 h +1…+10. Messbefehl
+`eval/kette.cjs` (Soll mit Seemessung und «schwach»), Gruppe kamm, `neu` gegen `mainH` (Regel von main mit Vorlauf):
+Entwicklung +3/+4/+6/+9/+12 h 81/77/74/71/68 → 80/80/79/75/76 % (95 %: −7…+3, −2…+8, +2…+10, −1…+10, +3…+14; korrigiert
+nach Review v61, zuerst standen hier die Intervalle der Gruppe alle), Holdout
+(5 Tage, 45 Std.) 91/89/85/76/73 → 96/96/96/94/90 %.
+
+**Regel v60** (`mischLage`, `nimmtUeber`, `uebernommen`): Die Messung vom Chasseral führt 2 h wie bisher. Danach gehen Joran,
+Nord und Südost an die Prognose (`KURZLAGE`); West, Süd und Bise gelten weiter, bis die Prognose eine andere Lage nennt, ab
+dieser Stunde bleibt der Regler bei der Prognose. Lagen nur vom See unverändert. **Quote**: Trefferquote je Zweig aus
+`eval/lage-vorlauf.cjs` 2b (Entwicklung), in `data/windbild.json` als `vorlauf.regler`: Messung 76–89 %, Prognose nach der
+Übernahme 50–71 %. ~~Die Zahl fällt beim Wechsel einmal und sinkt dann gleichmässig.~~ Falsch (Review v61): Die Rohwerte
+sprangen (m 81 → 89, p 51 → 71), siehe v61.
+
+**Grenzen.** Joran, Nord und Südost sind nach Sicht auf die Entwicklungstage gewählt (8, 4 und 6 Tage), gestützt von der
+langen Reihe (fortgeschrieben +12 h: 50, 36, 19 %). Die Tage 6.–13.11. habe ich dreimal gelesen (Lage-Soll ohne
+«schwach», dann mit, dann für die Kombination); sie gelten nicht mehr als unberührter Holdout. Auf ihnen ist die Prognose
+allein ab +13 h am besten (89 gegen 87 %, +19–24 h 87 gegen 79 %; zuerst stand hier «ab +7 h», korrigiert nach Review v61;
+beständige Tage, an denen der Wind einschläft); das bleibt offen. Prognosearchiv nur bis 13.11.:
+Neuere Läufe liegen auf previous-runs-api.open-meteo.com, das diese Umgebung nicht erreicht.
+
+**Geprüft und verworfen:** höhere angezeigte Zahl gewinnt (Quoten der langen Reihe; −8 Punkte bei +3–4 h); Regel je Stunde ohne
+«kein Zurück» (gleiche Treffer, 36 % der Regler mit mehr als einem Wechsel); Messung ab einer festen Stunde ganz an die
+Prognose (+6/+9/+12 h; schlechter als die heutige Regel).
+
+**Prüfungen:** Aufbau in Ordnung; Selbsttest alle bestanden; `eval/windbild-test.py` 174 bestanden, 0 Fehler (neu: R, ein
+Wechsel und kein Zurück im Browser; O ab +3 h Prognose mit Quote; Einheitstests der Regel und der Quote).
+
+## v61 (12.12.2026): Karte zeichnet den Wind immer; jetzt aus den Messstationen
+
+**Auftrag (Simon, 12.12.):** «Die Karte soll den Wind immer anzeigen / visualisieren. Für "jetzt" sind die live Daten der
+Wind-Messstationen die Grundlage.»
+
+**Befund:** Seit v55 zeichnete die Karte kein Feld, wenn die Lage joran nicht «Joran» heisst (`ohneBild`, Regel E greift
+nicht), und ebenso ohne erkannte Lage. Dann standen nur die Messpunkte auf blauem Grund («nur Messwerte»). Das Muster von
+Joran bleibt ohne Regel E weiterhin weg: Es ist am See nicht geprüft (v55), und auf Nordwest am Chasseral kam am See meist
+West oder kein Wind (v50).
+
+**Änderung:** Ohne geprüftes Muster (`nurMessfeld`: keine Lage oder `ohneBild`) tragen die Werte allein das Feld
+(`messAnker`, gleiche Interpolation `fieldAt`):
+- jetzt (live): Vingelz, Ipsach, die weiteren Seestationen und alle frisch messenden Stationen der Region, in jedem
+  Ausschnitt;
+- im Regler: Vingelz und Ipsach (Messung und Modell gemischt) und das Modellmittel vor La Neuveville.
+
+Die Stationen auf dem Jura (`JURA_ST`: Chasseral, Chaumont, La Chaux-de-Fonds, Bullet, La Brévine, Courtelary) gehen nicht
+ins Feld, ihre Punkte bleiben. Grund, im Bild geprüft (Szenario O: Chasseral 30 kn NW, Vingelz 4 kn, Ipsach 5 kn): Mit dem
+Chasseral im Feld stand vor La Neuveville und Erlach rund 20 kn, also der Kammwind genau in der Lage, in der er den See
+nicht erreicht. Ohne ihn steht dort 4–5 kn.
+
+Spots ohne Messung bekommen aus diesem Feld keinen Wert (`spotsGeschaetzt`), La Neuveville bei «Nordwest» weiterhin kein
+Modell. Texte: unten «Feld aus Messungen» (Regler: «Prognose · Feld aus Modellwerten», ohne Werte «keine Messung»), oben
+«kein geprüftes Muster» statt «kein geprüftes Bild», Tipp auf die Karte «zwischen den Werten geschätzt»; Beschriftung der
+Karte (aria-label) und Info-Text angepasst.
+
+**Grenzen:** Das Feld ist schematisch. Messen nur Vingelz und Ipsach (andere Stationen ohne frischen Wert), zeigt es in
+jedem Ausschnitt den Wind der Bucht, auch weit weg davon; nachts fallen nur die weiteren Seestationen weg, die
+SwissMetNet-Stationen im Mittelland (Cressier, Neuchâtel, Grenchen, Payerne, Mühleberg, Wynau) messen weiter. Mathod geht
+in See und Bucht erst ins Feld, wenn der Ausschnitt Region seine Werte geladen hat (Gewicht klein, Review N9, offen). Die Liste der Jura-Stationen beruht auf ihrer
+Lage (Kamm, Hochtäler ab etwa 700 m), Höhen nicht aus der Datei der Stationen geprüft (dort stehen nur Cressier,
+Chasseral, Erlach, Twann). Mit Muster (Lage erkannt, «Joran» mit Regel E) ändert sich nichts.
+
+**Prüfungen:** Aufbau in Ordnung; Selbsttest alle bestanden; `node --check` auf allen JS-Dateien; `eval/windbild-test.py`
+178 bestanden, 0 Fehler, ebenso mit `UHR=07:30` (neu: O jetzt Feld aus Vingelz und Ipsach ohne Chasseral, vor La
+Neuveville unter 6 kn; O See Feld gezeichnet; O Regler Feld aus Modellwerten; M ohne Lage Feld aus Modellwerten). Neuer
+Testzugang `WB.feld()` (Zahl der Stützpunkte) und `WB.feldKn(ll)` (Wind des Felds an einem Ort).
+
+**Review (unabhängiger Reviewer, v60 und v61 zusammen): REQUEST CHANGES**, ein must-fix. Seine Läufe: Browsertest 178/0
+(echte Zeit und 07:30), kette.cjs und lage-vorlauf.cjs wie oben, Bilder O und O2 (mit Chaumont 25 kn: weder Chasseral noch
+Chaumont im Feld, vor La Neuveville 6,9 kn). Befunde und was ich daraus gemacht habe:
+- **M1, must-fix: Die Quote sank und stieg weiterhin**, genau Simons Beschwerde. Im Fall O: +2 h 81 %, +3 h 51 %, +6 h 71 %,
+  +12 h 58 %, +24 h 56 %. Über alle Startstunden stieg sie in 96 % der Läufe um 5 Punkte oder mehr (main 37 %). Ursache:
+  kleine Fallzahlen je Vorlauf (p: n = 38–95) und ein Auswahleffekt (ab +3 h fehlen in m die Fälle, die an die Prognose
+  gehen). **Behoben:**
+  1. `eval/lage-vorlauf.cjs --schreiben` glättet `regler.m`, `regler.p` und `prog` monoton fallend (pool adjacent violators,
+     gewichtet mit n; Rohwerte bleiben als `roh` bzw. `prog_roh` in `eval/data/vorlauf.json`). p zählt nur noch Stunden, in
+     denen die Prognose eine Lage nennt (N5; ohne Lage zeigt der Regler keine Quote). Neu: m 85/85/85/85/80/79/79/79/79,
+     p –/–/60/60/60/60/60/60/60 (roh 47/52/76/62/57/59/65), prog 75…74.
+  2. `quote(v, aus, lage, h, start)`: nie höher als die lange Reihe der gemessenen Startlage nach h, höchstens 2 h (S3). In
+     den ersten 2 h zeigt der Regler jede Lage vom Chasseral, die lange Reihe passt dort genau; Südost zeigte +1 h 85 %
+     (gemeinsame Quote), traf auf den Entwicklungstagen 51 % (n = 39), lange Reihe 71 %. Danach kann die Zahl nicht steigen.
+     Angezeigt jetzt (Startlage, +1 … +24 h, Übernahme bei Joran/Nord/Südost ab +3 h, bei West/Bise beispielhaft ab +7 h):
+     West 82 78 78 … 60, Joran 82 78 60 …, Bise 85 84 84 83 80 … 60, Nord 74 68 60 …, Südost 71 60 60 …, Süd 60 52 52 ….
+  - Preis: West nach +2 h zeigt 78 % statt der 85–89 %, die der Zweig m auf den Entwicklungstagen traf (nach Sicht der
+    Prognose gefiltert); Süd nach der Übernahme 52 statt 60 %. Lieber zu tief als steigend; die Zahl ist ohnehin eine
+    Grössenordnung (Entwicklungstage, 21 Tage). Die Prognose nach der Übernahme ist flach 60 %: Mehr geben die Daten nicht
+    her (roh 47–76 % ohne Trend).
+  - Test: Quote mit den echten Zahlen für jede Startlage und jede Stunde der Übernahme nie steigend (mit den v60-Zahlen
+    stiegen 128 von 138 Pfaden, jetzt 0); im Browser über 1–24 h in R und O.
+- S1: Info «Regler» sagte noch «zeigt die Karte nur die Pfeile an den Spots» → «zeichnet das Feld aus den Werten an den
+  Spots». S2: «Feld aus Modellwerten» stimmte nur teilweise (im Regler mischt `mischKn` Messung und Modell) → «Feld aus den
+  Werten an den Spots». S4: Tests ergänzt (S: jetzt ohne Lage mit Messungen, Feld aus 3 Stationen ohne Chasseral; M: ganz
+  ohne Messung kein Feld, «keine Messung»).
+- N4: aria-label sagte «Feld aus den Messungen» auch ohne Feld (`head()` läuft vor `setAnchors()`) → prüft `messAnker()`.
+  N6: `stunde()` rechnet `prognoseLage(0)` nicht mehr. N8: La Neuveville im Regler ohne Muster zeichnet neu, sobald der
+  Modellwert ankommt. Vorbestehend: Schlüssel fürs Neuzeichnen ohne `BILD.name`; kippt Regel E, zeichnete die Karte nicht
+  neu → `BILD.name` im Schlüssel. N2, N3: Texte in v60 und oben korrigiert.
+- Offen gelassen, mit Grund: **N1** Bei +3 h ist v60 leicht unter main (kette alle 76 → 74, kamm 81 → 80, n. s.), weil
+  Joran, Nord und Südost sofort nach 2 h an die Prognose gehen; im Zweig p ist bei Joran +3–4 h die Messung knapp besser
+  (52 gegen 48 %, n = 65). Die Übernahme erst ab +5 h zu legen, wäre eine weitere Abstimmung auf schon gelesenen Tagen;
+  nicht gemacht. **N7** Ein gemessener «Joran» (Regel E) heisst ab +3 h «Nordwest, kein geprüftes Muster», auch wenn die
+  Prognose Joran sagt: Die Prognose kennt Regel E nicht (v55). Ein Wechsel, vertretbar. **N9** Mathod, siehe Grenzen.
+
+**Prüfungen nach dem Review:** `node --check` alle JS-Dateien; Aufbau in Ordnung; Selbsttest alle bestanden;
+`eval/windbild-test.py` 188 bestanden, 0 Fehler, ebenso mit `UHR=07:30`.

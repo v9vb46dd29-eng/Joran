@@ -45,7 +45,7 @@ function holeNeuv(){
   const e = NEUV_D; if(e && (e.busy || Date.now()-e.at<30*60000)) return;
   NEUV_D = Object.assign(e || {}, {busy:true});
   C.fetchPunkt(NEUV.ll[0], NEUV.ll[1], 2).then(d=>{ NEUV_D = {d, at:Date.now()}; }).catch(err=>{ NEUV_D = {d:e && e.d, err:err.message||"Fehler", at:Date.now()}; })
-    .then(()=>{ if(ansicht()!=="bucht") drawn = ""; update(); });
+    .then(()=>{ if(ansicht()!=="bucht" || (ST.h>0 && BILD && nurMessfeld())) drawn = ""; update(); });   /* im Regler ohne Muster trägt La Neuveville das Feld mit (messAnker) */
 }
 /* La Neuveville gemessen (Seestation, wenn sie wieder Wind liefert): nur für «jetzt», im Regler bleibt das Modell */
 function neuvGemessen(vor){
@@ -202,25 +202,33 @@ function vorwahl(x, lagen, regeln){
    Kombination, ab 24 h die Modelle»). jetzt: Lage aus der Messung ({lage, vk, kamm}) oder null, p0 / ph: vorwahl() aus der
    Prognose für jetzt und für die Stunde h. West und Süd zählen als eine Lage: Die Prognose trennt sie nicht.
    1. Die Messung führt FUEHRT Stunden, gleich was die Prognose sagt: so lange, wie sie die Prognose nachweislich schlägt.
-   2. Danach, bei einer Lage vom Chasseral (kamm): Messung, ausser die Prognose sagt selbst einen Wechsel voraus (Lage der
-      Stunde anders als ihre Lage von jetzt und als die Messung). Bei einer Lage nur aus der Seemessung oder dem Upwind-Signal
-      gilt die Prognose.
+   2. Danach, bei einer Lage vom Chasseral (kamm), seit v60 (Simon 11.12.: «Ist die fortgeschriebene Messung besser als das
+      Modell, diese anzeigen, sonst das Modell»): Joran, Nord und Südost gehen an die Prognose (KURZLAGE, sie halten selten
+      länger). West, Süd und Bise: Messung, bis die Prognose eine andere Lage nennt; ab dieser Stunde gilt die Prognose für
+      alle späteren Stunden (schon = sie hat früher übernommen): ein Wechsel, kein Zurück. Bei einer Lage nur aus der
+      Seemessung oder dem Upwind-Signal gilt die Prognose.
    3. Ab +24 h (Startseite «Nächste 4 Tage») nur noch die Modelle.
    eval/kette.cjs, 16.10.–13.11., Soll: Lage aus der Messung zur Zielstunde, Lage richtig nach +1/+2/+3/+6 h:
      Chasseral (312 Std.): Prognose 75/76/76/77 %, Regler 88/85/85/78 % (95 % über Tage für +1 h: +5…+21 Punkte).
      nur See (53 Std., 11 Tage): Prognose 55/58/57/59 %, fortgeschrieben 1 h 62 %, 3 h 48 %, 6 h 54 %; auf Holdout und
      neuen Tagen schon ab +1 h nicht besser. Darum FUEHRT.see = 0: Der See bestimmt nur die Lage von jetzt.
-   Ohne h (ältere Aufrufe) gilt nur Phase 2 mit der Regel für den Chasseral. */
-const FUEHRT = {kamm:2, see:0};
+   v60, Lage richtig in % (Soll: Lage auf dem Chasseral, unter kammMin «schwach»; Lauf, den die App um t0 hat), heutige Regel
+   → v60 nach +3–4/5–6/7–9/13–18/19–24 h, 425 Startstunden: Entwicklung 16.10.–5.11. 77/71/67/63/66 → 79/78/74/68/68;
+   6.–13.11. (148 Startstunden) 94/90/83/74/74 → 99/99/98/87/79. Regler mit mehr als einem Wechsel Messung/Prognose:
+   30 % → 0 %. Ohne h (ältere Aufrufe) gilt Phase 2 wie ab +3 h. p0 braucht die Regel seit v60 nicht mehr. */
+const FUEHRT = {kamm:2, see:0}, KURZLAGE = new Set(["joran","nord","suedost"]);
 const wsGleich = (a, b) => (a==="sued" ? "west" : a)===(b==="sued" ? "west" : b);
-function mischLage(jetzt, p0, ph, h){
+/* Übernimmt die Prognose zur Stunde h? Nach FUEHRT.kamm sofort bei Joran, Nord und Südost, sonst sobald sie eine andere Lage nennt */
+const nimmtUeber = (jetzt, ph, h) => h>FUEHRT.kamm && (KURZLAGE.has(jetzt.lage) || (!!(ph && ph.lage) && !wsGleich(ph.lage, jetzt.lage)));
+function mischLage(jetzt, p0, ph, h, schon){
   const nurSee = !!(jetzt && jetzt.lage && jetzt.kamm===false);
   if(jetzt && jetzt.lage && h!=null && h<=FUEHRT[nurSee ? "see" : "kamm"]) return {lage:jetzt.lage, vk:jetzt.vk, aus:"messung"};
   if(nurSee && h!=null) return ph && ph.lage ? {lage:ph.lage, vk:ph.vk, aus:wsGleich(ph.lage, jetzt.lage) ? "prognose" : "wechsel"} : {lage:null, vk:null, aus:"prognose"};
-  /* Wechsel nur, wenn die Prognose für die Stunde eine andere Lage hat als für jetzt und als die Messung */
-  const wechsel = !!(ph && ph.lage) && !wsGleich(ph.lage, p0 && p0.lage) && !(jetzt && wsGleich(ph.lage, jetzt.lage));
-  if(jetzt && jetzt.lage && !wechsel) return {lage:jetzt.lage, vk:jetzt.vk, aus:"messung"};
-  return ph && ph.lage ? {lage:ph.lage, vk:ph.vk, aus:jetzt && jetzt.lage ? "wechsel" : "prognose"} : {lage:null, vk:null, aus:"prognose"};
+  const prog = ph && ph.lage ? {lage:ph.lage, vk:ph.vk, aus:"prognose"} : {lage:null, vk:null, aus:"prognose"};
+  if(!(jetzt && jetzt.lage)) return prog;
+  if(!schon && !nimmtUeber(jetzt, ph, h==null ? FUEHRT.kamm+1 : h)) return {lage:jetzt.lage, vk:jetzt.vk, aus:"messung"};
+  /* übernommen: «wechsel», wenn die Prognose eine andere Lage nennt; ueber = Quote der Prognose nach der Übernahme */
+  return Object.assign(prog, {aus:prog.lage && !wsGleich(prog.lage, jetzt.lage) ? "wechsel" : "prognose", ueber:true});
 }
 /* Stärke einer kommenden Stunde: Messung jetzt und Modell gemischt, Gewicht der Messung exp(−h/tau). Nie unter dem Modell:
    Ein verpasster Abend wiegt schwerer als ein Fehlalarm (eval/lage-vorlauf.cjs: so erkennt der Regler an Ipsach ab 12 kn
@@ -231,14 +239,22 @@ function mischKn(m, p, h, tau){
   const w = Math.exp(-h/(tau||2.5)), r = mittel([{kn:m.kn*w, dir:m.dir}, {kn:p.kn*(1-w), dir:p.dir}]);
   return {kn:Math.max(w*m.kn+(1-w)*p.kn, p.kn), dir:r && (w*m.kn+(1-w)*p.kn)>0 ? r.dir : p.dir, w};
 }
-/* Wie oft stimmt die Lage nach h Stunden? v = vorlauf aus data/windbild.json. aus = "messung" (fortgeschrieben, lange Reihe
-   des Chasseral je Lage) oder sonst (Prognose, Entwicklungstage). Zwischen den gemessenen Vorlaufzeiten linear. */
-function quote(v, aus, lage, h){
+/* Wie oft stimmt die Lage nach h Stunden? v = vorlauf aus data/windbild.json. aus = "messung" (Messung fortgeschrieben),
+   "regler" (Prognose, nachdem sie die Messung abgelöst hat) oder sonst (Prognose ohne gemessene Lage). Seit v60 aus v.regler:
+   Trefferquote dessen, was der Regler zeigt (m: Messung, p: Prognose nach der Übernahme; eval/lage-vorlauf.cjs, Entwicklungstage,
+   seit v61 monoton fallend geglättet); ohne v.regler wie bis v59 (fortgeschrieben: lange Reihe des Chasseral je Lage).
+   start = gemessene Lage vom Chasseral, mit der der Regler beginnt (v61, Review): Die Quote ist nie höher als die lange Reihe
+   dieser Lage nach h, höchstens FUEHRT.kamm Stunden. In den ersten Stunden zeigt der Regler jede Lage vom Chasseral, die lange
+   Reihe passt dort genau (Südost +1 h 71 % statt der gemeinsamen 85 %); danach steigt die Zahl so nie, sie sinkt oder bleibt
+   (Simon 11.12.: «verwirrend, wenn die Wahrscheinlichkeit sinkt und steigt»). Zwischen den Vorlaufzeiten linear. */
+function quote(v, aus, lage, h, start){
   if(!v || !v.leads) return null;
-  const a = aus==="messung" ? v.fort && v.fort[lage] : v.prog; if(!a) return null;
-  const L = v.leads; if(h<=L[0]) return a[0];
-  for(let i=1;i<L.length;i++) if(h<=L[i]){ const x = a[i-1], y = a[i]; return x==null || y==null ? (y ?? x) : Math.round(x+(y-x)*(h-L[i-1])/(L[i]-L[i-1])); }
-  return a[a.length-1];
+  const L = v.leads, bei = (a, x) => { if(!a) return null; if(x<=L[0]) return a[0];
+    for(let i=1;i<L.length;i++) if(x<=L[i]){ const p = a[i-1], q = a[i]; return p==null || q==null ? (q ?? p) : Math.round(p+(q-p)*(x-L[i-1])/(L[i]-L[i-1])); }
+    return a[a.length-1]; };
+  const R = v.regler, q = bei(aus==="messung" ? (R ? R.m : v.fort && v.fort[lage]) : aus==="regler" ? (R ? R.p : v.prog) : v.prog, h);
+  const kappe = R && start && v.fort ? bei(v.fort[start], Math.min(h, FUEHRT.kamm)) : null;
+  return q==null || kappe==null ? q : Math.min(q, kappe);
 }
 /* Stärke als Mittel, Richtung als Vektormittel */
 function mittel(rs){
@@ -300,18 +316,24 @@ function prognoseLage(h){
     if(i>=0 && H.temperature_2m[i]!=null && H.temperature_850hPa[i]!=null) x.mixP = (H.temperature_2m[i]-H.temperature_850hPa[i])/C.HOEHE.dz>=R.lapseMin; }catch(e){}
   return {r:vorwahl(x), ref, T};
 }
+/* Hat die Prognose eine gemessene Lage vom Chasseral schon vor der Stunde h abgelöst? (v60: ein Wechsel, kein Zurück) */
+function uebernommen(j, h){
+  if(!j || !j.lage || !j.kamm) return false;
+  for(let x=FUEHRT.kamm+1; x<h; x++) if(nimmtUeber(j, prognoseLage(x).r, x)) return true;
+  return false;
+}
 /* Regler: Lage und Stärke einer kommenden Stunde aus Messung und Prognose (mischLage, mischKn). h0 = Ergebnis von heute() */
 function stunde(h, h0){
-  const P = prognoseLage(h), P0 = prognoseLage(0);
+  const P = prognoseLage(h);
   /* gemessene Lage von jetzt; wie lange sie führt, entscheidet mischLage (Chasseral und Regel E: FUEHRT.kamm, sonst
      FUEHRT.see). Die Quote «fortgeschrieben» gilt nur für Lagen vom Chasseral (lange Reihe). */
   const j = h0 && h0.lage && h0.art==="messung" ? {lage:h0.lage, vk:h0.vk, kamm:!!h0.kamm && !h0.unsicher} : null;
-  const m = mischLage(j, P0.r, P.r, h);
+  const m = mischLage(j, null, P.r, h, uebernommen(j, h));   /* p0 (Prognose für jetzt) braucht mischLage seit v60 nicht mehr */
   const r = {lage:m.lage, vk:m.vk, aus:m.aus, T:P.T, ref:{}};
   if(m.aus!=="messung" && (r.lage==="west" || r.lage==="sued")){ r.lage = "west"; r.vk = "mix"; r.westSued = true; }
   const tau = DATA.vorlauf && DATA.vorlauf.tau;
   MOD_SPOTS.forEach(id=>{ const n = jetzt(id), k = mischKn(n && n.mean!=null && n.dir!=null ? {kn:n.mean, dir:n.dir} : null, P.ref[id] || null, h, tau); if(k) r.ref[id] = k; });
-  r.quote = r.lage && !(m.aus==="messung" && !j.kamm) ? quote(DATA.vorlauf, m.aus, m.lage, h) : null;
+  r.quote = r.lage && !(m.aus==="messung" && !j.kamm) ? quote(DATA.vorlauf, m.ueber ? "regler" : m.aus, m.lage, h, j && j.kamm ? j.lage : null) : null;
   return r;
 }
 
@@ -388,7 +410,7 @@ function ausrichten(a, ref){
   });
 }
 function setAnchors(){
-  if(!BILD.lage || ohneBild()){ ANCH = []; return; }
+  if(nurMessfeld()){ ANCH = messAnker(); return; }
   const a = BILD.art==="typisch" ? varOf().a : ausrichten(varOf().a, BILD.ref);
   ANCH = a.filter(z=>PT[z[0]]).map(([p,d,s,m])=>{ const [x,y] = km(PT[p]), r = d*Math.PI/180; return {x, y, u:-s*Math.sin(r), v:-s*Math.cos(r), m:!!m}; });
   /* Ausschnitt Region, Wind von jetzt: alle gemessenen Stationen der Region tragen das Feld mit, damit es weit weg vom See
@@ -397,8 +419,33 @@ function setAnchors(){
   Object.entries(regionRef()).forEach(([abk, w])=>{ if(da.has(abk)) return;
     const [x,y] = km(STAT[abk]), r = w.dir*Math.PI/180; ANCH.push({x, y, u:-w.kn*Math.sin(r), v:-w.kn*Math.cos(r), m:true}); });
 }
+/* Feld ohne Muster (v61, Simon 12.12.: «Die Karte soll den Wind immer anzeigen. Für jetzt sind die Live-Daten der
+   Messstationen die Grundlage»): Gibt es kein geprüftes Muster (keine Lage erkannt, oder Nordwest ohne Regel E, ohneBild),
+   tragen die Werte allein das Feld: jetzt alle frisch messenden Stationen (Vingelz, Ipsach, weitere Seestationen, Stationen
+   der Region), im Regler die Werte an Vingelz und Ipsach (Messung und Modell gemischt) und das Modellmittel vor La Neuveville.
+   Die Stationen auf dem Jura (JURA_ST: Kamm und Hochtäler) tragen das Feld nicht mit, ihre Punkte bleiben: Gerade ohne
+   Muster weht auf dem Kamm oft ein anderer Wind als am See (Nordwest auf dem Chasseral, am See West oder kein Wind, v50);
+   mit dem Chasseral im Feld stand vor La Neuveville sonst der Kammwind. Dazwischen inverse Distanzen (fieldAt), also
+   schematisch; Spots ohne Messung bekommen daraus keinen Wert (spotsGeschaetzt). Bis v60 zeigte die Karte dann nur die
+   Messpunkte, kein Feld. */
+const nurMessfeld = () => !BILD.lage || ohneBild();
+const JURA_ST = new Set(["cha","chm","cdf","fre","brl","coy"]);
+function messAnker(){
+  const A = [], add = (ll, w) => { if(!ll || !w || w.kn==null || w.dir==null) return;
+    const [x,y] = km(ll), r = w.dir*Math.PI/180; A.push({x, y, u:-w.kn*Math.sin(r), v:-w.kn*Math.cos(r), m:true}); };
+  if(ST.h>0){
+    Object.entries(BILD.ref || {}).forEach(([id, w])=>add(PT[id], w));
+    add(NEUV.ll, neuvAm(ST.h));
+  } else if(BILD.art==="live"){
+    ["vin","ips"].forEach(id=>{ const n = jetzt(id); if(n && n.mean!=null && n.dir!=null) add(PT[id], {kn:n.mean, dir:n.dir}); });
+    C.LAKE_X.forEach(L=>add(L.ll, station(L.id)));
+    Object.entries(regionRef()).forEach(([abk, w])=>{ if(!SEE_X.has(abk) && !JURA_ST.has(abk)) add(STAT[abk], w); });
+  }
+  return A;
+}
+/* gemessene Stationen der Region: im Ausschnitt Region mit Muster, ohne Muster in jedem Ausschnitt (messAnker) */
 function regionRef(){
-  if(ansicht()!=="region" || BILD.art!=="live") return {};
+  if(BILD.art!=="live" || (ansicht()!=="region" && !nurMessfeld())) return {};
   const ref = {}; Object.keys(STAT).forEach(abk=>{ const m = station(abk); if(m && m.kn!=null && m.dir!=null) ref[abk] = m; });
   return ref;
 }
@@ -529,7 +576,8 @@ function dot(dir, kn){ return `<svg viewBox="-10 -10 20 20" aria-hidden="true"><
    und Twann als Upwind-Stationen nur mit Signal. Ein Wert mit «~», dessen Punkt auf einem gemessenen liegt, fällt weg: Die
    Messung daneben sagt mehr (St-Blaise neben Neuchâtel).
    Nur gemessene Werte, keine typischen. Ausnahmen mit «~» und blassem Punkt: La Neuveville (Modellmittel) und die Spots ohne
-   Messung (geschätzt aus dem Feld); ohne geprüftes Bild (ohneBild) zeigt die Karte jetzt nur Messwerte, also auch kein Modell.
+   Messung (geschätzt aus dem Feld); ohne geprüftes Muster (nurMessfeld, v61) kommt das Feld aus den Messwerten selbst,
+   die Spots ohne Messung bleiben dann ohne Wert.
    Im Regler: Vingelz und Ipsach aus Messung und Modell, La Neuveville aus dem Modell, Spots geschätzt, alle mit «~».
    Ein Signal ist orange hervorgehoben. */
 const KURZ = {fre:"Bullet", cdf:"Chaux-de-Fonds", brl:"La Brévine", vin:"Vingelz", ips:"Ipsach"};
@@ -539,7 +587,7 @@ function spotsGeschaetzt(ids){
     /* misst dort eine Seestation (gleiche id in LAKE_X) und ist der Wert frisch: Messung statt Schätzung */
     const m = SEE_X.has(sp.id) && !(ST.h>0) ? station(sp.id) : null;
     if(m) return {id:sp.id, name:sp.name, ll:sp.ll, w:m, sig:"", voll:`${sp.voll||sp.name}: Seestation, gemessen`, spot:true};
-    let w = null; if(ANCH.length){ const [u,v] = fieldAt(...km(sp.ll)), kn = Math.hypot(u,v); w = {kn, dir:(Math.atan2(-u,-v)*180/Math.PI+360)%360}; }
+    let w = null; if(ANCH.length && !nurMessfeld()){ const [u,v] = fieldAt(...km(sp.ll)), kn = Math.hypot(u,v); w = {kn, dir:(Math.atan2(-u,-v)*180/Math.PI+360)%360}; }
     return {id:sp.id, name:sp.name, ll:sp.ll, w, sig:"", voll:`${sp.voll||sp.name}: Spot ohne Messung, geschätzt aus dem Windbild`, modell:true, est:true, spot:true};
   });
 }
@@ -622,10 +670,10 @@ function seeAlt(){
 }
 /* Zeile unten links: Stand der Messung, was die Karte zeigt, Zeichen «~» (v58 statt «Schematisch · Tippen …» und der orangen Ecke) */
 function stand(sp){
-  if(ST.h>0) return "Prognose";
+  if(ST.h>0) return nurMessfeld() && ANCH.length ? "Prognose · Feld aus den Werten an den Spots" : "Prognose";
   const t = hauptSpots().filter(s=>s.t).map(s=>+s.t), teile = [];   /* auch gezoomt und in der Region, wo sie nicht im Bild sind */
   if(t.length) teile.push(`Stand ${C.hhmm(new Date(Math.max(...t)))}`);
-  if(ohneBild()) teile.push("nur Messwerte");
+  if(nurMessfeld()) teile.push(ANCH.length ? "Feld aus Messungen" : "keine Messung");
   else if(BILD.lage && varOf().status==="s") teile.push("Muster geschätzt");
   if(sp.some(s=>s.modell && s.lx!=null)) teile.push("~ nicht gemessen");
   const alt = seeAlt(); if(alt) teile.push(`weitere Seestationen bis ${alt}`);
@@ -650,15 +698,16 @@ function badges(){
 const kaum = () => { const v = ["vin","ips"].map(id=>BILD.ref[id]).filter(Boolean); return v.length>0 && v.every(z=>z.kn<3); };
 /* Name der Lage joran (v51, v54, Simon 11.12.): «Joran» nur mit Regel E (h.nc.eOk), wie überall in der App seit v53. Sonst
    nach der Quelle: vom Chasseral (Messung oder Prognose) «Nordwest auf dem Kamm», sonst «Nordwest». Die Lage bleibt joran;
-   seit v55 zeigt die Karte ohne «Joran» nur Messwerte (ohneBild). Am 11.12. stand Chasseral-Nordwest ab 01 Uhr, am See kam
+   seit v55 zeigt die Karte ohne «Joran» kein Muster (ohneBild), seit v61 ein Feld aus den Messwerten. Am 11.12. stand
+   Chasseral-Nordwest ab 01 Uhr, am See kam
    Südwest (eval/ITERATIONEN.md, v50). */
 const regelE = h => !!(h && h.nc && h.nc.eOk);
 const joranName = h => regelE(h) ? "Joran" : (h && h.quelle || "").includes("Chasseral") ? "Nordwest auf dem Kamm" : "Nordwest";
 const lageName = h => h.lage==="joran" ? joranName(h) : (DATA.lagen.find(l=>l.id===h.lage)||{}).name || "";
 /* Bild der Lage joran nur mit Regel E (v55, Simon 11.12.): Feld und Varianten sind nicht gegen den See geprüft (Abend-Joran
    0 Messtage, Front-Joran 1), und auf Nordwest am Chasseral ohne Regel E folgte am See meist West oder kein Wind (v50).
-   Heisst die Lage nicht «Joran», zeigt die Karte darum nur Messwerte (im Regler die Modellwerte an den Spots), kein Feld;
-   Spots ohne Messung bleiben ohne Wert. Die Wahl der Lage im Hintergrund bleibt joran (Regler, Quote, Zeitfenster). */
+   Heisst die Lage nicht «Joran», zeichnet die Karte darum kein Muster, sondern seit v61 ein Feld nur aus den Messwerten
+   (im Regler aus den Werten an den Spots, messAnker); Spots ohne Messung bleiben ohne Wert. Die Wahl der Lage im Hintergrund bleibt joran (Regler, Quote, Zeitfenster). */
 const ohneBild = () => BILD.lage==="joran" && BILD.name!=="Joran";
 function head(){
   const h = HEUTE, hl0 = h.lage ? DATA.lagen.find(l=>l.id===h.lage) : null, hl = hl0 && {id:hl0.id, name:lageName(h)};
@@ -672,15 +721,18 @@ function head(){
     + (hl && h.fenster ? ` · ${h.fenster.wort}: <b>${esc(h.fenster.name)}</b> <span class="dim">(Prognose)</span>` : "");
   const ueber = h.ueber ? ` · darüber ${esc(h.ueber.name)} (Chasseral ${h.ueber.kn} kn)` : "";
   el.querySelector(".wbtoday").innerHTML = ST.h>0
-    ? `${esc(zeit(BILD.T))}: ${BILD.lage ? `<b>${esc(BILD.name)}</b>` : kaum() ? "kaum Wind" : "keine Lage erkennbar"} <span class="dim">· ${BILD.aus==="messung" ? "Messung fortgeschrieben" : BILD.aus==="wechsel" ? "Prognose sagt Wechsel" : "Prognose"}${BILD.lage && BILD.quote!=null ? `, stimmt ~${BILD.quote} %` : ""}${ohneBild() ? ", kein geprüftes Bild" : ""}</span>`
-    : hl ? `${wann}: ${lname} <span class="dim">${ueber ? ueber.slice(3)+" · " : "· "}${wie}${h.unsicher ? ", Chasseral fehlt" : ""}${ohneBild() ? ", kein geprüftes Bild" : ""}</span>`
+    ? `${esc(zeit(BILD.T))}: ${BILD.lage ? `<b>${esc(BILD.name)}</b>` : kaum() ? "kaum Wind" : "keine Lage erkennbar"} <span class="dim">· ${BILD.aus==="messung" ? "Messung fortgeschrieben" : BILD.aus==="wechsel" ? "Prognose sagt Wechsel" : "Prognose"}${BILD.lage && BILD.quote!=null ? `, stimmt ~${BILD.quote} %` : ""}${ohneBild() ? ", kein geprüftes Muster" : ""}</span>`
+    : hl ? `${wann}: ${lname} <span class="dim">${ueber ? ueber.slice(3)+" · " : "· "}${wie}${h.unsicher ? ", Chasseral fehlt" : ""}${ohneBild() ? ", kein geprüftes Muster" : ""}</span>`
     : `<span class="dim">${esc(h.grund)}${h.unsicher ? " Chasseral misst nicht." : ""}</span>`;
   const rg = el.querySelector(".wbtime input"); if(rg){ if(+rg.value!==ST.h) rg.value = ST.h; rg.setAttribute("aria-valuetext", ST.h>0 ? zeit(BILD.T)+", Prognose" : "jetzt"); }
   el.querySelector(".wbtoday").dataset.quelle = h.quelle || "";
   const l = lageOf(), V = varOf();
   el.querySelectorAll(".wbviews button").forEach(b3=>b3.setAttribute("aria-pressed", b3.dataset.v===ST.view));
-  mapEl.setAttribute("aria-label", !BILD.lage ? `Karte ${VIEWS[ST.view].name}: keine Lage erkannt, nur der Wind an den Stationen.`
-    : ohneBild() ? `Karte ${VIEWS[ST.view].name}: ${BILD.name}, kein geprüftes Bild, nur ${ST.h>0 ? "die Modellwerte an den Spots" : "der Wind an den Stationen"}. Auf Nordwest ohne die Joran-Regel in Cressier kam am See bisher meist West oder kein Wind.` : `Karte ${VIEWS[ST.view].name}: ${BILD.art==="typisch" ? "typischer" : BILD.art==="modell" ? "vorhergesagter" : "an der Messung ausgerichteter"} Wind bei ${BILD.name||l.name}${l.vars.length>1 && !ST.h ? ", "+V.label : ""}${V.status==="s" ? ", geschätzt" : ""}. ${["ips","vin"].map(id=>{ const n = BILD.ref[id], t = typ(id), nm = id==="ips" ? "Ipsach " : "Vingelz ";
+  /* head() läuft vor setAnchors(): ob das Feld ohne Muster Werte hat, direkt aus messAnker() */
+  const ausWerten = nurMessfeld() && !messAnker().length ? "keine Werte, kein Feld"
+    : (ST.h>0 ? "Feld aus den Werten an den Spots (Vingelz und Ipsach aus Messung und Modell, La Neuveville aus dem Modell)" : "Feld aus den Messungen der Stationen am See und im Mittelland") + ", dazwischen geschätzt";
+  mapEl.setAttribute("aria-label", !BILD.lage ? `Karte ${VIEWS[ST.view].name}: keine Lage erkannt, ${ausWerten}.`
+    : ohneBild() ? `Karte ${VIEWS[ST.view].name}: ${BILD.name}, kein geprüftes Muster, ${ausWerten}. Auf Nordwest ohne die Joran-Regel in Cressier kam am See bisher meist West oder kein Wind.` : `Karte ${VIEWS[ST.view].name}: ${BILD.art==="typisch" ? "typischer" : BILD.art==="modell" ? "vorhergesagter" : "an der Messung ausgerichteter"} Wind bei ${BILD.name||l.name}${l.vars.length>1 && !ST.h ? ", "+V.label : ""}${V.status==="s" ? ", geschätzt" : ""}. ${["ips","vin"].map(id=>{ const n = BILD.ref[id], t = typ(id), nm = id==="ips" ? "Ipsach " : "Vingelz ";
     if(BILD.art!=="typisch") return nm+(n ? (BILD.art==="modell" ? "Modell " : "gemessen ")+r0(n.kn)+" kn "+card(n.dir) : "ohne Wert");
     return nm+(t ? (t.m ? "" : "geschätzt ")+r0(t.kn)+" kn "+card(t.dir) : "ohne Wert"); }).join(", ")}.`);
   el.querySelector(".wbthr").style.left = `calc(${Math.min(S.T, KN_MAX)/KN_MAX*100}% - 1px)`;
@@ -708,7 +760,7 @@ function build(){
     const r = mapEl.getBoundingClientRect(), px = e.clientX-r.left, py = e.clientY-r.top, [u,v] = fieldAt(...toKm(px,py)), s = Math.hypot(u,v);
     const st = statPos().map(q=>Object.assign({d:Math.hypot(q.x-px, q.y-py)}, q)).sort((a,b)=>a.d-b.d)[0];
     tip.textContent = st && st.d<26 ? `${st.voll}: ${st.w ? r0(st.w.kn)+" kn "+card(st.w.dir) : "keine Messung"}${st.sig==="on" ? " · Signal" : st.sig==="near" ? " · ungeprüftes Signal" : ""}`
-      : !ANCH.length ? (ohneBild() ? "kein geprüftes Bild, nur Messwerte" : "keine Lage erkannt") : s<1 ? "unter 1 kn" : `≈ ${Math.round(s)} kn aus ${card((Math.atan2(-u,-v)*180/Math.PI+360)%360)}${ansicht()==="region" && !inSee(px, py) ? " · geschätzt" : ""}`;
+      : !ANCH.length ? "keine Werte" : s<1 ? "unter 1 kn" : `≈ ${Math.round(s)} kn aus ${card((Math.atan2(-u,-v)*180/Math.PI+360)%360)}${nurMessfeld() ? " · zwischen den Werten geschätzt" : ansicht()==="region" && !inSee(px, py) ? " · geschätzt" : ""}`;
     tip.style.left = Math.max(60, Math.min(W-60, px))+"px"; tip.style.top = Math.max(34, py)+"px"; tip.style.display = "block";
     clearTimeout(tt); tt = setTimeout(()=>{ tip.style.display = "none"; }, 2600);
   });
@@ -817,13 +869,13 @@ function update(){
   }
   head();
   const refKey = Object.entries(Object.assign({}, regionRef(), BILD.ref)).map(([k,v])=>k+Math.round(v.kn)+"/"+Math.round(v.dir/5)).join(",");
-  const key = [BILD.art, BILD.lage, ST.type, varOf().key, ST.view, ST.h, refKey, isDark(), reduce(), Math.round(mapEl.getBoundingClientRect().width)].join("|");
+  const key = [BILD.art, BILD.lage, BILD.name, ST.type, varOf().key, ST.view, ST.h, refKey, isDark(), reduce(), Math.round(mapEl.getBoundingClientRect().width)].join("|");   /* name: kippt Regel E, wechselt Muster ↔ Feld aus Werten */
   const zk = Z ? [Z.s.toFixed(3), Z.cx.toFixed(3), Z.cy.toFixed(3)].join("/") : "";
   const rs = el.querySelector(".wbreset"); if(rs) rs.hidden = !Z;
   mapEl.classList.toggle("zoomed", !!Z);
   if(key+"|"+zk!==drawn){ drawn = key+"|"+zk; requestAnimationFrame(()=>{ try{ fit(); setAnchors(); drawBase(); seed(); badges(); if(!G) zeige(); play(); }catch(e){ drawn = ""; } }); }
   else badges();
 }
-return {update, vorwahl, mischLage, mischKn, quote, ausrichten};
+return {update, vorwahl, mischLage, mischKn, quote, ausrichten, feld:()=>ANCH.length, feldKn:ll=>ANCH.length ? Math.hypot(...fieldAt(...km(ll))) : null};
 })();
 function wbUpdate(){ try{ WB.update(); }catch(e){ const b = $("#wb"); if(b) b.innerHTML = `<div class="note">Windbild: ${esc(e.message)}</div>`; } }

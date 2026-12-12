@@ -5,6 +5,7 @@
      prog  nur Prognose der Zielstunde (Kammprognose ICON-CH2 und Modellmittel am See, Lauf des Tages, wie eval/lage-vorlauf.cjs)
      main  App auf origin/main: vorwahl() mit Fensterprognose (Abend 16–21, Restfenster wie heute()), Regler ohne Vorlauf
      neu   App im Arbeitsbaum: dasselbe mit der Reihenfolge und den Führungszeiten (FUEHRT) von jetzt
+     mainH Regler auf origin/main mit Vorlauf und gemessener Lage wie neu (Vergleich der Regel allein, seit v60)
      seeF  nur zur Wahl von FUEHRT.see: Lage nur vom See F Stunden fortgeschrieben, danach Prognose
    +0 h = Lage, die die Karte jetzt zeigt. Soll: Lage, die die App aus der Messung zur Zielstunde wählen würde (vorwahl() mit
    Stundenmittel Chasseral, Vingelz und Ipsach), sonst «schwach». Gruppen nach der Messung zu t0: kamm (Chasseral ab
@@ -21,7 +22,7 @@ const ROOT = path.join(__dirname, ".."), C = require(path.join(ROOT, "core.js"))
 const DATA = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "windbild.json"), "utf8"));
 const split = JSON.parse(fs.readFileSync(path.join(__dirname, "split.json"), "utf8"));
 const lade = src => { const i0 = src.indexOf("/* ---------- Lage von heute ---------- */"), i1 = src.indexOf("function heute(){");
-  return new Function("dirOf", "DATA", src.slice(i0, i1)+"; return {vorwahl, mittel, mischLage};")(C.dirOf, DATA); };
+  return new Function("dirOf", "DATA", src.slice(i0, i1)+"; return {vorwahl, mittel, mischLage, nimmtUeber:typeof nimmtUeber==='function' ? nimmtUeber : null, FUEHRT};")(C.dirOf, DATA); };
 const NEU = lade(fs.readFileSync(path.join(ROOT, "app", "windbild.js"), "utf8"));
 const MAIN = lade(cp.execFileSync("git", ["show", "origin/main:app/windbild.js"], {cwd:ROOT, encoding:"utf8"}));
 const V = (A, x) => A.vorwahl(x, DATA.lagen, DATA.regeln), mittel = NEU.mittel;
@@ -76,8 +77,10 @@ for(let t0 = Date.parse("2026-10-16T00:00:00Z")-2*H; C.dayOfDate(new Date(t0))<=
   LEADS.forEach(h=>{ const kz = keyOf(new Date(t0+h*H)), hz = +kz.slice(11,13); if(hz<8 || hz>=22 || kz.slice(0,10)>BIS) return;
     const s = soll(kz), p = prog(kz); if(s===undefined || !p) return;
     const hit = x => x ? ws(x)===ws(s) : s==="schwach";
-    const res = {prog:hit(p.lage), main:hit(h===0 ? vM.lage : MAIN.mischLage(jM, p0, p).lage), neu:hit(h===0 ? vN.lage : NEU.mischLage(jN, p0, p, h).lage)};
-    FS.forEach(F=>{ res["see"+F] = hit(h===0 ? (mess.lage || p.lage) : mess.lage && !mess.kamm && h<=F ? mess.lage : NEU.mischLage(jN && jN.kamm ? jN : null, p0, p, h).lage); });
+    /* v60: hat die Prognose eine gemessene Lage vom Chasseral schon vor h abgelöst, gilt sie weiter (ein Wechsel, kein Zurück) */
+    const schon = j => { if(!NEU.nimmtUeber || !j || !j.kamm) return false; for(let x=NEU.FUEHRT.kamm+1; x<h; x++){ const q = prog(keyOf(new Date(t0+x*H))); if(q && NEU.nimmtUeber(j, q, x)) return true; } return false; };
+    const res = {prog:hit(p.lage), main:hit(h===0 ? vM.lage : MAIN.mischLage(jM, p0, p).lage), mainH:hit(h===0 ? vM.lage : MAIN.mischLage(jN, p0, p, h).lage), neu:hit(h===0 ? vN.lage : NEU.mischLage(jN, p0, p, h, schon(jN)).lage)};
+    FS.forEach(F=>{ res["see"+F] = hit(h===0 ? (mess.lage || p.lage) : mess.lage && !mess.kamm && h<=F ? mess.lage : NEU.mischLage(jN && jN.kamm ? jN : null, p0, p, h, schon(jN && jN.kamm ? jN : null)).lage); });
     zs.forEach(z=>Object.entries(res).forEach(([m, ok])=>{ add(z, g, m, h, ok, day); add(z, "alle", m, h, ok, day); })); }); }
 const pct = Q => Q ? String(Math.round(100*Q.hit/Q.n)).padStart(4)+"%" : "    –";
 const boot = (Qa, Qb) => { if(!Qa || !Qb) return "–"; const days = Object.keys(Qa.d); if(days.length<2) return "–"; const r = []; let seed = 7; const rnd = () => (seed = (seed*16807)%2147483647)/2147483647;
@@ -87,7 +90,8 @@ ZEIT.forEach(([z, a, b])=>{ if(!R[z]) return; console.log(`\n=== ${z} ${a}–${b
   ["alle","kamm","see","ohne"].forEach(g=>{ const Rg = R[z][g]; if(!Rg) return;
     console.log(`  ${g}${g!=="alle" && TAGE[z][g] ? ` (${TAGE[z][g].size} Tage)` : ""}`.padEnd(30) + LEADS.map(h=>("+"+h+"h").padStart(5)).join("") + "  n(+1h)");
     Object.keys(Rg).filter(m=>g==="see" || !/^see/.test(m)).forEach(m=>console.log("    "+m.padEnd(26)+LEADS.map(h=>pct(Rg[m][h])).join("")+"  "+(Rg[m][1] ? Rg[m][1].n : 0)));
-    console.log("    neu−prog, 95 % über Tage: "+[0,1,2,3,6].map(h=>`+${h}h ${boot(Rg.neu[h], Rg.prog[h])}`).join("  ")); }); });
+    console.log("    neu−prog, 95 % über Tage: "+[0,1,2,3,6].map(h=>`+${h}h ${boot(Rg.neu[h], Rg.prog[h])}`).join("  "));
+    if(Rg.mainH) console.log("    neu−mainH, 95 % über Tage: "+[3,4,6,9,12].map(h=>`+${h}h ${boot(Rg.neu[h], Rg.mainH[h])}`).join("  ")); }); });
 console.log("\n=== Abendlage neben der Lage vom See (v36). Paare (Stunde mit Lage vom See, Fensterstunde 16–21), Soll: Lage aus der Messung");
 console.log("    Zeitraum      Teil              Paare  Std.  Tage   See  Abend  Soll schwach  Abend−See, 95 % über Tage");
 ZEIT.forEach(([z])=>{ if(!AB[z]) return; ["alle","abweichend","gleich","ohne Abendlage"].forEach(teil=>{ const a = AB[z][teil+"|see"], b = AB[z][teil+"|abend"], c = AB[z][teil+"|schwach"]; if(!a) return;
