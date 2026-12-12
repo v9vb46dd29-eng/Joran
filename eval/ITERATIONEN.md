@@ -1690,13 +1690,13 @@ Kopplung H3 (Temperaturabnahme Cressier → Chasseral).
 - Front: Der Gewinn ist grösstenteils Tageszeit (K0 ∧ T2 gegen K0 ∧ Uhr nur +0.04 [+0.03, +0.05]).
 - H3 (Kopplung) leistet beim Abend-Joran dasselbe wie T2 (Differenz +0.00 [−0.01, +0.02]), aber erst ab 8 K je km
   (Rand des Rasters; die inaktive Regel H3 steht auf 4 K je km und bringt dort nur +0.04 statt +0.14, angepasst gemessen).
-  Front: K0 ∧ H3 +0.05 [−0.00, +0.10], nicht gesichert.
+  Front: K0 ∧ H3 +0.05 [−0.01, +0.10], nicht gesichert.
 
 **Deutung:** Druck allein kündigt den Joran in Cressier nicht an, weder über Neuchâtel noch über das Gefälle Jura–See; als
 Ergänzung zu Nordwest auf dem Kamm (K0 ∨ D2) hilft er beim Abend-Joran knapp.
 Temperatursturz kommt zu spät oder zu oft. Was trägt, ist die Schichtung: Nordwest auf dem Kamm kommt nur dann in Cressier
-an, wenn die Luft bis über den Kamm durchmischt ist (Jura deutlich kälter als der See). Das bestätigt das Lagebild vom
-10.11. («Kopplung entscheidet», H3) jetzt über sechs Jahre und 119 Abend-Joran-Tage. Der Gewinn kommt aus weniger
+an, wenn die Luft bis über den Kamm durchmischt ist (Jura deutlich kälter als der See). Das passt zum Lagebild vom 10.11.
+(«Kopplung entscheidet», H3; dort West am See), hier für Joran in Cressier über sechs Jahre und 119 Abend-Joran-Tage. Der Gewinn kommt aus weniger
 Fehlalarmen, nicht aus mehr Vorlauf.
 
 **Grenzen:** Wahrheit ist Joran in Cressier, nicht foilbarer Wind am See. Modellprognosen lassen sich über diese Jahre nicht
@@ -1705,7 +1705,7 @@ werden verschiedene Schwellen gewählt, den Typ kennt man vorher aber nicht (ein
 Joran-Tage, angepasst: Recall 76 → 74 %, FPR 37 → 22 %, Reviewer). Schwellen am Rand des Rasters: T2 4 K beim
 Front-Joran ist ein echtes Optimum (T2 2/3/4/5: PSS 0.39/0.40/0.43/0.41, Reviewer), H3 8 K je km liegt auf einem Plateau
 mit 9 K je km (0.56/0.57, bei 10 nur 0.35). 24 Prüfungen (12 Kandidaten × 2 Typen): Ein knapper Kandidat wie K0 ∨ D2
-kann Zufall sein. La Chaux-de-Fonds liegt in einem Hochtal mit Kaltluftseen in der Nacht; tagsüber unauffällig.
+kann Zufall sein.
 
 **Holdout 2026** (`node eval/joran-druck.cjs --holdout`, einmal gelesen nach dem Review, Schwellen aus 2020–2025,
 Protokoll `eval/HOLDOUT.txt`):
@@ -1799,4 +1799,9 @@ Fehler. Hinweise und was daraus wurde:
 - Veraltete Texte («monatlich», Fehlermeldung nur mit 92 Tagen): angepasst.
 - Jede weitere Variante erhöht die Chance, dass eine zufällig besteht; R2 (20 % gesichert) ist streng. Zur Kenntnis.
 
-Die Änderungen nach der zweiten Runde hat der Reviewer in einer kurzen dritten Prüfung gesehen (unten).
+**Dritte Prüfung (365ad80..7b6b553): ANNEHMEN**, keine blockierenden Defekte. Geprüft: «Stationen» statt einer Zahl
+nur bei Satz k3 (K1/K1b unberührt), Warnung und Exit 1 bei gesperrtem Abruf (Archiv unverändert), beide Zeitpläne und
+`!cancelled()` im Workflow, Holdout-Zahlen im Log Wert für Wert gegen `eval/HOLDOUT.txt` (ein einziger Lauf, nach den
+Korrekturen). Danach nur drei Textkorrekturen in diesem Eintrag (ein Intervall um eine Stelle, «passt zu» statt
+«bestätigt», ein nicht gemessener Satz gestrichen). Offen und vertretbar: Die Messung rechnet bei fehlender Schichtung mit
+dem Ersatzwert, die App zeigt dann keine Zahl; heute ist die Schichtung in allen 2672 Fällen gemessen.
