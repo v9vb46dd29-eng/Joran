@@ -6,18 +6,24 @@
    Zwei Läufe: Lauf des Tages und Lauf vom Vortag. Zeitraum: so weit das Archiv reicht (92 Tage).
    Die Bedingung der App: Kamm-NW ab JORAN_X.crest kn und (Druckanstieg Jura–See oder Besançon − Neuchâtel ab JORAN_X.bn hPa).
    Aufruf: node eval/joran-prognose.cjs [--offline]   (zuerst node eval/regel-e.cjs, legt eval/cache/regel-e.json an)
-   Speichert die Archivprognosen in eval/data/joran_prognose.json und hängt bei jedem Aufruf die neuen Läufe an. */
+           node eval/joran-prognose.cjs --nur-holen [--datei PFAD]   (nur Läufe holen und anhängen, keine Auswertung)
+   Speichert die Archivprognosen in eval/data/joran_prognose.json und hängt bei jedem Aufruf die neuen Läufe an.
+   --nur-holen läuft monatlich in der GitHub Action joran-archiv.yml (Simon, 12.12.2026): Die API hält nur 92 Tage, und die
+   Cloud-Umgebung von Claude erreicht sie nicht. Ohne diesen Lauf entsteht eine Lücke, sobald ein Abruf länger als 92 Tage
+   zurückliegt. */
 "use strict";
 const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, ".."), C = require(path.join(ROOT, "core.js")), Z = require("./zeitversatz.cjs");
-const FILE = path.join(__dirname, "data", "joran_prognose.json"), SUF = ["", "_previous_day1"];
+const arg = k => { const i = process.argv.indexOf(k); return i>0 ? process.argv[i+1] : null; };
+const FILE = arg("--datei") || path.join(__dirname, "data", "joran_prognose.json"), SUF = ["", "_previous_day1"];
 async function hole(){
   const P = [C.JURA, C.CREST, C.SPOTS[2], C.BES, C.NEUP];
   const v = SUF.flatMap(s=>["pressure_msl"+s, "wind_speed_10m"+s, "wind_direction_10m"+s]).join(",");
   const u = "https://previous-runs-api.open-meteo.com/v1/forecast" + `?latitude=${P.map(p=>p.lat).join(",")}&longitude=${P.map(p=>p.lon).join(",")}`
     + `&hourly=${v}&models=meteoswiss_icon_ch2&wind_speed_unit=kn&timezone=Europe%2FZurich&past_days=92&forecast_days=1`;
   const r = await fetch(u); if(!r.ok) throw new Error(r.status+" "+await r.text());
-  const neu = (await r.json()).map(x=>Z.hourly(x));   /* Zeit in echter Ortszeit (eval/zeitversatz.cjs) */
+  const roh = await r.json(); if(!Array.isArray(roh) || roh.length!==P.length) throw new Error("Antwort mit "+(Array.isArray(roh) ? roh.length : 0)+" statt "+P.length+" Punkten");
+  const neu = roh.map(x=>Z.hourly(x));   /* Zeit in echter Ortszeit (eval/zeitversatz.cjs) */
   /* an die abgelegten Läufe anhängen: Das Archiv der API reicht nur 92 Tage zurück, die Datei wächst mit jedem Aufruf */
   const altD = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : null;
   if(altD) Z.umrechnen("joran_prognose.json", altD);   /* ältere Ablage ohne Umrechnung zuerst in Ortszeit */
@@ -30,6 +36,12 @@ async function hole(){
   fs.writeFileSync(FILE, JSON.stringify(D)); return D;
 }
 (async()=>{
+  if(process.argv.includes("--nur-holen")){
+    const vor = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")).punkte[0].time : [];
+    const D = await hole(), t = D.punkte[0].time;
+    console.log(`joran_prognose.json: ${t[0]} bis ${t[t.length-1]}, ${t.length} Stunden (vorher ${vor.length}, neu ${t.length-vor.length})`);
+    return;
+  }
   const D = fs.existsSync(FILE) && process.argv.includes("--offline") ? JSON.parse(fs.readFileSync(FILE, "utf8")) : await hole();
   const RE = JSON.parse(fs.readFileSync(path.join(__dirname, "cache", "regel-e.json"), "utf8"));
   const [jj, cr, lk, be, ne] = D.punkte, St = C.clone(C.DEF);

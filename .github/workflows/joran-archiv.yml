@@ -1,0 +1,41 @@
+name: Joran Archiv Joran-Zeichen
+
+# Monatlich: archivierte Läufe von ICON-CH2 mit den Joran-Zeichen (Druck Jurahochfläche − See, Besançon − Neuchâtel, Wind auf
+# dem Chasseral) holen und an eval/data/joran_prognose.json anhängen (eval/joran-prognose.cjs --nur-holen). Die Previous Runs
+# API hält nur 92 Tage; ohne diesen Lauf entsteht eine Lücke. Die Cloud-Umgebung von Claude erreicht die API nicht, GitHub
+# schon. Simon, 12.12.2026: «setze um wie vorgeschlagen» (Archiv sichern, damit die Joran-Zeichen im Sommer 2027 messbar sind).
+# Die Datei liegt in main (eval/data/), nicht im Branch «live»: Die Push-Action baut «live» alle 10 Minuten aus einer festen
+# Liste neu (archive, lake.json, laeufe, lernen) und würde einen weiteren Ordner dort verlieren.
+on:
+  schedule:
+    - cron: "17 2 1 * *"   # am 1. jedes Monats, 02:17 UTC, vor dem Lernlauf (03:41 UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: joran-archiv
+  cancel-in-progress: false
+
+jobs:
+  archiv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+      - name: Läufe holen und anhängen
+        run: node eval/joran-prognose.cjs --nur-holen
+      - name: Archiv sichern
+        # Wie der Push-Zustand (joran-push.yml): ein Commit in main, bei Konflikt neu holen und erneut versuchen.
+        run: |
+          if [ -z "$(git status --porcelain eval/data/joran_prognose.json)" ]; then echo "Nichts Neues."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add eval/data/joran_prognose.json
+          git commit -m "Joran: Archiv Joran-Zeichen (ICON-CH2)"
+          for w in 5 15 30 0; do git pull -q --rebase && git push -q && exit 0; sleep $w; done
+          echo "::error::Archiv nicht gesichert. Bis zum nächsten Lauf geht nichts verloren, solange er innert 92 Tagen kommt."; exit 1
