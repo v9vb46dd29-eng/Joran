@@ -91,6 +91,8 @@ also Ordnung und keine Mauer: Eine Datei kann auf Funktionen einer anderen zugre
 | Farben, Abstände | `app/app.css` |
 | Wann welcher Push kommt | `push/check.cjs` |
 | Modellläufe sichern (Branch `live`, `laeufe/`) für die Kurzfristmessung | `push/laeufe.cjs`, gemessen mit `eval/kurzfrist.cjs` |
+| Joran-Zeichen der Modelle sichern (ICON-CH2, `eval/data/joran_prognose.json` auf main) | `eval/joran-prognose.cjs --nur-holen` mit `.github/workflows/joran-archiv.yml` (monatlich) |
+| Kündigen Druck und Temperatur den Joran an? (SwissMetNet 2020–heute, Regel E als Wahrheit) | `eval/joran-druck.cjs`, Regeln im Kopf, Aufteilung `eval/split.json` (`joranDruck`) |
 | Lernende Kurzfristprognose: Merkmale, Lernen, Anzeige-Schalter | `core/kurzfrist.js`; Regeln und Varianten in `eval/kurzfrist.cjs` (Kopf), monatlicher Lernlauf `eval/lernlauf.cjs` mit `.github/workflows/joran-lernen.yml` (schreibt `live:lernen/kurzfrist.json`) |
 
 Ein neuer öffentlicher Name kommt ins `return` seines Silos und in die Liste der Fassade. Ein neues Silo bekommt eine

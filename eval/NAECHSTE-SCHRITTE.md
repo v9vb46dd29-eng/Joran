@@ -61,9 +61,12 @@ Anleitung, falls je System 10 Ereignistage vorliegen.
 11. `node eval/lage-vorlauf.cjs --schreiben`, danach nochmals `node eval/windbild.cjs --pruefen` (übernimmt die Quoten in
     `data/windbild.json`). Prüfen: Schlägt die Mischregel des Reglers weiterhin Messung und Prognose allein? Passt τ noch
     (13.11.2026: 2,5 h)? Erkennt «max(Mischung, Modell)» an Ipsach ab 12 kn mindestens so viele Stunden wie das Modell?
-12. `node eval/regel-e.cjs`, danach `node eval/joran-prognose.cjs`. Das zweite Skript hängt die Läufe von ICON-CH2 an
-    `eval/data/joran_prognose.json` an. Das Archiv der API reicht nur 92 Tage zurück: spätestens alle drei Monate laufen
-    lassen, sonst entsteht eine Lücke. Joran-Typ aus den Markierungen (`jt:` in `eval/truth.json`) mit `joranType` vergleichen.
+12. `node eval/regel-e.cjs`, danach `node eval/joran-prognose.cjs`. Das Anhängen der Läufe von ICON-CH2 an
+    `eval/data/joran_prognose.json` läuft seit 12.12.2026 monatlich in `.github/workflows/joran-archiv.yml` (am 1., 02:17
+    UTC, `--nur-holen`); das Archiv der API reicht nur 92 Tage zurück. Prüfen, ob der letzte Lauf grün war und die Datei
+    wächst (`git log eval/data/joran_prognose.json`). Joran-Typ aus den Markierungen (`jt:` in `eval/truth.json`) mit
+    `joranType` vergleichen. `eval/data/stunde_prognose.json` (`eval/windbild-stunde.cjs`) wird weiterhin von Hand und
+    ersetzend geholt: Ältere Läufe als 92 Tage gehen dort verloren.
 13. `node eval/lage-faktor.cjs` und `node eval/lage-faktor.cjs --fest` (vorher `eval/data/prognose_vortag.json` und
     `stunde_prognose.json` neu laden): Lage-Faktor (`core.LAGE`, inaktiv). Recall darf in keiner Zeile sinken, auch
     nicht bei den Einstellungen der Nutzer (Stand 14.11.: bei 13 kn, Fenster Tag, geht der 2.11. verloren). Ist Südost
@@ -158,5 +161,9 @@ Ziel von Simon: die Prognose kurzfristig schlagen, Kette Messung → Regeln → 
   trifft er an allen sieben Tagen auf 10 min genau.
 - In H4 bleibt die Grenze «durchmischt ab 4 K je km» (2 m bis 850 hPa) fest; je Block bestimmt wird nur der Faktor.
 - Die Vorlaufzeit ist an Tagen, an denen es schon vor dem Zeitfenster weht, wenig aussagekräftig.
+- Hinweis «In La Chaux-de-Fonds ist der Druck … als in Neuchâtel» (`app/live.js`, Joran-Zeichen, nur live) erscheint nie:
+  La Chaux-de-Fonds liefert keinen QFF (seit 2020 kein Wert), die Bedingung verlangt ihn. Mit QNH ginge es; `parseSMN`
+  liest QNH heute nicht. Eigene App-Änderung, erst wenn der Hinweis gebraucht wird (`eval/joran-druck.cjs`: der Druck
+  Jura gegen See kündigt den Joran allein nicht an).
 - Höhenwind-Archiv: ICON-CH2 liefert keine Druckflächen, Previous Runs auch nicht. Die Auswertung nutzt die jüngsten
   Läufe von ICON-EU und ist damit eher zu günstig.
