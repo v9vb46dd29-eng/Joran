@@ -124,7 +124,8 @@ function kfAktiv(lern, St){
 /* Wahrscheinlichkeit je Stunde für die nächsten 6 Stunden, wie in der Messung nachgespielt: Stand t0 = volle Stunde,
    Seemessung bis t0 mit Lieferverzug, Modelle mit ihrer jüngsten Prognose. models: wie fetchModel sie liefert
    ({modell: [{id, h:{ws, wd}, idx}]}, Zeit in Ortszeit), lk: Seemessung (mergeLake). Nur Zielstunden im Zeitfenster
-   [h0, h1). stations: wie fetchStations sie liefert ({abk: {rows}}), nur für den Satz k3 (Schichtung). Gibt null zurück,
+   [h0, h1). stations: wie fetchStations sie liefert ({abk: {rows}}), nur für den Satz k3 (Schichtung; fehlt sie, ist
+   stunden leer und fehlt "Stationen"). Gibt null zurück,
    wenn die Prognose nicht aktiv ist; fehlen Daten, ist stunden leer und fehlt nennt, was. */
 function kfJetzt(models, lk, St, lern, h0, h1, now, stations){
   const e = kfAktiv(lern, St); if(!e) return null;
@@ -139,6 +140,8 @@ function kfJetzt(models, lk, St, lern, h0, h1, now, stations){
   const lab = t => { const d = new Date(t); return dayOfDate(d)+"T"+String(localHour(d)).padStart(2,"0")+":00"; };
   const rowsOf = abk => stations && stations[abk] && !stations[abk].err ? stations[abk].rows : null;
   const sch = satz==="k3" ? kfSchicht({[KF.SCHICHT.unten]:rowsOf(KF.SCHICHT.unten), [KF.SCHICHT.oben]:rowsOf(KF.SCHICHT.oben)}, t0) : null;
+  /* Ohne gemessene Schichtung keine Zahl: Die Lernfälle sind gemessen, der Ersatzwert gilt nur für seltene Lücken dort (Review 12.12.2026) */
+  if(sch && (sch.lapse==null || sch.kamm==null)) return {t0, stunden:[], fehlt:"Stationen", variante:lern.aktiv, eintrag:e};
   const stunden = [];
   for(let L=1; L<=KF.VORLAUF; L++){
     const a = t0+(L-1)*3600e3, ha = localHour(new Date(a));

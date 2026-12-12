@@ -245,8 +245,11 @@ ok("Zu wenige Ereignistage → vorläufig", /VORLÄUFIG/.test(R.verdict));
   const stApp = {crm:{rows:[{t:new Date(t0-20*60000), temp:10, mean:3}]}, cha:{rows:[{t:new Date(t0-20*60000), temp:2, mean:24}]}};
   const k3a = C.kfJetzt(models, lk, Object.assign(C.merge(null), {T:12}), lern3, 9, 21, new Date(now), stApp);
   const k3b = C.kfJetzt(models, lk, Object.assign(C.merge(null), {T:12}), lern3, 9, 21, new Date(now));
-  ok("Kurzfrist K3: App übergibt die Stationen (Kammwind 24 kn hebt P), ohne Stationen Ersatzwert (P = 0.5)",
-    k3a && k3a.stunden.length===6 && Math.abs(k3a.stunden[0].p-1/(1+Math.exp(-2)))<1e-9 && Math.abs(k3b.stunden[0].p-0.5)<1e-9);
+  const k3c = C.kfJetzt(models, lk, Object.assign(C.merge(null), {T:12}), lern3, 9, 21, new Date(now+3600e3), stApp);   /* Werte älter als 60 min */
+  ok("Kurzfrist K3: App übergibt die Stationen (Kammwind 24 kn hebt P), ohne frische Stationen keine Zahl («Stationen»)",
+    k3a && k3a.stunden.length===6 && Math.abs(k3a.stunden[0].p-1/(1+Math.exp(-2)))<1e-9
+    && k3b && k3b.stunden.length===0 && k3b.fehlt==="Stationen" && k3c && k3c.fehlt==="Stationen"
+    && C.kfJetzt(models, lk, Object.assign(C.merge(null), {T:12}), lern, 9, 21, new Date(now)).stunden.length===6);
   const LL = require("./lernlauf.cjs"), neu = a => ({aktiv:a, grund:"g", T:{"12":{aktiv:!!a}, "14":{aktiv:false}}});
   ok("Lernlauf: Push nur, wenn sich ändert, was aktiv ist",
     LL.meldung({aktiv:null}, neu(null))===null && LL.meldung(null, neu(null))===null && /eingeschaltet/.test(LL.meldung({aktiv:null}, neu("K1")).titel)

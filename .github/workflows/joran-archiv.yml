@@ -11,7 +11,8 @@ name: Joran Archiv Joran-Zeichen und Stationen
 # damit über den Jahreswechsel höchstens eine Woche offen ist.
 on:
   schedule:
-    - cron: "17 2 * * 1"   # jeden Montag, 02:17 UTC
+    - cron: "17 2 * * 1"    # jeden Montag, 02:17 UTC
+    - cron: "17 22 31 12 *" # 31.12., 22:17 UTC: Stationen vor dem Sprung von «recent» und «now» ins neue Jahr
   workflow_dispatch:
 
 permissions:
@@ -33,6 +34,7 @@ jobs:
       - name: Stationen ergänzen
         run: node eval/stationen.cjs
       - name: Läufe holen und anhängen
+        if: ${{ !cancelled() }}   # auch, wenn die Stationen scheitern
         run: node eval/joran-prognose.cjs --nur-holen
       - name: Archiv sichern
         if: ${{ !cancelled() }}   # Stationen auch sichern, wenn die Läufe scheitern (der Lauf bleibt rot)
@@ -44,4 +46,4 @@ jobs:
           git add eval/data/joran_prognose.json eval/data/stationen
           git commit -m "Joran: Archiv Joran-Zeichen (ICON-CH2) und Stationen"
           for w in 5 15 30 0; do git pull -q --rebase && git push -q && exit 0; sleep $w; done
-          echo "::error::Archiv nicht gesichert. Bis zum nächsten Lauf geht nichts verloren, solange er innert 92 Tagen kommt."; exit 1
+          echo "::error::Archiv nicht gesichert. Läufe: nichts verloren, solange der nächste Lauf innert 92 Tagen kommt. Stationen: «recent» reicht nur bis zum 1. Januar zurück."; exit 1

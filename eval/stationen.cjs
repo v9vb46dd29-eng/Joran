@@ -7,7 +7,9 @@
    node eval/stationen.cjs            holt «recent» und «now», ergänzt die Monatsdateien (vorhandene Werte bleiben)
    node eval/stationen.cjs --offline  nur prüfen, was im Archiv liegt
    Läuft wöchentlich in .github/workflows/joran-archiv.yml (sichert auf main) und vor jedem Lernlauf in
-   .github/workflows/joran-lernen.yml (dort nur lokal ergänzt). Scheitert der Abruf, bleibt das Archiv, wie es ist.
+   .github/workflows/joran-lernen.yml (dort nur lokal ergänzt). Scheitert ein Abruf, bleibt das Archiv, wie es ist (Warnung;
+   scheitern alle, Exit 1). «now» enthält nur den laufenden UTC-Tag, «recent» springt an Neujahr aufs neue Jahr: darum ein
+   zusätzlicher Lauf am 31.12. abends (joran-archiv.yml). Nach dem Merge schreibt nur noch der Bot eval/data/stationen/.
 
    Format je Datei: {"monat":"2026-10","stationen":{"crm":[[t, temp, mean, dir], …], "cha":[…]}}; t in Minuten seit
    1.1.1970 (UTC), mean in kn (gerundet auf 0.01), temp in °C. Auch von eval/kurzfrist.cjs gelesen (lade). */
@@ -41,16 +43,20 @@ function schreibe(S){
 if(require.main===module) (async()=>{
   const S = lade(), vorher = Object.fromEntries(ABK.map(a=>[a, S[a].length]));
   if(!process.argv.includes("--offline")){
+    let ok = 0, versuche = 0;
+    const warn = m => console.log(process.env.GITHUB_ACTIONS ? `::warning::${m}` : m);
     for(const a of ABK){
       const m = new Map(S[a].map(r=>[r.t, r])); let n = 0;
       for(const period of ["recent", "now"]){
-        try{ (await C.fetchStation(a, "t", period)).forEach(r=>{ const t = +r.t; if(!m.has(t)){ n++; } m.set(t, {t, temp:r.temp, mean:r.mean, dir:r.dir}); }); }
-        catch(e){ console.warn(`${a} ${period}: ${e.message||e} (Archiv bleibt)`); }
+        versuche++;
+        try{ (await C.fetchStation(a, "t", period)).forEach(r=>{ const t = +r.t; if(!m.has(t)){ n++; } m.set(t, {t, temp:r.temp, mean:r.mean, dir:r.dir}); }); ok++; }
+        catch(e){ warn(`Stationen ${a} ${period}: ${e.message||e} (Archiv bleibt)`); }
       }
       S[a] = [...m.values()].sort((x,y)=>x.t-y.t);
     }
     const g = schreibe(S);
     console.log(g.length ? `geschrieben: ${g.join(", ")}` : "keine Änderung");
+    if(!ok){ warn(`Stationen: alle ${versuche} Abrufe gescheitert`); process.exitCode = 1; }
   }
   const ab = Date.parse(AB+"T00:00:00Z");
   ABK.forEach(a=>{ const R = S[a].filter(r=>r.t>=ab); if(!R.length){ console.log(`${a}: keine Werte`); return; }

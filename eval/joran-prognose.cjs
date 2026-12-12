@@ -8,7 +8,7 @@
    Aufruf: node eval/joran-prognose.cjs [--offline]   (zuerst node eval/regel-e.cjs, legt eval/cache/regel-e.json an)
            node eval/joran-prognose.cjs --nur-holen [--datei PFAD]   (nur Läufe holen und anhängen, keine Auswertung)
    Speichert die Archivprognosen in eval/data/joran_prognose.json und hängt bei jedem Aufruf die neuen Läufe an.
-   --nur-holen läuft monatlich in der GitHub Action joran-archiv.yml (Simon, 12.12.2026): Die API hält nur 92 Tage, und die
+   --nur-holen läuft wöchentlich in der GitHub Action joran-archiv.yml (Simon, 12.12.2026): Die API hält nur 92 Tage, und die
    Cloud-Umgebung von Claude erreicht sie nicht. Ohne diesen Lauf entsteht eine Lücke, sobald ein Abruf länger als 92 Tage
    zurückliegt. */
 "use strict";

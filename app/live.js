@@ -126,7 +126,7 @@ function kfLine(h0, h1){
   if(k.stunden.length) return "Lernende Prognose: " + k.stunden.map(x=>`${x.hour} Uhr ${Math.round(100*x.p)} %`).join(" · ");
   /* Eingeschaltet, aber nichts zu rechnen: still nur, wenn in den nächsten 6 Stunden keine Stunde im Zeitfenster liegt */
   const hr = localHourNow(); if(hr>=h1 || hr+C.KF.VORLAUF-1<h0) return "";
-  return `Lernende Prognose: gerade nicht berechenbar (${k.fehlt==="Seemessung" ? "Seemessung unvollständig" : "nicht alle vier Modelle geladen"})`;
+  return `Lernende Prognose: gerade nicht berechenbar (${k.fehlt==="Seemessung" ? "Seemessung unvollständig" : k.fehlt==="Stationen" ? "Cressier oder Chasseral ohne frischen Wert" : "nicht alle vier Modelle geladen"})`;
 }
 const pctTxt = v => v==null ? "–" : Math.round(100*v)+" %";
 function kfHTML(){
