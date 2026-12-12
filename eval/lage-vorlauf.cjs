@@ -9,8 +9,10 @@
       Lagen nur aus der Seemessung misst eval/kette.cjs.
    2b. Regler v60 (mischLage mit «schon»: ein Wechsel, kein Zurück), wie die App ihn zeigt: Lauf, den die App um t0 hat (Ziel am
       selben Tag Lauf des Tages, sonst Lauf vom Vortag), Soll mit «schwach» (Chasseral unter kammMin; keine Lage ist dann
-      richtig). Trefferquote je Zweig: m = Regler zeigt die Messung, p = Prognose hat abgelöst. --schreiben legt sie als
-      «regler» ab; der Regler zeigt sie als «stimmt ~ %».
+      richtig). Trefferquote je Zweig: m = Regler zeigt die Messung, p = Prognose hat abgelöst (nur Stunden, in denen sie eine
+      Lage nennt; ohne Lage zeigt der Regler keine Quote). --schreiben legt sie als «regler» ab, über den Vorlauf monoton
+      fallend geglättet (v61, Review: pav, gewichtet mit n; die Rohwerte stiegen und fielen mit kleinen Fallzahlen, z. B.
+      p 51/56/71/62); der Regler zeigt sie als «stimmt ~ %». Ebenso «prog» (Prognose ohne gemessene Lage).
    3. Stärke an Ipsach und Vingelz: Seemessung jetzt fortgeschrieben gegen Modellmittel, und die Mischung
       w·Messung + (1−w)·Modell mit w = exp(−h/τ). τ wird auf den Entwicklungstagen bestimmt.
    Ziele: 8–22 Uhr. Soll der Lage: Sektor auf dem Chasseral ab regeln.kammMin kn (wie data/windbild.json).
@@ -103,7 +105,7 @@ const pct = (a, n) => n ? Math.round(100*a/n) : null, f = x => x==null ? "  –"
       const iz = ist(kz); if(!iz) return; const soll = lageVon(iz) || "schwach"; if(soll==="ohne") return;
       const s = kz.slice(0,10)===k.slice(0,10) ? "" : "_previous_day1", p = prog(kz, s), p0 = prog(k, s); if(p===null && idx[kz]==null) return;
       const hit = x => x ? ws(x)===ws(soll) : soll==="schwach", r = regler(t0, h, jetzt, p0, p, s);
-      addZ("alle", h, hit(r.lage)); addZ(r.ueber ? "p" : "m", h, hit(r.lage)); addZ("prog", h, hit(p)); }); });
+      addZ("alle", h, hit(r.lage)); if(!r.ueber) addZ("m", h, hit(r.lage)); else if(r.lage) addZ("p", h, hit(r.lage)); addZ("prog", h, hit(p)); }); });
   console.log("   Methode                          " + LEADS.map(h=>("+"+h+"h").padStart(5)).join("") + "   n(+1h)");
   [["fort","Messung fortgeschrieben"],["prog","Prognose, Lauf des Tages"],["prog_previous_day1","Prognose, Lauf vom Vortag"],
    ["misch","Regler, Lauf des Tages"],["misch_previous_day1","Regler, Lauf vom Vortag"]].forEach(([m, name])=>
@@ -149,12 +151,21 @@ const pct = (a, n) => n ? Math.round(100*a/n) : null, f = x => x==null ? "  –"
   /* Variante: nie unter dem Modell (ein verpasster Abend wiegt schwerer als ein Fehlalarm) */
   const hoch = h => x => Math.max(mix(h)(x), x.m0);
   console.log("   Variante max(Mischung, Modell): MAE " + LEADS.map(h=>mae(h, hoch(h)).toFixed(1)).join(" ") + "\n     Recall/FPR " + LEADS.map(h=>{ const c = klass(h, hoch(h)); return `+${h}h ${c.rec.toFixed(2)}/${c.fpr.toFixed(2)}`; }).join(", "));
+  /* monoton fallend über den Vorlauf (pool adjacent violators, gewichtet mit n): Die Quote im Regler soll nicht steigen und
+     fallen, nur weil die Fallzahl je Vorlauf klein ist (Simon 11.12., Review v61). Vorlaufzeiten ohne Wert bleiben leer. */
+  const pav = Q => { const B = []; LEADS.forEach((h, i)=>{ const q = Q && Q[h]; if(!q || !q.n) return;
+      B.push({hit:q.hit, n:q.n, i:[i]});
+      while(B.length>1 && B[B.length-2].hit/B[B.length-2].n < B[B.length-1].hit/B[B.length-1].n){ const b = B.pop(), a = B.pop(); B.push({hit:a.hit+b.hit, n:a.n+b.n, i:a.i.concat(b.i)}); } });
+    const out = LEADS.map(()=>null); B.forEach(b=>b.i.forEach(i=>{ out[i] = pct(b.hit, b.n); })); return out; };
+  const nurAb = (Q, min) => Q && Object.fromEntries(Object.entries(Q).filter(([,q])=>q.n>=min));
+  console.log("   geglättet (monoton fallend)      m " + pav(RZ.m).map(x=>f(x)).join("/") + "  p " + pav(nurAb(RZ.p, 20)).map(x=>f(x)).join("/") + "  Prognose ohne Messung " + pav(R.prog).map(x=>f(x)).join("/"));
   if(process.argv.includes("--schreiben")){
     const out = {hinweis:"Erzeugt von eval/lage-vorlauf.cjs. Nicht von Hand ändern.", stand:C.dayOfDate(new Date()), von:VON, bis:BIS, jahre, leads:LEADS,
       fort:Object.fromEntries(Object.entries(pers).map(([id,P])=>[id, LEADS.map(h=>P[h] ? pct(P[h].hit, P[h].n) : null)])),
-      prog:LEADS.map(h=>R.prog && R.prog[h] ? pct(R.prog[h].hit, R.prog[h].n) : null),
+      prog:pav(R.prog), prog_roh:LEADS.map(h=>R.prog && R.prog[h] ? pct(R.prog[h].hit, R.prog[h].n) : null),
       misch:LEADS.map(h=>R.misch && R.misch[h] ? pct(R.misch[h].hit, R.misch[h].n) : null),
-      regler:{m:LEADS.map(h=>RZ.m && RZ.m[h] ? pct(RZ.m[h].hit, RZ.m[h].n) : null), p:LEADS.map(h=>RZ.p && RZ.p[h] && RZ.p[h].n>=20 ? pct(RZ.p[h].hit, RZ.p[h].n) : null),
+      regler:{m:pav(RZ.m), p:pav(nurAb(RZ.p, 20)),
+        roh:{m:LEADS.map(h=>RZ.m && RZ.m[h] ? pct(RZ.m[h].hit, RZ.m[h].n) : null), p:LEADS.map(h=>RZ.p && RZ.p[h] && RZ.p[h].n>=20 ? pct(RZ.p[h].hit, RZ.p[h].n) : null)},
         n:{m:LEADS.map(h=>RZ.m && RZ.m[h] ? RZ.m[h].n : 0), p:LEADS.map(h=>RZ.p && RZ.p[h] ? RZ.p[h].n : 0)}},
       tau:best.tau};
     fs.writeFileSync(path.join(__dirname, "data", "vorlauf.json"), JSON.stringify(out, null, 1)+"\n");
