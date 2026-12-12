@@ -226,4 +226,8 @@ oder K1 an R3 (zu vorsichtig) hängen bleibt, während R1 und R2 erfüllt sind.
    Cressier. Dazu die Joran-Zeichen der Modelle (Archiv `eval/data/joran_prognose.json`, wöchentlich gesichert) gegen
    dieselben Abende: Erst dann ist messbar, ob die App beim Joran die Modelle schlägt. Befehle: `node eval/joran-druck.cjs`
    (Wahrheit Cressier), `node eval/joran-prognose.cjs`, `node eval/kurzfrist.cjs --T 12` (K3 gegen K1 und die Modelle).
-   Vorher nicht prüfen: bis 11.12.2026 gibt es eine einzige Joran-Episode mit Seemessung.
+   Vorher nicht prüfen: bis 11.12.2026 gibt es eine einzige Joran-Episode mit Seemessung. Kandidaten aus
+   `eval/joran-druck.cjs` (bestanden in Cressier, Holdout 2026, inaktiv): Abend-Joran «Nordwest am Chasseral ab 12 kn und
+   La Chaux-de-Fonds mindestens 5 K kälter als Neuchâtel» bzw. gleichwertig «Cressier → Chasseral mindestens 8 K je km»
+   (H3 steht auf 4 K je km, für den Joran zu locker); knapp: «Nordwest ab 12 kn oder Druckgefälle Jura–See +1.5 hPa in 3 h».
+   Front-Joran: der Gewinn ist dort vor allem Tageszeit.
