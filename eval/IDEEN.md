@@ -256,100 +256,144 @@ Vorbild für die Sprache; ihre Texte nicht übernehmen.
 
 | Punkt | Entscheid |
 |---|---|
-| Frage | Warum weht es am See, oder warum nicht? Kette Jura → Luftschichten → See. Keine grossräumige Lage (dafür fehlen Daten) |
-| Form | Kette mit bis zu vier kurzen Zeilen, kein Fliesstext. Eine Zeile steht nur, wenn sie etwas sagt (Claude, nach Prüfung an Archivtagen) |
+| Frage | Warum weht es am See, oder warum nicht? Kette Jurakamm → Luftschichten → Am See. Keine grossräumige Lage (geprüft und geparkt, siehe «Offen») |
+| Form | Kette mit höchstens vier Zeilen, je ein Satz mit höchstens 10 Wörtern, kein Fliesstext. Eine Zeile steht nur, wenn sie das Ergebnis mitentscheidet |
+| Leitlinie | Verständlich erklären und einordnen, aber auf das Wesentliche reduziert (Simon). Gelöst mit Regeln für Kürze und Konsistenz (Spec v2) |
+| Konsistenz | Die Erklärung passt zu den Daten, die die App zeigt (Simon). An den Prognosetagen dieselben Modelle wie das Urteil |
+| Modelle | Schweizer, deutsches und französisches Modell berücksichtigen, soweit möglich und nützlich (Simon). Namen nur, wenn eines abweicht. Ab Tag 3 am Abend rechnet nur ICON-CH2 |
+| Lernen | Die Texte zeigen, was Joran gelernt hat (Simon). Zeile «Bisher» mit den Abenden derselben Lage; der Lernlauf rechnet sie monatlich neu |
 | Ort | Blatt «Erklärungen», «Tag im Detail», direkt unter dem Urteil. Startseite unverändert |
 | Gegen Überladung | Ersetzt die Hinweise «Höhenwind» und «Anzeichen für Joran». Deren Werte stehen im Klappteil «Worauf das beruht» |
 | Wann | Immer, auch bei Flaute. Alle 4 Tage: heute mit Messung, sonst «nach Modell» |
-| Tiefe | Heute mehr als an den Prognosetagen (Simon; Tiefe von Claude festgelegt, siehe «Tiefe» unten) |
+| Tiefe | Heute mehr als an den Prognosetagen (Simon; von Claude festgelegt, siehe «Zeilen» in Spec v2) |
 | Heute | Lage von jetzt (gemessen) und, falls die Prognose etwas anderes sagt, der Wechsel bis zum Zeitfenster |
 | Machart | Textbausteine aus Regeln, keine KI. Jeder Satz hängt an einem Datenpunkt |
-| Belege | Belegtes bestimmt, Unbelegtes markiert («Bisher an wenigen Tagen gemessen», «Vermutlich») |
+| Belege | Die Zeile «Bisher» zeigt, wie viele Abende hinter einer Aussage stehen. Annahmen bleiben mit «vermutlich» markiert. Belegstufen im Klappteil |
 | Grenzen | Urteil, Regeln und Push ändern sich nicht. Der Text ändert keine Bewertung |
 | Erfolg | Vor dem Einbau Nachspielen an Archivtagen (siehe unten) |
 
-### Spec v1 (Entwurf, nicht gebaut)
+### Spec v2 (Entwurf, nicht gebaut; ersetzt v1)
 
-**Tiefe: heute gegen Prognosetage**
+**Leitlinie (Simon, 13.12.2026):** Die Daten verständlich erklären und einordnen, aber auf das Wesentliche reduziert. Die
+Erklärung passt zu den Daten, die die App zeigt, und sie zeigt, was Joran bisher gelernt hat. Die Gratwanderung lösen zwei
+Regelsätze: einer für die Kürze, einer für die Konsistenz.
 
-Heute erklärt Joran, was gerade passiert, und gleicht es mit dem See ab. An den Prognosetagen sagt es nur, was die Lage
-typischerweise bewirkt. Mehr gibt das Modell nicht her.
+**Regeln für die Kürze**
 
-| Zeile | Heute (live), bis 4 Zeilen | Morgen bis Tag 4 («nach Modell»), bis 3 Zeilen |
+1. Eine Frage: Warum weht es am See, oder warum nicht? Was dazu nichts beiträgt, steht im Klappteil «Worauf das beruht».
+2. Höchstens 4 Zeilen, je ein Satz mit höchstens 10 Wörtern. Zahlen nur in der Zeile «Bisher».
+3. Eine Zeile steht nur, wenn sie das Ergebnis mitentscheidet. «Luftschichten» nur bei Wind oben aus West, Süd oder
+   Nordwest, bei Südost nur bei Inversion, bei Bise am See unter anderem Kammwind. «Bis zum Abend» nur bei einem Wechsel.
+   Modellnamen nur, wenn ein Modell abweicht.
+4. Nichts doppelt: keine Werte, die Urteil oder Diagramm schon zeigen. Der Satz «Am See» ist die Kurzform des Windbild-Textes
+   derselben Lage (gleiche Quelle `data/windbild.json`). Bestätigt die Messung das Muster, kommt kein Zusatz.
+5. Die Ausnahme markieren, nicht die Regel: Uneinigkeit, Widerspruch und Annahme («vermutlich») nur, wenn sie vorliegen.
+
+**Regeln für die Konsistenz**
+
+1. Jede Aussage beruht auf Werten, die die App zeigt oder die im Klappteil mit Quelle und Stunde stehen.
+2. Heute zählt die Messung: Chasseral, Cressier → Chasseral, Vingelz, Ipsach. Die Prognose nur für «Bis zum Abend».
+3. An den Prognosetagen kommt jede Zeile aus denselben Modellen wie das Urteil (ICON-CH1, ICON-CH2, ICON-D2, AROME,
+   soweit sie reichen). Die Schichtung je Modell: 2 m Cressier gegen den Kammpunkt des Modells, also dasselbe Mass wie die
+   Messung. Kein ICON-EU und keine DWD-Wetterlage in der Kette.
+4. Sind sich die Modelle einig, stehen keine Namen. Weicht eines ab: «…, ICON-D2: kaum Wind.» Zwei gegen zwei: «Die
+   Modelle sind uneinig.»
+5. Passen Ursache und Modellwerte am See nicht zusammen, sagt es «Am See»: «Die Modelle zeigen am See trotzdem wenig.»
+   oder «Die Modelle zeigen am See trotzdem Wind.»
+6. Reicht nur ICON-CH2 so weit (ab Tag 3 am Abend), steht das einmal im Kopf des Blocks: «nach ICON-CH2».
+7. Ist die lernende Prognose für die Schwelle eingeschaltet, nimmt «Am See» heute ihren Wert.
+
+**Zeilen**
+
+| Zeile | Heute | Prognosetage |
 |---|---|---|
-| **Jura** | Lage und Stärke, gemessen auf dem Chasseral, dazu der Trend («zunehmend», «abnehmend»: ab 4 kn in 2 h) | Lage und Stärke im Zeitfenster aus der Kammprognose ICON-CH2 (× `kammFaktor`), mit «erwartet» |
-| **Dazwischen** | Schichtung gemessen, Cressier → Chasseral | Schichtung im Zeitfenster aus ICON-EU (2 m gegen 850 hPa, wie `hoeheDay`) |
-| **See** | Mustersatz je Lage und Abgleich mit der Messung (siehe unten) | «Typisch:» und der Mustersatz je Lage. Bei Nordwest: «Joran nur, wenn er auch in Cressier ankommt. Das zeigt erst die Messung am Tag selbst.» |
-| **Bis zum Abend** | Wechsel laut Prognose, sonst ob die Lage hält (siehe unten). Nur solange das Zeitfenster noch kommt | entfällt |
+| **Jurakamm** | Stärke und Lage gemessen, Trend ab 4 kn in 2 h | Stärke und Lage im Zeitfenster aus den Modellen, mit «erwartet» |
+| **Luftschichten** | gemessen, Cressier → Chasseral | je Modell, 2 m Cressier gegen Kammpunkt |
+| **Am See** | an die Messung gebunden (Sätze unten) | Kurzform des Windbilds oder Widerspruch zu den Modellwerten |
+| **4. Zeile** | «Bis zum Abend» bei einem Wechsel, sonst «Bisher» | «Bisher» |
 
-Die Zeile «Dazwischen» steht nur bei Wind oben aus West, Süd oder Nordwest, bei Südost nur bei Inversion und bei Bise am
-See unter anderem Kammwind. Bei Bise oben und bei Flaute entfällt sie.
+**Sätze**
 
-Der Klappteil «Worauf das beruht» folgt derselben Tiefe. Heute zeigt er die Messwerte: Chasseral, Cressier → Chasseral,
-Vingelz und Ipsach, Regel E, Druck La Chaux-de-Fonds gegen Neuchâtel. An allen Tagen kommen die Modellwerte dazu:
-Höhenwind und Joran-Zeichen aus ICON-CH2.
+- Jurakamm: «Kaum Wind.» unter 10 kn; sonst Stärke (10–16 «mässig», 17–27 «stark», ab 28 «stürmisch») und Lage, heute mit
+  «zunehmend» oder «abnehmend», sonst mit «erwartet».
+- Luftschichten (durchmischt bei West und Süd ab 4 K je km, bei Nordwest ab 8):
+  - «Durchmischt, der Wind kann bis zum See hinunter.»
+  - «Kalte Luft am Boden (Inversion), der Wind bleibt oben.»
+  - Nordwest: «Durchmischt bis über den Jura, Joran kann fallen.» / «Nur schwach durchmischt, für Joran reicht das meist
+    nicht.» / «Kalte Luft am Boden (Inversion), Joran fällt kaum.»
+  - «Darunter weht Bise.» / «Darunter kalte Luft mit Bise (Inversion).»
+- Am See, Kurzform des Windbilds: West «Ipsach bekommt mehr, Vingelz liegt im Windschatten.» Süd «Dreht auf Südwest, Ipsach
+  vorne.» Südost «Kommt als schwacher Nordost an.» Bise «Zieht dem Jurasüdfuss entlang auf den See.» Nord «In der Bucht
+  Nordost, vermutlich durchs Taubenloch.» Joran mit Regel E «Zieht über den See, Vingelz weniger abgedeckt.» Flaute
+  «Ruhig.»
+- Am See, heute an die Messung gebunden:
+  - Wind oben durchmischt, am See unter 8 kn und unter der Hälfte vom Kamm: «Davon kommt bisher wenig an.»
+  - Inversion, am See ab 10 kn: «Weht trotzdem, die Luftschichten erklären das nicht.»
+  - Inversion sonst: «Es kommt kaum etwas an.»
+  - Nordwest ohne Regel E: «Noch kein Joran: In Cressier kommt er nicht an.»
+  - West oder Süd mit Wind am See (ab 8 kn): Vingelz ab 1.2 × Ipsach «Heute hat Vingelz mehr als Ipsach.», über
+    0.7 × Ipsach «Ipsach und Vingelz bekommen ähnlich viel.», sonst die Kurzform.
+- Bis zum Abend: «Laut Prognose dreht er auf …», «Laut Prognose lässt der Wind oben nach.», «Laut Prognose kommt oben …
+  auf.» Hält die Lage, steht keine Zeile.
 
-Bewusst nicht in der Kette, auch heute nicht: Upwind-Signale. Sie kündigen am See keinen Wind an (`eval/wind-kommt.cjs`).
-Als Zeile «Unterwegs» kämen sie als «Wind kommt» durch die Hintertür zurück. Sie bleiben im Klappteil «Upwind-Stationen».
+**Zeile «Bisher»: zeigt, was Joran gelernt hat**
 
-**Schwellen**
+- Zählt im Archiv die Abende mit derselben Lage um 14 Uhr (Kammlage und durchmischt oder stabil) und wie oft danach im
+  Zeitfenster Vingelz oder Ipsach die Schwelle erreichte. Der Tag selbst zählt nicht mit.
+- Worte: ab 70 % «Meist», 40–69 % «Oft», 10–39 % «Selten», darunter «Fast nie», bei 0 «Nie», jeweils «Wind am Abend (k von
+  n)». Unter 8 Abenden: «Erst n Abende mit dieser Lage.» Ohne Abend: «Noch kein Abend mit dieser Lage.»
+- Der monatliche Lernlauf rechnet die Zahlen neu und legt sie im Branch `live` ab. Mit jedem Monat wird der Satz genauer:
+  aus «Erst 3 Abende» wird «Oft» oder «Selten».
+- An den Prognosetagen gilt die Zahl für den Fall, dass die Lage so eintrifft. Das steht im Klappteil, nicht in der Zeile.
 
-- Stärke auf dem Kamm: unter 10 kn «kaum Wind», 10–16 «mässig», 17–27 «stark», ab 28 «stürmisch».
-- Durchmischt bei West und Süd ab 4 K je km (`regeln.lapseMin`). Bei Nordwest gilt 8 K je km: Erst ab dort trennt die
-  Schichtung beim Abend-Joran in Cressier (`eval/joran-druck.cjs`, H3; beim Front-Joran nicht gesichert). Zwischen 4 und 8
-  heisst es «nur schwach durchmischt».
+**Klappteil «Worauf das beruht»**
 
-**Abgleich mit der Messung (nur heute)**
+Hier steht alles, was die Kette weglässt: die Messwerte, die Werte je Modell (Kamm, Luftschichten), Höhenwind ICON-EU und
+Joran-Zeichen, die Belegstufe je Zeile (offen unter 8 Tagen, erste Hinweise 8–19, belegt ab 20) und, sobald gemessen, welches
+Modell Kamm und Luftschichten bei dieser Lage bisher am besten traf. Kamm und Luftschichten lassen sich jeden Tag an Chasseral
+und Cressier prüfen, nicht nur an Abenden mit Wind.
 
-Zeile «See»:
-- Muster sagt Wind (West oder Süd, durchmischt), am See weniger als 8 kn und weniger als die Hälfte vom Kamm:
-  «Davon kommt bisher wenig an. Ob er noch durchkommt, ist offen.»
-- Muster sagt ruhig (Inversion), am See ab 10 kn: «Es weht trotzdem. Die Schichtung erklärt das heute nicht.»
-- West oder Süd mit Wind am See (ab 8 kn): Vingelz höchstens 0.7 × Ipsach: Mustersatz und «So misst es der See auch
-  jetzt.» Vingelz mindestens 1.2 × Ipsach: «Heute anders als typisch: Vingelz hat mehr als Ipsach.» Dazwischen: «Heute
-  bekommen Ipsach und Vingelz ähnlich viel ab.»
-- Bei Bise und Südost fällt «Zum Foilen reicht es selten» weg, wenn am See schon 12 kn oder mehr gemessen sind.
+**Beispiele (Archiv, Zustand um 14 Uhr, nachgespielt)**
 
-Zeile «Bis zum Abend»:
-- Die Prognose nennt eine andere Lage: «Laut Prognose dreht der Wind auf …». Der Kammwind fällt unter 10 kn: «Laut
-  Prognose lässt der Wind auf dem Jura nach.»
-- Die Prognose nennt dieselbe Lage: «Laut Prognose bleibt die Lage.» Dazu, aus der Chasseral-Reihe 2010–2026
-  (`vorlauf.fort` in `data/windbild.json`, Anteil nach 6 h): ab 60 % «… halten meist mehrere Stunden» (West, Bise,
-  Joran), unter 50 % «… halten selten lange» (Süd, Südost); dazwischen (Nord) kein Zusatz.
-
-**Ton**
-
-- Ursache vor Wirkung. Fachbegriff im selben Satz erklärt («Am Boden liegt kalte Luft (Inversion).»).
-- Namen wie im Windbild: Nordwest ohne Regel E heisst nicht «Joran».
-- Keine Zahlen in der Kette. Die Werte (Kamm, Schichtung, Höhenwind, Druckzeichen) stehen im Klappteil «Worauf das beruht».
-
-**Beispiele (aus dem Archiv, 14 Uhr; die Beispiele für heute und für einen Prognosetag stehen unten bei der Prüfung)**
-
-*19.11.2026, West, durchmischt* (Abend: Ipsach bis 25 kn, Vingelz bis 16 kn)
-- **Jura:** Starker Westwind.
-- **Dazwischen:** Die Luft ist durchmischt. Der Wind kann bis auf den See hinunterkommen.
-- **See:** Der Wind folgt dem See nach Nordosten. Ipsach bekommt ihn voll, Vingelz liegt im Windschatten des Jurahangs.
+*21.10.2026, West, durchmischt, um 14 Uhr noch wenig am See* (Abend: Ipsach bis 19 kn)
+- **Jurakamm:** Starker Westwind.
+- **Luftschichten:** Durchmischt, der Wind kann bis zum See hinunter.
+- **Am See:** Davon kommt bisher wenig an.
+- **Bisher:** Oft Wind am Abend (10 von 16).
 
 *9.11.2026, West, Inversion* (Abend: höchstens 3 kn)
-- **Jura:** Stürmischer Westwind.
-- **Dazwischen:** Am Boden liegt kalte Luft (Inversion). Der Wind oben gleitet darüber hinweg.
-- **See:** Es kommt kaum etwas an.
+- **Jurakamm:** Stürmischer Westwind.
+- **Luftschichten:** Kalte Luft am Boden (Inversion), der Wind bleibt oben.
+- **Am See:** Es kommt kaum etwas an.
+- **Bisher:** Erst 6 Abende mit dieser Lage.
 
 *11.12.2026, Nordwest ohne Regel E* (Abend: höchstens 6 kn)
-- **Jura:** Stürmischer Nordwestwind.
-- **Dazwischen:** Die Luft ist nur schwach durchmischt. Für den Joran reicht das meist nicht.
-- **See:** Noch kein Joran: In Cressier kommt er nicht an. Bisher kam am See danach meist West oder kein Wind.
+- **Jurakamm:** Stürmischer Nordwestwind, zunehmend.
+- **Luftschichten:** Nur schwach durchmischt, für Joran reicht das meist nicht.
+- **Am See:** Noch kein Joran: In Cressier kommt er nicht an.
+- **Bisher:** Erst 1 Abend mit dieser Lage.
 
 *2.12.2026, Flaute*
-- **Jura:** Kaum Wind.
-- **See:** Ruhig.
+- **Jurakamm:** Kaum Wind.
+- **Am See:** Ruhig.
+- **Bisher:** Nie Wind am Abend (0 von 10).
 
 **Umbau (beim Bau)**
 
-- Die Lage muss aus derselben Logik kommen wie das Windbild (heute `vorwahl` in `app/windbild.js`), keine zweite
-  Lagelogik. Die Auswahl der Bausteine gehört in den Rechenkern, damit `eval/selftest.cjs` sie prüfen kann.
-- Methodentext: ein kurzer Absatz «Wetterlage» statt der Absätze zu Höhenwind und Joran-Zeichen im Einzelfall.
+- Archiv der Modellläufe (`push/laeufe.cjs`) um Chasseral und Cressier erweitern: Wind und 2 m Temperatur, alle vier
+  Modelle, nachgeholt ab 15.10.2026. Ohne diese Daten lassen sich Regel 3 und 4 der Konsistenz nicht prüfen.
+- Die App holt Kamm und 2 m Temperatur für alle vier Modelle (heute nur ICON-CH2 am Kamm).
+- Die Lage kommt aus derselben Logik wie das Windbild (heute `vorwahl` in `app/windbild.js`), keine zweite Lagelogik. Die
+  Auswahl der Bausteine gehört in den Rechenkern, damit `eval/selftest.cjs` sie prüfen kann.
+- Methodentext: ein kurzer Absatz «Wetterlage» statt der Absätze zu Höhenwind und Joran-Zeichen.
 - Version an allen Dateien hochzählen (`node eval/aufbau.cjs`).
+
+**Vor dem Bau prüfen**
+
+- Je Modell Kammlage und Luftschichten gegen die Messung, je Vorlauf. Erklärt eine uneinige Schichtung die uneinigen Werte
+  am See? Nur wenn ja, nennt die Kette Modellnamen (Regel 4). Sonst steht nur «Die Modelle sind uneinig.»
+- Der Kammpunkt von ICON-CH2 liegt im Modell auf 1237 m (Chasseral 1594 m, ICON-CH1 1476 m, AROME 1490 m). Vermutung,
+  nicht geprüft: Der `kammFaktor` 2 gleicht genau das aus.
 
 ### Prüfung an Archivtagen (Claude, 13.12.2026)
 
@@ -369,20 +413,13 @@ Logik der App.
   bestätigt 7, ähnlich 6, noch nicht angekommen 5, trotzdem Wind 1, ohne Wind 6. Das Muster «Vingelz im Windschatten»
   stimmt um 14 Uhr also nur an der Hälfte der Tage mit Wind. Darum steht es an den Prognosetagen als «Typisch:» und
   heute nur mit Abgleich.
-- **Beispiel 19.11.2026, heute (live):**
-  - **Jura:** Starker Westwind.
-  - **Dazwischen:** Die Luft ist durchmischt. Der Wind kann bis auf den See hinunterkommen.
-  - **See:** Der Wind folgt dem See nach Nordosten. Ipsach bekommt ihn voll, Vingelz liegt im Windschatten des
-    Jurahangs. So misst es der See auch jetzt.
-  - **Bis zum Abend:** Laut Prognose bleibt die Lage. Westlagen halten meist mehrere Stunden.
-- **Beispiel 24.10.2026 als Prognosetag** (Kammprognose 22 kn Südwest, ICON-EU 7.6 K je km):
-  - **Jura:** Starker Westwind erwartet.
-  - **Dazwischen:** Die Luft wird durchmischt. Der Wind kann bis auf den See hinunterkommen.
-  - **See:** Typisch: Der Wind folgt dem See nach Nordosten. Ipsach bekommt ihn voll, Vingelz liegt im Windschatten des
-    Jurahangs.
+- **Kurzfassung (dritter Durchgang, Spec v2):** dieselben 57 Tage, nur der Zustand heute (live). Wörter je Tag im
+  Median 23 statt 34, in 90 % der Tage höchstens 30 statt 54, längste Zeile 9 statt 29 Wörter, höchstens 4 Zeilen. Grundlage
+  der Zeile «Bisher» (Abende mit 12 kn): West durchmischt 11 von 17, West bei Inversion 1 von 7, Flaute mit Inversion 0 von
+  11; alle anderen Lagen haben noch unter 8 Abende.
 - **Nicht geprüft:** Joran mit Regel E (kein Fall um 14 Uhr), Abend-Joran und Thermik (Archiv erst ab Oktober). Die
-  Prognosetage nur an einzelnen Tagen und mit jüngsten Läufen statt echter Vortagesläufe (ICON-EU-Archiv nur
-  16.10.–5.11.2026). Der Trend auf dem Kamm ist gemessen und braucht keinen Beleg; seine Schwelle (4 kn in 2 h) ist gesetzt.
+  Prognosetage nicht: Das Archiv der Modellläufe hat weder Kamm noch Temperatur (siehe «Umbau»). Der Trend auf dem Kamm
+  ist gemessen und braucht keinen Beleg; seine Schwelle (4 kn in 2 h) ist gesetzt.
 
 **Offen**
 
@@ -393,5 +430,14 @@ Logik der App.
   der Seemessung widerspricht und Simon zu jedem Tag in einem Satz sagen kann, warum es so war. Das Blatt hat danach
   nicht mehr Blöcke als vorher.
 - [OFFEN] Sommer 2027: Texte für Joran mit Regel E, Abend-Joran und Thermik am See nachprüfen (bis dahin «vermutlich»).
-- Später, nicht in v1: Bewölkung und Sonne (Thermik, Abend-Joran), Druckgefälle Genf–Kloten (Bise), damit der Text auch
-  die grossräumige Lage nennen kann.
+- [OFFEN] Vor dem Bau: Archiv um Chasseral und Cressier erweitern, dann je Modell Kamm und Luftschichten gegen die Messung
+  prüfen (siehe «Vor dem Bau prüfen»).
+- Grossräumige Lage, geprüft und geparkt (Claude, 13.12.2026):
+  - MeteoSchweiz «Allgemeine Lage»: nur auf der Webseite, nicht in den offenen Daten; ihre Texte nicht übernehmen.
+  - DWD «Objektive Wetterlagenklassifikation» (täglich seit 1979, maschinell lesbar) gegen Chasseral und Cressier
+    2010–2026 (6024 Tage): Die Anströmung passt schlecht zum Kamm (Südwest → West nur 36 %). Hoch oder Tief in der Höhe
+    trennt den Abendwind in Cressier (18–23 % gegen 36–38 % mit 10 kn), bei gleichem Kammwind und durchmischter Luft
+    bleiben aber nur 0 bis 10 Prozentpunkte. Das meiste weiss Joran schon aus Kamm und Schichtung.
+  - Eigenes Druckfeld aus Open-Meteo: Lage nur an 21 von 40 Tagen getroffen.
+  - Die DWD-Wetterlage zeigt die App nirgends, sie verstiesse gegen die Konsistenz. Höchstens später im Klappteil.
+- Später, nicht in v1: Bewölkung und Sonne (Thermik, Abend-Joran), Druckgefälle Genf–Kloten (Bise).
