@@ -233,3 +233,17 @@ oder K1 an R3 (Wahrscheinlichkeiten nicht verlässlich) hängen bleibt, während
    La Chaux-de-Fonds mindestens 5 K kälter als Neuchâtel» bzw. gleichwertig «Cressier → Chasseral mindestens 8 K je km»
    (H3 steht auf 4 K je km, für den Joran zu locker); knapp: «Nordwest ab 12 kn oder Druckgefälle Jura–See +1.5 hPa in 3 h».
    Front-Joran: der Gewinn ist dort vor allem Tageszeit.
+
+## Wetterlage aus Sicht der Meteorologin (Simon, 13.12.2026)
+
+**Idee:** Unter «Details» erklärt Joran in wenigen Sätzen, was gerade grossräumig passiert und warum es am See so weht
+oder nicht weht, so wie es eine Meteorologin erklären würde. Vorbild: die Detailansicht der App Shorro. Ziel ist, die
+Zusammenhänge zu verstehen, nicht noch mehr Zahlen zu sehen.
+
+**Grenze (Simon):** Die App soll nicht überladen werden.
+
+**Vorgehen beim Umbau:** Nicht direkt bauen. Zuerst mit dem Skill «fragerunde» mit Simon klären, was sich sinnvoll
+integrieren lässt: welche Fragen der Text beantworten soll (z. B. Lage, Druckverteilung, Schichtung, warum der Wind kommt
+oder ausbleibt), wo er steht, wie lang er ist, ob er nur bei Wind erscheint, und welche Daten Joran schon hat (Lage aus
+Messung und Prognose im Windbild, Kammwind Chasseral, Druckgefälle Jura, Schichtung Cressier–Chasseral, Höhenwind 850 hPa).
+Erst danach eine Spec und einen kleinen Entwurf.
