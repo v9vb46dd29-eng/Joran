@@ -1890,37 +1890,65 @@ Ebenfalls umgesetzt: Fehlalarme als Gegenrechnung, Bise-Beleg je Tag (0.53–0.7
 nur noch für ICON-CH2, «am Nordufer bei Wingreis» statt «auf dem offenen See», App-Satz «mehr Wind, als an Vingelz und
 Ipsach gemessen wird». Code unverändert (`gleich.cjs`: 0 Abweichungen), Merge mit main (PR #59) ohne Verlust.
 
-## Archiv Wetterlage (13.12.2026): Modellläufe an Kamm, Cressier, Genf und Kloten
+## Archiv Wetterlage (13.12.2026): Modellläufe an Kamm, Cressier, Druckpunkten und See bis Tag 4
 
 **Auftrag (Simon, 13.12.):** «baue die Erweiterung, sofern ein Reviewer sie freigibt. Das Kriterium ist: die Lage
-verständlich erklären wie eine Meteorologin. Alle relevanten Infos sind in der Erklärung enthalten.» Grundlage: Spec
-Wetterlage v2 in `eval/IDEEN.md`. Keine Änderung an App, Urteil oder Push.
+verständlich erklären wie eine Meteorologin. Alle relevanten Infos sind in der Erklärung enthalten.» Ergänzt: an den
+Prognosetagen die Grosswetterlage, heute mehr Details bis zum Abend; Simon will mit der Erklärseite die lokalen
+Zusammenhänge selbst lernen. Grundlage: Spec Wetterlage in `eval/IDEEN.md`. Keine Änderung an App, Urteil oder Push.
 
-**Was gebaut ist:** `push/laeufe.cjs` sichert neben den Spots einen zweiten Satz in derselben Tagesdatei
-(`laeufe/JJJJ-MM-TT.json`, Schlüssel `lage`). Kein eigener Ordner im Branch `live`, weil die Push-Action `live` aus einer
-festen Liste baut und einen weiteren Ordner verlöre. `eval/kurzfrist.cjs` liest nur `runs` und bleibt unberührt.
+**Was gebaut ist:** `push/laeufe.cjs` sichert neben den Spots zwei weitere Sätze in derselben Tagesdatei
+(`laeufe/JJJJ-MM-TT.json`, Schlüssel `lage` und `see`). Kein eigener Ordner im Branch `live`, weil die Push-Action `live`
+aus einer festen Liste baut und einen weiteren Ordner verlöre. `eval/kurzfrist.cjs` und `eval/lernlauf.cjs` lesen nur
+`runs` und bleiben unberührt.
 
 | Punkt | Grössen | wofür in der Erklärung |
 |---|---|---|
 | Jurakamm (Punkt `CREST` wie in der App) | Wind, Böen, 2 m Temperatur | Zeile «Jurakamm»; oberer Wert der Schichtung |
-| Cressier (Station SwissMetNet) | Wind, Böen, 2 m Temperatur, Druck, tiefe Wolken, Sonne, Niederschlag | unterer Wert der Schichtung wie in der Messung; Hochnebel; Sonne für Thermik und Abend-Joran; Front (Druck, Niederschlag) |
-| Genf, Kloten | Druck | Druckgefälle über das Mittelland, das Mass der Bise |
+| Cressier (Station SwissMetNet) | Wind, Böen, 2 m Temperatur, Druck, tiefe Wolken, Sonne, Niederschlag, CAPE | unterer Wert der Schichtung wie in der Messung; Hochnebel; Sonne für Thermik und Abend-Joran; Front (Druck, Niederschlag); Gewitterneigung; Seeseite der Joran-Zeichen |
+| Genf, Kloten | Wind, Druck | Druckgefälle über das Mittelland (Bise oder Südwest); Bise im Genferseebecken |
+| Besançon, Jurahochfläche (Punkte `BES`, `JURA` der App) | Druck | Joran-Zeichen der App je Modell; Druckdreieck mit Genf und Kloten |
+| Lugano (Station SwissMetNet) | Druck | Gefälle über die Alpen (Föhn, Nordstau) |
+| Vingelz, Ipsach, Seemitte (Satz `see`, ab Stunde 25) | Wind, Böen | Urteil der App an den Prognosetagen beruht darauf; Spots enden nach 24 h |
 
 - Je Modell, so weit es rechnet: ICON-CH1 bis 33 h, ICON-D2 bis 48 h, AROME bis 42 h, ICON-CH2 bis 98 h (Abend von Tag 4).
-  Ohne Höhenkorrektur abgefragt (`elevation=nan`), mit der Höhe der Modellzelle `z`: Schichtung = Temperaturdifferenz durch
-  Höhendifferenz.
+  Satz `lage` ohne Höhenkorrektur (`elevation=nan`), mit der Höhe der Modellzelle `z`: Schichtung = Temperaturdifferenz
+  durch Höhendifferenz. Satz `see` mit derselben Abfrage wie die Spots (Zelle über Wasser).
 - Vor dem Bau geprüft (Single Runs API, über Firecrawl, weil das Tageskontingent von Open-Meteo in dieser Umgebung
   erschöpft war; Läufe 15.10. und 19.11.): Alle vier Modelle liefern die Grössen auch für alte Läufe; AROME ohne Druck und
   ohne Sonne. Zellen am Kamm: ICON-CH1 1476 m, ICON-D2 1439 m, AROME 1490 m, ICON-CH2 1237 m (Chasseral 1594 m). Cressier:
-  427 bis 496 m (Station 431 m).
-- Bewusst nicht gesichert: Joran-Zeichen je Modell (die App zeigt sie nur aus ICON-CH2, und die sichert
-  `joran-archiv.yml`), Föhn (keine eigene Lage am Bielersee), Höhenwind 850 hPa (liefern die vier Modelle bei Open-Meteo
-  nicht).
-- Last: vier Punkte in einer Abfrage (bei Open-Meteo vier Aufrufe), höchstens 15 Läufe je Action-Lauf (`LAGE_MAX`), nach
-  den Spots und in deren Zeitbudget; Tageslimit stoppt beide Sätze. Nachholen ab 15.10.: rund 1650 Läufe, gut ein Tag.
-  Danach 28 Läufe je Tag. Eine Tagesdatei wächst von rund 28 auf rund 90 KB, im Jahr rund 33 MB.
+  427 bis 496 m (Station 431 m). CAPE bei AROME und bei den ICON-CH-Modellen ungeprüft: Fehlt eine Grösse, fällt nur
+  ihre Reihe weg.
+- Bei AROME fragt der Satz Besançon, Jura und Lugano nicht ab (kein Druck), Genf und Kloten haben dort nur Wind.
+- Ein gesicherter Lauf wird nie neu geholt. Ein Punkt, der später dazukommt, fehlt deshalb in allen älteren Läufen: neue
+  Punkte als eigenen Satz anlegen, solange Open-Meteo die alten Läufe noch liefert (wie lange, ist nicht bekannt).
+- Bewusst nicht gesichert: Höhenwind 850 und 500 hPa (ICON-CH1 und ICON-CH2 liefern im Archiv keine Druckflächen; ICON-D2
+  ungeprüft; ICON-EU wäre die Quelle für eine spätere Stufe «Hoch und Tief»), Neuchâtel als zweiter Seepunkt der
+  Joran-Zeichen (Cressier liegt rund 10 km davon; Unterschied im reduzierten Druck nach dem Merge mit einer Abfrage prüfen).
+- Last: Open-Meteo zählt jeden Punkt als Aufruf. Wetterlage 7 Aufrufe je Lauf (AROME 4), See 3. Je Action-Lauf höchstens
+  6 Läufe je Satz (`LAGE_MAX`, `SEE_MAX`), nach den Spots und in deren Zeitbudget; das Tageslimit stoppt alle Sätze.
+  Nachholen ab 15.10.: je Satz rund 1660 Läufe, bei 102 Action-Läufen am Tag knapp 3 Tage mit rund 5600 Aufrufen am Tag
+  (dazu rund 1200 der Push-Prüfung). Danach rund 280 Aufrufe am Tag.
+- Grösse (Attrappe mit echter Stellenzahl; die Spots stimmen mit dem echten Archiv überein, 29 KB je Tag): rund 195 KB je
+  Tagesdatei (Spots 29, Wetterlage 137, See 29), im Jahr rund 70 MB im Branch `live`. Jeder Action-Lauf liest alle
+  Dateien. Für ein bis zwei Jahre tragbar; danach Unterordner in `laeufe/` (die Action übernimmt fremde Einträge
+  unverändert).
 
-**Tests:** `eval/selftest.cjs` 69 → 81 bestanden (12 neue: Verdichten, fehlende Grössen, Abweisen, Abfrage, Ausgabe,
-Ablauf mit Attrappe für fetch), `eval/aufbau.cjs` in Ordnung. Action-Lauf an einer Kopie von `origin/live` mit Attrappe:
-60 Tagesdateien bleiben 60, alle bisherigen Spot-Läufe unverändert, 15 Läufe Wetterlage dazu, 1651 offen.
+**Review (unabhängiger Agent, 13.12.):** abgelehnt mit zwei blockierenden Defekten.
+- B1: Druck nur in Genf, Cressier und Kloten (fast auf einer Linie, Höhe des Dreiecks 29 km); Joran-Zeichen der App je
+  Modell, Föhn und Gewitterneigung (CAPE) fehlen. → Besançon, Jurahochfläche und Lugano mit Druck, CAPE in Cressier, Wind in
+  Genf und Kloten behalten.
+- B2: Modellwind am See nur bis 24 h, das Urteil der App an den Prognosetagen beruht aber darauf. → Satz `see` ab Stunde 25.
+- Hinweise umgesetzt: ein unerwarteter Fehler in einem neuen Satz kostet nur diesen Satz (H2); Tests für die vier nicht
+  erkannten Mutationen (H5); Doku (H7); Grösse neu geschätzt (H4); `LAGE_MAX` auf 6 statt 15.
+- Nicht umgesetzt: H3 (lange Läufe gegen eine erwartete Länge prüfen). Die Länge hängt je Modell von der Startstunde ab
+  und ist ohne echte Abfrage nicht zuverlässig bekannt; eine falsche Vorgabe würde gute Läufe dauernd abweisen. Ein
+  Lauf wird frühestens 8 h nach dem Start geholt. Die Längen prüft der Test nach dem Merge.
+- In die Spec übernommen: H1 (die App fragt den Kamm mit Höhenanpassung ab und erhält bei ICON-CH2 und ICON-D2 vermutlich
+  eine andere Zelle als das Archiv), H8 (erzeugte Erklärung täglich mitschreiben), H9 (ICON-EU für die Höhenströmung).
+
+**Tests:** `eval/selftest.cjs` 69 → 87 bestanden, `eval/aufbau.cjs` in Ordnung. Mutationsprüfung: 12 absichtliche
+Fehler (Reifezeit, Pflichtgrössen, Koordinaten, Fehlerliste, Startstunde See, Fehlerfang, AROME-Punkte, CAPE, Wind in
+Genf, Ausgabe, Reihenfolge), alle erkannt. Action-Lauf an einer Kopie von `origin/live` mit Attrappe: 60 Tagesdateien
+bleiben 60, Spots in allen Dateien unverändert, je 6 Läufe Wetterlage und See dazu (57 Aufrufe).
 Nicht geprüft: eine echte Abfrage aus der Action (erst nach dem Merge); ein Fehler dort hält nichts auf.

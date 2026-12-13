@@ -381,8 +381,9 @@ und Cressier prüfen, nicht nur an Abenden mit Wind.
 **Umbau (beim Bau)**
 
 - Archiv der Modellläufe (`push/laeufe.cjs`): gebaut am 13.12.2026, wirkt nach dem Merge in main (`eval/ITERATIONEN.md`,
-  «Archiv Wetterlage»). Je Modell Kamm, Cressier, Genf und Kloten: Wind, Temperatur, Druck, tiefe Wolken, Sonne,
-  Niederschlag, nachgeholt ab 15.10.2026. Ohne diese Daten lassen sich Regel 3 und 4 der Konsistenz nicht prüfen.
+  «Archiv Wetterlage»). Je Modell Kamm und Cressier (Wind, Temperatur, tiefe Wolken, Sonne, Niederschlag, CAPE), Druck an
+  Cressier, Genf, Kloten, Besançon, Jurahochfläche und Lugano, Wind in Genf und Kloten, dazu der Modellwind an den Spots
+  ab Stunde 25; nachgeholt ab 15.10.2026. Ohne diese Daten lassen sich Regel 3 und 4 der Konsistenz nicht prüfen.
 - Die App holt Kamm und 2 m Temperatur für alle vier Modelle (heute nur ICON-CH2 am Kamm).
 - Die Lage kommt aus derselben Logik wie das Windbild (heute `vorwahl` in `app/windbild.js`), keine zweite Lagelogik. Die
   Auswahl der Bausteine gehört in den Rechenkern, damit `eval/selftest.cjs` sie prüfen kann.
@@ -431,8 +432,8 @@ Logik der App.
   der Seemessung widerspricht und Simon zu jedem Tag in einem Satz sagen kann, warum es so war. Das Blatt hat danach
   nicht mehr Blöcke als vorher.
 - [OFFEN] Sommer 2027: Texte für Joran mit Regel E, Abend-Joran und Thermik am See nachprüfen (bis dahin «vermutlich»).
-- [OFFEN] Vor dem Bau: Archiv um Chasseral und Cressier erweitern, dann je Modell Kamm und Luftschichten gegen die Messung
-  prüfen (siehe «Vor dem Bau prüfen»).
+- [OFFEN] Vor dem Bau: je Modell Kamm und Luftschichten gegen die Messung prüfen (siehe «Vor dem Bau prüfen»), sobald das
+  Archiv nachgeholt ist. Das Archiv selbst ist gebaut (13.12.2026).
 - Grossräumige Lage, geprüft und geparkt (Claude, 13.12.2026):
   - MeteoSchweiz «Allgemeine Lage»: nur auf der Webseite, nicht in den offenen Daten; ihre Texte nicht übernehmen.
   - DWD «Objektive Wetterlagenklassifikation» (täglich seit 1979, maschinell lesbar) gegen Chasseral und Cressier

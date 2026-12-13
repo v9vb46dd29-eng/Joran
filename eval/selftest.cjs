@@ -190,77 +190,131 @@ ok("Zu wenige Ereignistage → vorläufig", /VORLÄUFIG/.test(R.verdict));
   ok("Läufe: Ausgabe ist sortiert", Object.keys(s1.runs).join()==="a,b" && Object.keys(s1.runs.b).join()==="03,09");
 }
 
-/* Modellläufe Wetterlage (push/laeufe.cjs, Satz «lage», Spec Wetterlage v2 in eval/IDEEN.md) */
+/* Modellläufe Wetterlage und See (push/laeufe.cjs, Sätze «lage» und «see», Spec Wetterlage in eval/IDEEN.md) */
 const spaeter = [];   /* asynchrone Prüfungen, vor der Schlusszeile abgewartet */
 {
   const LF = require("../push/laeufe.cjs");
-  const H = 43, day = "2026-11-19", hh = "09";
+  const H = 43, day = "2026-11-19", hh = "09", AR = "meteofrance_arome_france_hd", D2 = "icon_d2", CH2 = "meteoswiss_icon_ch2";
   const zeit = (d, h, n) => Array.from({length:n}, (_, i)=>new Date(Date.parse(`${d}T${h}:00:00Z`)+i*3600e3).toISOString().slice(0, 16));
   const reihe = (v, n, erstNull) => Array.from({length:n}, (_, i)=>erstNull && i===0 ? null : v);
   /* gebaut wie die Antwort von Open-Meteo (Single Runs, AROME 19.11.2026 09 UTC): Böen, Wolken, Niederschlag zur Startstunde leer */
   const punkt = (z, druck, d, h, n) => ({latitude:47.13, longitude:7.0499, elevation:z, hourly:{time:zeit(d||day, h||hh, n||H),
     wind_speed_10m:reihe(10.04,n||H), wind_direction_10m:reihe(262.4,n||H), wind_gusts_10m:reihe(23.66,n||H,true), temperature_2m:reihe(1.26,n||H),
     pressure_msl:reihe(druck ? 996.84 : null,n||H), cloud_cover_low:reihe(99.6,n||H,true), shortwave_radiation:reihe(druck ? 33.4 : null,n||H,true),
-    precipitation:reihe(0.26,n||H,true)}});
-  const arome = [punkt(1490,false), punkt(427,false), punkt(412,false), punkt(422,false)];
-  const v = LF.verdichteLage(arome, day, hh);
+    precipitation:reihe(0.26,n||H,true), cape:reihe(140.4,n||H,true)}});
+  /* nur Druck abgefragt: Wind und Temperatur kommen gar nicht */
+  const druckpunkt = (z, d, h, n) => { const x = punkt(z, true, d, h, n);
+    Object.keys(x.hourly).forEach(k=>{ if(k!=="time" && k!=="pressure_msl") delete x.hourly[k]; }); return x; };
+  const antwortLage = (m, d, h, n) => LF.lagePunkte(m).map((P, i)=>P.v.length===1 ? druckpunkt(500+i, d, h, n) : punkt([1476,445,412,422][i], m!==AR, d, h, n));
+  const arome = antwortLage(AR);
+  const v = LF.verdichteLage(arome, day, hh, AR);
   ok("Wetterlage: Kamm mit Höhe der Modellzelle, Wind, Böen und Temperatur gerundet",
-    v.cha && v.cha.z===1490 && v.cha.la===47.13 && v.cha.ws[0]===10 && v.cha.wd[0]===262 && v.cha.wg[0]===null && v.cha.wg[1]===23.7
-    && v.cha.t[0]===1.3 && v.cha.ws.length===H && !("p" in v.cha) && !("cl" in v.cha));
-  ok("Wetterlage: Cressier mit tiefen Wolken und Niederschlag; was das Modell nicht liefert (Druck, Sonne), fehlt",
-    v.crm && v.crm.z===427 && v.crm.cl[1]===100 && v.crm.pr[1]===0.3 && !("p" in v.crm) && !("sw" in v.crm));
-  ok("Wetterlage: Genf und Kloten ohne Druck fallen weg (AROME)", !v.gve && !v.klo);
-  const icon = [punkt(1476,true), punkt(445,true), punkt(412,true), punkt(422,true)];
-  const w = LF.verdichteLage(icon, day, hh);
-  ok("Wetterlage: Druck in Genf und Kloten für das Bise-Gefälle, Sonne in Cressier",
-    w.gve && w.gve.p[0]===996.8 && w.klo && w.klo.p.length===H && Object.keys(w.gve).filter(k=>Array.isArray(w.gve[k])).join()==="p"
-    && w.crm.sw[0]===null && w.crm.sw[1]===33 && w.crm.p[0]===996.8);
+    v.cha && v.cha.z===1476 && v.cha.la===47.13 && v.cha.ws[0]===10 && v.cha.wd[0]===262 && v.cha.wg[0]===null && v.cha.wg[1]===23.7
+    && v.cha.t[0]===1.3 && v.cha.ws.length===H && !("p" in v.cha) && !("cl" in v.cha) && !("cp" in v.cha));
+  ok("Wetterlage AROME: Cressier mit Wolken, Niederschlag und CAPE; ohne Druck und Sonne; Genf und Kloten nur Wind; nur vier Punkte",
+    v.crm && v.crm.cl[1]===100 && v.crm.pr[1]===0.3 && (v.crm.cp||[])[1]===140 && !("p" in v.crm) && !("sw" in v.crm)
+    && v.gve && v.gve.ws[0]===10 && !("p" in v.gve) && v.klo && Object.keys(v).join()==="cha,crm,gve,klo");
+  const icon = antwortLage(D2);
+  const w = LF.verdichteLage(icon, day, hh, D2);
+  ok("Wetterlage ICON: Druck an Cressier, Genf, Kloten, Besançon, Jura und Lugano; die drei Druckpunkte nur mit Druck",
+    ["crm","gve","klo","bes","jur","lug"].every(k=>w[k] && w[k].p[0]===996.8 && w[k].p.length===H)
+    && ["bes","jur","lug"].every(k=>Object.keys(w[k]).filter(x=>Array.isArray(w[k][x])).join()==="p")
+    && w.gve.ws[0]===10 && w.crm.sw[0]===null && w.crm.sw[1]===33);
   const kurz = JSON.parse(JSON.stringify(icon));
   kurz.forEach(x=>Object.keys(x.hourly).forEach(k=>{ if(k!=="time") for(let i=30; i<H; i++) x.hourly[k][i] = null; }));
-  ok("Wetterlage: leere Stunden am Ende fallen weg", LF.verdichteLage(kurz, day, hh).cha.ws.length===30 && LF.verdichteLage(kurz, day, hh).gve.p.length===30);
+  ok("Wetterlage: leere Stunden am Ende fallen weg", LF.verdichteLage(kurz, day, hh, D2).cha.ws.length===30 && LF.verdichteLage(kurz, day, hh, D2).lug.p.length===30);
   const wirft = f => { try{ f(); return false; }catch(e){ return true; } };
   const loch = JSON.parse(JSON.stringify(icon)); for(let i=3; i<10; i++) loch[1].hourly.temperature_2m[i] = null;
+  const kammT = JSON.parse(JSON.stringify(icon)); kammT[0].hourly.temperature_2m = reihe(null, H);
   const spaet = JSON.parse(JSON.stringify(icon)); for(let i=30; i<40; i++) spaet[0].hourly.temperature_2m[i] = null;
-  ok("Wetterlage: falscher Lauf, fehlender Punkt, Lücke in den ersten 25 h und Fehlermeldung werden abgewiesen; eine Lücke danach nicht",
-    wirft(()=>LF.verdichteLage(icon, day, "06")) && wirft(()=>LF.verdichteLage(icon.slice(0,3), day, hh)) && wirft(()=>LF.verdichteLage(loch, day, hh))
-    && wirft(()=>LF.verdichteLage({error:true, reason:"x"}, day, hh)) && !wirft(()=>LF.verdichteLage(spaet, day, hh)));
-  const u = LF.urlLage("meteoswiss_icon_ch2", day, "06"), q = k => (u.match(new RegExp(`[?&]${k}=([^&]*)`)) || [])[1] || "";
-  ok("Wetterlage: Abfrage ohne Höhenkorrektur, vier Punkte, Kamm wie in der App, ICON-CH2 bis 98 h, höchstens 10 Grössen",
-    q("elevation")==="nan,nan,nan,nan" && q("latitude").split(",").length===4 && q("latitude").split(",")[0]===String(C.CREST.lat)
-    && q("forecast_hours")==="99" && !/cell_selection/.test(u) && q("hourly").split(",").length<=10 && q("run")==="2026-11-19T06:00");
-  const s2 = JSON.parse(LF.serialisiere({day, runs:{}, fehlt:{}, lage:{runs:{b:{"09":1}, a:{"03":2, "00":3}}, fehlt:{}}}));
-  ok("Wetterlage: Ausgabe sortiert; ohne Satz Wetterlage bleibt die Datei wie bisher",
-    Object.keys(s2.lage.runs).join()==="a,b" && Object.keys(s2.lage.runs.a).join()==="00,03"
-    && !("lage" in JSON.parse(LF.serialisiere({day, runs:{}, fehlt:{}}))));
+  ok("Wetterlage: falscher Lauf, fehlender Punkt, Lücke in den ersten 25 h, Kamm ohne Temperatur und Fehlermeldung werden abgewiesen; eine Lücke danach nicht",
+    wirft(()=>LF.verdichteLage(icon, day, "06", D2)) && wirft(()=>LF.verdichteLage(icon.slice(0,6), day, hh, D2)) && wirft(()=>LF.verdichteLage(arome, day, hh, D2))
+    && wirft(()=>LF.verdichteLage(loch, day, hh, D2)) && wirft(()=>LF.verdichteLage(kammT, day, hh, D2))
+    && wirft(()=>LF.verdichteLage({error:true, reason:"x"}, day, hh, D2)) && !wirft(()=>LF.verdichteLage(spaet, day, hh, D2)));
+  const qu = u => k => (u.match(new RegExp(`[?&]${k}=([^&]*)`)) || [])[1] || "";
+  const q = qu(LF.urlLage(CH2, day, "06")), qa = qu(LF.urlLage(AR, day, "06"));
+  ok("Wetterlage: Abfrage ohne Höhenkorrektur an den sieben Punkten (Kamm, Besançon und Jura wie in der App), ICON-CH2 bis 98 h, CAPE, höchstens 10 Grössen",
+    q("elevation")===Array(7).fill("nan").join() && q("run")==="2026-11-19T06:00" && q("forecast_hours")==="99" && !/cell_selection/.test(LF.urlLage(CH2, day, "06"))
+    && q("latitude")===[C.CREST.lat, 47.047581, 46.247519, 47.479611, C.BES.lat, C.JURA.lat, 46.004217].join()
+    && q("longitude")===[C.CREST.lon, 7.059147, 6.127742, 8.535961, C.BES.lon, C.JURA.lon, 8.960322].join()
+    && q("hourly").split(",").length<=10 && q("hourly").split(",").includes("cape") && q("hourly").split(",").includes("pressure_msl"));
+  ok("Wetterlage: AROME ohne Druck und Sonne, nur Kamm, Cressier, Genf und Kloten (4 statt 7 Aufrufe)",
+    qa("latitude").split(",").length===4 && qa("elevation")==="nan,nan,nan,nan" && !/pressure_msl|shortwave/.test(qa("hourly")) && qa("forecast_hours")==="43");
+  /* Satz See: Antwort wie die Spots, nur länger; Wert i = Stunde i, damit der Schnitt ab Stunde 25 sichtbar wird */
+  const seeAntwort = (d, h, n, f) => C.SPOTS.map(()=>({hourly:{time:zeit(d, h, n), wind_speed_10m:Array.from({length:n}, (_, i)=>f ? f(i) : i),
+    wind_direction_10m:reihe(250.4, n), wind_gusts_10m:reihe(12.26, n)}}));
+  const s = LF.verdichteSee(seeAntwort(day, hh, 99), day, hh);
+  const ske = seeAntwort(day, hh, 99, i=>i<60 ? i : null); ske.forEach(x=>{ for(let i=60; i<99; i++) x.hourly.wind_direction_10m[i] = x.hourly.wind_gusts_10m[i] = null; });
+  const sk = LF.verdichteSee(ske, day, hh);
+  ok("See: Wind an den drei Spots ab Stunde 25 bis zum Ende des Modells, leere Stunden am Ende fallen weg",
+    Object.keys(s).join()===C.SPOTS.map(x=>x.id).join() && s[C.SPOTS[0].id].ws[0]===25 && s[C.SPOTS[0].id].ws.length===74
+    && s[C.SPOTS[2].id].wd[0]===250 && s[C.SPOTS[2].id].wg[73]===12.3 && sk[C.SPOTS[1].id].ws.length===35 && sk[C.SPOTS[1].id].wd.length===35);
+  ok("See: falscher Lauf, fehlender Spot, Lücke in den Stunden 25 bis 32 und Fehlermeldung werden abgewiesen; ICON-CH1 (bis 33 h) nicht",
+    wirft(()=>LF.verdichteSee(seeAntwort(day, hh, 99), day, "06")) && wirft(()=>LF.verdichteSee(seeAntwort(day, hh, 99).slice(0,2), day, hh))
+    && wirft(()=>LF.verdichteSee(seeAntwort(day, hh, 99, i=>i>=26 && i<=28 ? null : i), day, hh)) && wirft(()=>LF.verdichteSee({error:true, reason:"x"}, day, hh))
+    && !wirft(()=>LF.verdichteSee(seeAntwort(day, hh, 34), day, hh)) && LF.verdichteSee(seeAntwort(day, hh, 34), day, hh)[C.SPOTS[0].id].ws.length===9);
+  const qs = qu(LF.urlSee(CH2, day, "06"));
+  ok("See: dieselbe Abfrage wie die Spots (Zelle über Wasser), aber so weit das Modell rechnet",
+    qs("cell_selection")==="sea" && qs("forecast_hours")==="99" && qs("latitude")===C.SPOTS.map(x=>x.lat).join() && qu(LF.urlSee(AR, day, "06"))("forecast_hours")==="43"
+    && LF.url(CH2, day, "06")===LF.urlSee(CH2, day, "06").replace("forecast_hours=99", "forecast_hours=25"));
+  const s2 = JSON.parse(LF.serialisiere({day, runs:{}, fehlt:{}, lage:{runs:{b:{"09":1}, a:{"03":2, "00":3}}, fehlt:{}},
+    see:{ab:25, runs:{b:{"09":1}, a:{"03":2}}, fehlt:{}}}));
+  ok("Wetterlage und See: Ausgabe sortiert, See mit Startstunde; ohne die neuen Sätze bleibt die Datei wie bisher",
+    Object.keys(s2.lage.runs).join()==="a,b" && Object.keys(s2.lage.runs.a).join()==="00,03" && Object.keys(s2.see).join()==="ab,runs,fehlt"
+    && s2.see.ab===25 && Object.keys(s2.see.runs).join()==="a,b" && Object.keys(s2).join()==="day,runs,fehlt,lage,see,updated"
+    && Object.keys(JSON.parse(LF.serialisiere({day, runs:{}, fehlt:{}}))).join()==="day,runs,fehlt,updated");
 
-  /* Ablauf mit einer Attrappe für fetch: zuerst die Spots, dann die Wetterlage; Tageslimit stoppt beide; Bestehendes bleibt */
+  /* Ablauf mit einer Attrappe für fetch: Spots, dann Wetterlage, dann See; Tageslimit stoppt alle; Bestehendes bleibt */
   spaeter.push((async () => {
     const echt = global.fetch;
-    const antwort = (u, sperre) => { const run = (u.match(/run=([^&]*)/)||[])[1], d = run.slice(0,10), h = run.slice(11,13);
-      if(sperre) return {error:true, reason:"Daily API request limit exceeded. Please try again tomorrow."};
-      if(/elevation=nan/.test(u)) return [1476,445,412,422].map(z=>punkt(z, true, d, h, +(u.match(/forecast_hours=(\d+)/)||[])[1]));
-      return [0,1,2].map(()=>({hourly:{time:zeit(d, h, LF.STUNDEN), wind_speed_10m:reihe(8,LF.STUNDEN), wind_direction_10m:reihe(250,LF.STUNDEN), wind_gusts_10m:reihe(12,LF.STUNDEN)}})); };
-    const attrappe = sperre => { const log = []; global.fetch = async u => { log.push(u); return {status:200, json:async()=>antwort(u, sperre && sperre(u))}; }; return log; };
+    const ist = {lage:u=>/elevation=nan/.test(u), see:u=>!/elevation=nan/.test(u) && !/forecast_hours=25&/.test(u)};
+    const antwort = (u, fehler) => { const run = (u.match(/run=([^&]*)/)||[])[1], d = run.slice(0,10), h = run.slice(11,13);
+      const m = (u.match(/models=([^&]*)/)||[])[1], n = +(u.match(/forecast_hours=(\d+)/)||[])[1];
+      if(fehler) return fehler;
+      if(ist.lage(u)) return antwortLage(m, d, h, n);
+      return seeAntwort(d, h, n, ()=>8); };
+    const attrappe = fehler => { const log = []; global.fetch = async u => { log.push(u); return {status:200, json:async()=>antwort(u, fehler && fehler(u))}; }; return log; };
+    const sperre = {error:true, reason:"Daily API request limit exceeded. Please try again tomorrow."};
+    const zahl = T => Object.values(T.runs).reduce((n, m)=>n+Object.keys(m).length, 0);
+    const alle = {maxSpots:100, maxLage:100, maxSee:100, ende:Date.now()+60e3, log:()=>{}};
     try{
-      const jetzt = Date.parse("2026-11-15T20:30:00Z"), alt = {runs:{icon_d2:{"00":{vin:{ws:[1]}}}}, fehlt:{}};
-      const files = {"2026-11-15":{day:"2026-11-15", runs:alt.runs, fehlt:{}}};
+      const jetzt = Date.parse("2026-11-15T20:30:00Z"), alt = {icon_d2:{"00":{vin:{ws:[1]}}}};
+      const files = {"2026-11-15":{day:"2026-11-15", runs:alt, fehlt:{}}};
       let log = attrappe();
-      const tage = await LF.sammleAlle(files, {von:"2026-11-15", jetzt, maxSpots:100, maxLage:100, ende:Date.now()+60e3, log:()=>{}});
+      const tage = await LF.sammleAlle(files, Object.assign({von:"2026-11-15", jetzt}, alle));
       const f = files["2026-11-15"], nSp = LF.faellig("2026-11-15", jetzt).length, nLa = LF.faellig("2026-11-15", jetzt, 8).length;
-      const lageRuns = Object.values(f.lage.runs).reduce((n, m)=>n+Object.keys(m).length, 0), spRuns = Object.values(f.runs).reduce((n, m)=>n+Object.keys(m).length, 0);
-      ok("Wetterlage im Ablauf: Spots zuerst, dann jeder reife Lauf (ab 8 h) einmal; bestehender Spot-Lauf bleibt unberührt",
-        tage.join()==="2026-11-15" && spRuns===nSp && lageRuns===nLa && f.runs.icon_d2["00"].vin.ws[0]===1
-        && log.findIndex(u=>/elevation=nan/.test(u)) === nSp-1 && f.lage.runs.meteoswiss_icon_ch2["06"].cha.ws.length===99);
+      ok("Ablauf: Spots zuerst, dann Wetterlage, dann See; jeder reife Lauf (ab 8 h) einmal; bestehender Spot-Lauf bleibt unberührt",
+        tage.join()==="2026-11-15" && zahl(f)===nSp && zahl(f.lage)===nLa && zahl(f.see)===nLa && f.runs.icon_d2["00"].vin.ws[0]===1
+        && log.findIndex(ist.lage)===nSp-1 && log.findIndex(ist.see)===nSp-1+nLa && log.length===nSp-1+2*nLa
+        && f.lage.runs[CH2]["06"].cha.ws.length===99 && f.lage.runs[CH2]["06"].lug.p.length===99 && !f.lage.runs[AR]["06"].bes
+        && f.see.ab===25 && f.see.runs[CH2]["06"][C.SPOTS[0].id].ws.length===74);
       log = attrappe();
-      await LF.sammleAlle(files, {von:"2026-11-15", jetzt, maxSpots:100, maxLage:100, ende:Date.now()+60e3, log:()=>{}});
-      ok("Wetterlage im Ablauf: zweiter Lauf holt nichts doppelt", log.length===0);
-      const leer = {}; log = attrappe(u=>!/elevation=nan/.test(u));
-      await LF.sammleAlle(leer, {von:"2026-11-15", jetzt, maxSpots:100, maxLage:100, ende:Date.now()+60e3, log:()=>{}});
-      ok("Wetterlage im Ablauf: Tageslimit bei den Spots stoppt auch die Wetterlage, nichts zählt als Versuch",
+      await LF.sammleAlle(files, Object.assign({von:"2026-11-15", jetzt}, alle));
+      ok("Ablauf: zweiter Lauf holt nichts doppelt", log.length===0);
+      const leer = {}; log = attrappe(u=>!ist.lage(u) && !ist.see(u) ? sperre : null);
+      await LF.sammleAlle(leer, Object.assign({von:"2026-11-15", jetzt}, alle));
+      ok("Ablauf: Tageslimit bei den Spots stoppt auch Wetterlage und See, nichts zählt als Versuch",
         log.length===1 && !(leer["2026-11-15"] && Object.keys(leer["2026-11-15"].fehlt).length));
       const knapp = {}; log = attrappe();
-      await LF.sammleAlle(knapp, {von:"2026-11-15", jetzt, maxSpots:2, maxLage:3, ende:Date.now()+60e3, log:()=>{}});
-      ok("Wetterlage im Ablauf: Höchstzahl je Satz gilt", log.filter(u=>/elevation=nan/.test(u)).length===3 && log.length===5);
+      await LF.sammleAlle(knapp, {von:"2026-11-15", jetzt, maxSpots:2, maxLage:3, maxSee:1, ende:Date.now()+60e3, log:()=>{}});
+      ok("Ablauf: Höchstzahl je Satz gilt", log.filter(ist.lage).length===3 && log.filter(ist.see).length===1 && log.length===6);
+      const frueh = {}; log = attrappe();
+      await LF.sammleAlle(frueh, Object.assign({von:"2026-11-15", jetzt:Date.parse("2026-11-15T07:59:00Z")}, alle));
+      const n0 = log.length, l0 = log.filter(u=>ist.lage(u) || ist.see(u)).length; log = attrappe();
+      await LF.sammleAlle(frueh, Object.assign({von:"2026-11-15", jetzt:Date.parse("2026-11-15T08:00:00Z")}, alle));
+      ok("Ablauf: Wetterlage und See holen einen Lauf erst 8 h nach dem Start, die Spots nach 6 h",
+        n0===4 && l0===0 && log.filter(ist.lage).length===4 && log.filter(ist.see).length===4);
+      const nv = {}; log = attrappe(u=>ist.lage(u) ? {error:true, reason:"Run not available"} : null);
+      await LF.sammleAlle(nv, Object.assign({von:"2026-11-15", jetzt:Date.parse("2026-11-15T08:00:00Z")}, alle));
+      const g = nv["2026-11-15"];
+      ok("Ablauf: Fehlversuche der Wetterlage stehen in deren eigener Liste, nicht bei den Spots; See läuft weiter",
+        Object.keys(g.fehlt).length===0 && Object.keys(g.lage.fehlt).length===4 && Object.values(g.lage.fehlt).every(x=>x.n===1)
+        && zahl(g)===4 && zahl(g.see)===4 && zahl(g.lage)===0);
+      const kaputt = {"2026-11-15":{day:"2026-11-15", runs:{}, fehlt:{}, lage:{runs:null, fehlt:{}}}}, zeilen = [];
+      log = attrappe();
+      const tk = await LF.sammleAlle(kaputt, Object.assign({}, alle, {von:"2026-11-15", jetzt:Date.parse("2026-11-15T08:00:00Z"), log:x=>zeilen.push(x)}));
+      ok("Ablauf: ein unerwarteter Fehler im Satz Wetterlage kostet nur diesen Satz; Spots und See werden geschrieben",
+        tk.join()==="2026-11-15" && zahl(kaputt["2026-11-15"])===4 && zahl(kaputt["2026-11-15"].see)===4 && zeilen.some(x=>/Wetterlage: Fehler, Satz übersprungen/.test(x)));
     } finally { global.fetch = echt; }
   })());
 }
