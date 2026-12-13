@@ -1969,6 +1969,11 @@ bestätigt.
   `kammFaktor`); Ketten der Tage 2 bis 4 mitschreiben; Veraltetes gestrichen; Thermik im Sommer prüfen; Messtabelle für
   alle Kammlagen; 9.11. «stark» statt «stürmisch» (27 kn); Test für die Warnzeile in GitHub Actions.
 
+**Review, vierte Runde (13.12.):** Code und Spec v3 angenommen, keine blockierenden Defekte; B1 und B2 behoben, alle
+Zahlen der Messtabelle nachgerechnet. Hinweise: Ausnahme der Kammstärke (ICON-CH2) in Konsistenzregel 3 genannt;
+Nordwest mit Bise-Gefälle und schwaches Bise-Gefälle unter Inversion als Prüfpunkte bei «Vor dem Bau prüfen»; der Test
+der Warnzeile setzt die Umgebungsvariable für den ganzen Prozess (heute harmlos). Danach gemergt nach `main`.
+
 **Tests:** `eval/selftest.cjs` 69 → 90 bestanden, `eval/aufbau.cjs` in Ordnung. Mutationsprüfung: 17 absichtliche
 Fehler (Reifezeit, Pflichtgrössen, Koordinaten, Fehlerliste, Startstunde See, Fehlerfang, AROME-Punkte, CAPE, Wind in
 Genf, Ausgabe, Reihenfolge, Tageslimit, Fehler im Spot-Satz, fehlender Druckpunkt, Warnzeile), alle erkannt. Action-Lauf an einer

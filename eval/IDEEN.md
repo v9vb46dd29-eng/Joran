@@ -313,7 +313,8 @@ lernen.
    Prognose nur für «Bis zum Abend».
 3. An den Prognosetagen kommt jede Zeile aus denselben Modellen wie das Urteil (ICON-CH1, ICON-CH2, ICON-D2, AROME,
    soweit sie reichen). AROME liefert keinen Druck: Das Gefälle kommt dann aus den ICON-Modellen, ohne Vermerk in der
-   Kette. Kein ICON-EU und keine DWD-Wetterlage in der Kette.
+   Kette. Ausnahme: Die Stärke am Kamm kommt aus ICON-CH2, bis die Faktoren der anderen Modelle gemessen sind. Kein
+   ICON-EU und keine DWD-Wetterlage in der Kette.
 4. Oben und unten getrennt: Der Kamm zeigt die Strömung oben, das Druckgefälle Kloten − Genf die im Mittelland. Unten
    folgt die Luft zwischen Jura und Alpen dem Gefälle (kanalisiert, wie bei der Bise), nicht der geostrophischen
    Richtung. Die Zeile nennt das Gefälle als Antrieb, nicht als Wind: Ob er am See ankommt, sagen «Luftschichten» und
@@ -523,7 +524,9 @@ Bau mit der v3-Lage neu zählen)**
   die App, ist der `kammFaktor` neu zu messen (Holdout, Reviewer). Für ICON-CH1, ICON-D2 und AROME je einen eigenen
   Faktor messen, bevor ihr Kamm die Stärke in «Wetterlage» mitbestimmt.
 - Schwelle des Gefälles (±1,5 hPa) an Ipsach und Vingelz nachmessen, sobald genug Abende vorliegen. Bevor das Gefälle in
-  eine Prognose einfliesst: Holdout und Reviewer.
+  eine Prognose einfliesst: Holdout und Reviewer. Dabei prüfen: ob «nur der Kamm» bei Nordwest bleibt (Bise-Gefälle 46 %
+  gegen 37 % flach, 41 Tage); ob ein schwaches Bise-Gefälle unter Inversion (9.11., +1,7 hPa, keine Bise am See) eine
+  Abstufung der Stärke braucht.
 - Front: Erkennung je Modell gegen die Messung (Druckanstieg, Temperatursturz, Winddrehung).
 - Gewitter: CAPE-Schwelle gegen Gewitterabende (Sommer 2027).
 - Hochnebel: welche Messung heute den Grund belegt (Sonnenscheindauer Cressier?), sonst kein Grund.
