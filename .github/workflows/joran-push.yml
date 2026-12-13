@@ -66,8 +66,8 @@ jobs:
         # Archivierte Läufe der vier Modelle (Open-Meteo Single Runs API) als laeufe/JJJJ-MM-TT.json im Branch «live».
         # Grundlage für eval/kurzfrist.cjs: Was ein Modell zur Zeit X vorhergesagt hat, lässt sich nur so nachspielen.
         # Höchstens 30 Läufe je Lauf (Tageslimit Open-Meteo), jüngste zuerst; ältere Tage füllen sich nach und nach. Fehler halten nichts auf.
-        # Danach, in derselben Zeit, je höchstens 6 Läufe der Sätze Wetterlage (LAGE_MAX; sieben Punkte, Schlüssel «lage») und
-        # See ab 25 h (SEE_MAX; Schlüssel «see») in denselben Tagesdateien: rund 55 Aufrufe je Lauf, solange nachgeholt wird.
+        # Danach, in derselben Zeit, je höchstens 6 Läufe der Sätze Wetterlage (LAGE_MAX; neun Punkte, Schlüssel «lage») und
+        # See ab 25 h (SEE_MAX; Schlüssel «see») in denselben Tagesdateien: rund 65 Aufrufe je Lauf, solange nachgeholt wird.
         # Kein eigener Ordner: Der Schritt «Messreihe veröffentlichen» baut «live» aus einer festen Liste.
         if: always() && (github.event_name == 'schedule' || format('{0}', inputs.test) != 'true')
         continue-on-error: true

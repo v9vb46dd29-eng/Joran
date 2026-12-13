@@ -13,19 +13,20 @@
 
    Drei Sätze in derselben Tagesdatei (ein eigener Ordner ginge beim Veröffentlichen in «live» verloren):
    - Spots (seit v55): Wind an Vingelz, Ipsach, Seemitte, 0 bis 24 h. Grundlage von eval/kurzfrist.cjs.
-   - Wetterlage (seit 13.12.2026, Spec Wetterlage in eval/IDEEN.md): an sieben Punkten die Grössen, mit denen sich die Lage
+   - Wetterlage (seit 13.12.2026, Spec Wetterlage in eval/IDEEN.md): an neun Punkten die Grössen, mit denen sich die Lage
      am See erklären lässt, je Modell so weit es rechnet. So lässt sich nachprüfen, ob ein Modell Kamm, Luftschichten und
      Druckverteilung getroffen hat, und die Erklärung an den Prognosetagen stützt sich auf dieselben Modelle wie das Urteil.
-       cha  Jurakamm (Punkt CREST wie in der App): Wind, Böen, 2 m Temperatur → Zeile «Jurakamm», oberer Wert der Schichtung
+       cha  Jurakamm (Koordinaten CREST wie in der App): Wind, Böen, 2 m Temperatur → Zeile «Jurakamm», oberer Wert der Schichtung
        crm  Cressier, Jurasüdfuss (Station SwissMetNet): Wind, Böen, 2 m Temperatur, Druck, tiefe Wolken, Sonne, Niederschlag,
             CAPE → unterer Wert der Schichtung (wie die Messung Cressier → Chasseral), Hochnebel, Sonne für Thermik und
-              Abend-Joran, Front (Druck, Niederschlag), Gewitterneigung; Druck auch als Seeseite der Joran-Zeichen
+              Abend-Joran, Front (Druck, Niederschlag), Gewitterneigung
        gve, klo  Genf und Kloten: Wind und Druck → Druckgefälle über das Mittelland (Bise oder Südwest), Bise im Genferseebecken
-       bes  Besançon: Druck → Joran-Zeichen «Kaltluft staut sich westlich» (Besançon − Neuchâtel) und Druckdreieck
-       jur  Jurahochfläche bei La Chaux-de-Fonds: Druck → Joran-Zeichen «Jura − See»
+       bes, neu  Besançon und Neuchâtel: Druck → Joran-Zeichen «Kaltluft staut sich westlich» (Besançon − Neuchâtel);
+            Besançon auch im Druckdreieck mit Genf und Kloten
+       jur, mit  Jurahochfläche bei La Chaux-de-Fonds und Seemitte: Druck → Joran-Zeichen «Jura − See»
        lug  Lugano: Druck → Gefälle über die Alpen (Föhn, Nordstau)
      z = Höhe der Modellzelle in m (ohne Höhenkorrektur abgefragt, elevation=nan): Schichtung = Temperaturdifferenz / Höhendifferenz.
-     AROME liefert weder Druck noch Sonne (LAGE_OHNE): Besançon, Jura und Lugano fragt der Satz bei AROME nicht ab, Genf und
+     AROME liefert weder Druck noch Sonne (LAGE_OHNE): die fünf reinen Druckpunkte fragt der Satz bei AROME nicht ab, Genf und
      Kloten haben dort nur Wind. Was ein Modell nicht liefert, fehlt in der Datei.
    - See (seit 13.12.2026): Wind an den drei Spots wie im Spot-Satz, aber ab Stunde 25 bis LAGE_STUNDEN. Darauf stützt sich
      das Urteil der App an den Prognosetagen (app/windbild.js, Modellwind an den Spots); die Spots enden nach 24 h.
@@ -37,8 +38,8 @@
    pr in mm je Stunde (0.1), cp in J/kg (CAPE). Index i = Modellstart + i Stunden; beim Satz See Modellstart + ab + i.
    Spots 0 bis STUNDEN-1, Wetterlage 0 bis LAGE_STUNDEN-1, See ab bis LAGE_STUNDEN-1.
 
-   Last (Open-Meteo zählt jeden Punkt als Aufruf): Wetterlage 7 Aufrufe je Lauf (AROME 4), See 3. Die Action holt höchstens
-   LAGE_MAX und SEE_MAX Läufe je Lauf (je 6): beim Nachholen rund 55 Aufrufe je Action-Lauf, danach rund 280 am Tag. */
+   Last (Open-Meteo zählt jeden Punkt als Aufruf): Wetterlage 9 Aufrufe je Lauf (AROME 4), See 3. Die Action holt höchstens
+   LAGE_MAX und SEE_MAX Läufe je Lauf (je 6): beim Nachholen rund 64 Aufrufe je Action-Lauf, danach rund 300 am Tag. */
 "use strict";
 const fs = require("fs"), path = require("path"), {execFileSync} = require("child_process");
 const C = require("../core.js");
@@ -56,8 +57,10 @@ const REIF_H = 6;                /* ein Lauf wird frühestens 6 h nach dem Start
 const VERSUCHE = 3;              /* so oft wird ein nicht lieferbarer Lauf erneut versucht */
 const URL0 = "https://single-runs-api.open-meteo.com/v1/forecast";
 
-/* Satz Wetterlage. Koordinaten der Stationen: SwissMetNet-Stationsliste (ogd-smn_meta_stations.csv); Besançon und
-   Jurahochfläche wie die Joran-Zeichen der App (core BES, JURA). muss: ohne diese Grössen gilt der Lauf als unvollständig.
+/* Satz Wetterlage. Koordinaten der Stationen: SwissMetNet-Stationsliste (ogd-smn_meta_stations.csv); Besançon,
+   Neuchâtel, Jurahochfläche und Seemitte mit den Koordinaten der Joran-Zeichen der App (core BES, NEUP, JURA, SPOTS).
+   Die Zelle wählt Open-Meteo hier ohne Höhenanpassung (elevation=nan), die App mit: gleiche Koordinaten, nicht
+   unbedingt gleiche Zelle (beim Druck kaum spürbar, am Kamm siehe Spec «Kammzelle»). muss: ohne diese Grössen gilt der Lauf als unvollständig.
    Ein Punkt, der später dazukommt, fehlt in allen schon gesicherten Läufen: hat() holt einen gesicherten Lauf nie neu.
    Neue Punkte deshalb als eigenen Satz anlegen. */
 const LAGE_PUNKTE = [
@@ -67,10 +70,12 @@ const LAGE_PUNKTE = [
   {id:"klo", lat:47.479611, lon:8.535961, v:["ws","wd","p"], muss:[]},
   {id:"bes", lat:C.BES.lat, lon:C.BES.lon, v:["p"], muss:[]},
   {id:"jur", lat:C.JURA.lat, lon:C.JURA.lon, v:["p"], muss:[]},
-  {id:"lug", lat:46.004217, lon:8.960322, v:["p"], muss:[]}
+  {id:"lug", lat:46.004217, lon:8.960322, v:["p"], muss:[]},
+  {id:"neu", lat:C.NEUP.lat, lon:C.NEUP.lon, v:["p"], muss:[]},
+  {id:"mit", lat:C.SPOTS[2].lat, lon:C.SPOTS[2].lon, v:["p"], muss:[]}
 ];
 /* Was ein Modell im Archiv nicht liefert (Single Runs, Doku geprüft am 13.12.2026). Ein Punkt, dem dann nichts bleibt,
-   wird für dieses Modell nicht abgefragt: spart bei AROME drei Aufrufe je Lauf. */
+   wird für dieses Modell nicht abgefragt: spart bei AROME fünf Aufrufe je Lauf. */
 const LAGE_OHNE = {meteofrance_arome_france_hd:["p","sw"]};
 const lagePunkte = m => LAGE_PUNKTE.filter(P=>P.v.some(k=>!(LAGE_OHNE[m]||[]).includes(k)));
 /* Stunden je Modell, so weit es rechnet: ICON-CH1 bis 33 h, ICON-D2 bis 48 h, AROME bis 42 h, ICON-CH2 bis 98 h (reicht für
@@ -237,7 +242,8 @@ async function sammleAlle(files, {von, jetzt, maxSpots, maxLage, maxSee, ende, l
       r.tage.forEach(d=>tage.add(d)); gesperrt = r.gesperrt;
     }catch(e){
       if(satz==="spots") throw e;
-      log(`${SAETZE[satz].name}: Fehler, Satz übersprungen — ${String(e.message||e).slice(0, 120)}`);
+      /* in der Action als Warnung sichtbar: ein Satz, der dauernd scheitert, soll auffallen */
+      log(`${process.env.GITHUB_ACTIONS ? "::warning::" : ""}${SAETZE[satz].name}: Fehler, Satz übersprungen — ${String(e.message||e).slice(0, 120)}`);
     }
   }
   return [...tage].sort();
