@@ -90,7 +90,7 @@ also Ordnung und keine Mauer: Eine Datei kann auf Funktionen einer anderen zugre
 | Windbild: Texte, geschätzte Lagen, Faktoren der geschätzten Stützpunkte, Chasseral-Sektoren je Lage | `eval/windbild.vorlage.json` |
 | Farben, Abstände | `app/app.css` |
 | Wann welcher Push kommt | `push/check.cjs` |
-| Modellläufe sichern (Branch `live`, `laeufe/`) für die Kurzfristmessung | `push/laeufe.cjs`, gemessen mit `eval/kurzfrist.cjs` |
+| Modellläufe sichern (Branch `live`, `laeufe/`) für die Kurzfristmessung und, im Schlüssel `lage` derselben Dateien, für die Erklärung der Wetterlage (Kamm, Cressier, Genf, Kloten) | `push/laeufe.cjs`, gemessen mit `eval/kurzfrist.cjs` |
 | Joran-Zeichen der Modelle sichern (ICON-CH2, `eval/data/joran_prognose.json` auf main) | `eval/joran-prognose.cjs --nur-holen` mit `.github/workflows/joran-archiv.yml` (wöchentlich) |
 | Stationsarchiv für die lernende Prognose (Cressier, Chasseral; Satz k3) | `eval/stationen.cjs` schreibt `eval/data/stationen/`, wöchentlich und am 31.12. in `joran-archiv.yml`, vor jedem Lernlauf lokal in `joran-lernen.yml`; nur der Bot schreibt dorthin |
 | Kündigen Druck und Temperatur den Joran an? (SwissMetNet 2020–heute, Regel E als Wahrheit) | `eval/joran-druck.cjs`, Regeln im Kopf, Aufteilung `eval/split.json` (`joranDruck`) |

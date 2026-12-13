@@ -380,8 +380,9 @@ und Cressier prüfen, nicht nur an Abenden mit Wind.
 
 **Umbau (beim Bau)**
 
-- Archiv der Modellläufe (`push/laeufe.cjs`) um Chasseral und Cressier erweitern: Wind und 2 m Temperatur, alle vier
-  Modelle, nachgeholt ab 15.10.2026. Ohne diese Daten lassen sich Regel 3 und 4 der Konsistenz nicht prüfen.
+- Archiv der Modellläufe (`push/laeufe.cjs`): gebaut am 13.12.2026, wirkt nach dem Merge in main (`eval/ITERATIONEN.md`,
+  «Archiv Wetterlage»). Je Modell Kamm, Cressier, Genf und Kloten: Wind, Temperatur, Druck, tiefe Wolken, Sonne,
+  Niederschlag, nachgeholt ab 15.10.2026. Ohne diese Daten lassen sich Regel 3 und 4 der Konsistenz nicht prüfen.
 - Die App holt Kamm und 2 m Temperatur für alle vier Modelle (heute nur ICON-CH2 am Kamm).
 - Die Lage kommt aus derselben Logik wie das Windbild (heute `vorwahl` in `app/windbild.js`), keine zweite Lagelogik. Die
   Auswahl der Bausteine gehört in den Rechenkern, damit `eval/selftest.cjs` sie prüfen kann.

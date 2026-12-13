@@ -1889,3 +1889,38 @@ Umgesetzt: Tabelle oben mit der heutigen Grenze, Prüffälle 21.10., 22.10., 31.
 Ebenfalls umgesetzt: Fehlalarme als Gegenrechnung, Bise-Beleg je Tag (0.53–0.75 statt 0.62–0.75), Folgerung zu den Zellen
 nur noch für ICON-CH2, «am Nordufer bei Wingreis» statt «auf dem offenen See», App-Satz «mehr Wind, als an Vingelz und
 Ipsach gemessen wird». Code unverändert (`gleich.cjs`: 0 Abweichungen), Merge mit main (PR #59) ohne Verlust.
+
+## Archiv Wetterlage (13.12.2026): Modellläufe an Kamm, Cressier, Genf und Kloten
+
+**Auftrag (Simon, 13.12.):** «baue die Erweiterung, sofern ein Reviewer sie freigibt. Das Kriterium ist: die Lage
+verständlich erklären wie eine Meteorologin. Alle relevanten Infos sind in der Erklärung enthalten.» Grundlage: Spec
+Wetterlage v2 in `eval/IDEEN.md`. Keine Änderung an App, Urteil oder Push.
+
+**Was gebaut ist:** `push/laeufe.cjs` sichert neben den Spots einen zweiten Satz in derselben Tagesdatei
+(`laeufe/JJJJ-MM-TT.json`, Schlüssel `lage`). Kein eigener Ordner im Branch `live`, weil die Push-Action `live` aus einer
+festen Liste baut und einen weiteren Ordner verlöre. `eval/kurzfrist.cjs` liest nur `runs` und bleibt unberührt.
+
+| Punkt | Grössen | wofür in der Erklärung |
+|---|---|---|
+| Jurakamm (Punkt `CREST` wie in der App) | Wind, Böen, 2 m Temperatur | Zeile «Jurakamm»; oberer Wert der Schichtung |
+| Cressier (Station SwissMetNet) | Wind, Böen, 2 m Temperatur, Druck, tiefe Wolken, Sonne, Niederschlag | unterer Wert der Schichtung wie in der Messung; Hochnebel; Sonne für Thermik und Abend-Joran; Front (Druck, Niederschlag) |
+| Genf, Kloten | Druck | Druckgefälle über das Mittelland, das Mass der Bise |
+
+- Je Modell, so weit es rechnet: ICON-CH1 bis 33 h, ICON-D2 bis 48 h, AROME bis 42 h, ICON-CH2 bis 98 h (Abend von Tag 4).
+  Ohne Höhenkorrektur abgefragt (`elevation=nan`), mit der Höhe der Modellzelle `z`: Schichtung = Temperaturdifferenz durch
+  Höhendifferenz.
+- Vor dem Bau geprüft (Single Runs API, über Firecrawl, weil das Tageskontingent von Open-Meteo in dieser Umgebung
+  erschöpft war; Läufe 15.10. und 19.11.): Alle vier Modelle liefern die Grössen auch für alte Läufe; AROME ohne Druck und
+  ohne Sonne. Zellen am Kamm: ICON-CH1 1476 m, ICON-D2 1439 m, AROME 1490 m, ICON-CH2 1237 m (Chasseral 1594 m). Cressier:
+  427 bis 496 m (Station 431 m).
+- Bewusst nicht gesichert: Joran-Zeichen je Modell (die App zeigt sie nur aus ICON-CH2, und die sichert
+  `joran-archiv.yml`), Föhn (keine eigene Lage am Bielersee), Höhenwind 850 hPa (liefern die vier Modelle bei Open-Meteo
+  nicht).
+- Last: vier Punkte in einer Abfrage (bei Open-Meteo vier Aufrufe), höchstens 15 Läufe je Action-Lauf (`LAGE_MAX`), nach
+  den Spots und in deren Zeitbudget; Tageslimit stoppt beide Sätze. Nachholen ab 15.10.: rund 1650 Läufe, gut ein Tag.
+  Danach 28 Läufe je Tag. Eine Tagesdatei wächst von rund 28 auf rund 90 KB, im Jahr rund 33 MB.
+
+**Tests:** `eval/selftest.cjs` 69 → 81 bestanden (12 neue: Verdichten, fehlende Grössen, Abweisen, Abfrage, Ausgabe,
+Ablauf mit Attrappe für fetch), `eval/aufbau.cjs` in Ordnung. Action-Lauf an einer Kopie von `origin/live` mit Attrappe:
+60 Tagesdateien bleiben 60, alle bisherigen Spot-Läufe unverändert, 15 Läufe Wetterlage dazu, 1651 offen.
+Nicht geprüft: eine echte Abfrage aus der Action (erst nach dem Merge); ein Fehler dort hält nichts auf.
