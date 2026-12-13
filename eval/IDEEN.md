@@ -247,3 +247,7 @@ integrieren lässt: welche Fragen der Text beantworten soll (z. B. Lage, Druckve
 oder ausbleibt), wo er steht, wie lang er ist, ob er nur bei Wind erscheint, und welche Daten Joran schon hat (Lage aus
 Messung und Prognose im Windbild, Kammwind Chasseral, Druckgefälle Jura, Schichtung Cressier–Chasseral, Höhenwind 850 hPa).
 Erst danach eine Spec und einen kleinen Entwurf.
+
+**Referenz (Simon, 13.12.2026):** die Erklärungen von MeteoSchweiz (Wetterbericht, Lagebeschreibung, Blog), als Vorbild
+für Ton und Tiefe: Fachbegriffe wie Bise, Föhn, Kaltfront oder Inversion kurz erklärt, Ursache vor Wirkung. Nur als
+Vorbild für die Sprache; ihre Texte nicht übernehmen.
