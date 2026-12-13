@@ -1835,11 +1835,26 @@ zeigt dasselbe: Mit so wenigen Tagen kippen die Klassen. Die Regeln haben in bei
 Seemitte, «Seemitte ist nicht gemessen». Nach dem Hinweis auf v29: «du entscheidest, ob es sich lohnt, Biel Hafen
 aufzunehmen und einen PR zu öffnen».
 
-**Entscheid (Claude): Biel Hafen kommt nicht in die Stufe.**
+**Entscheid (Claude): Biel Hafen kommt nicht in die Stufe, Seemitte bleibt.**
 - In der Stufe zählen Modellpunkte, keine Messstationen. Die Wahrheit kommt weiter nur aus Vingelz und Ipsach.
-- Ohne Seemitte geht der foilbare 17.10. verloren (v29). Ein Ersatz müsste diesen Tag halten.
-- An der Bucht haben die Modelle nur wenige Wasserzellen (`cell_selection=sea`, Zellen aus
-  `eval/data/prognose_vortag.json`, Abruf 11.11.2026):
+- Seemitte hält foilbare Tage, kostet aber Fehlalarme. Nachgerechnet mit der heutigen Grenze (`FEST.cut = 3`, seit v31),
+  Prognose am Vortag, Entwicklungstage 16.10.–5.11., Stufe ohne Seemitte über `spots.mit = 0`:
+
+| Fenster | Schwelle | Recall mit → ohne Seemitte | Fehlalarme mit → ohne | verlorene foilbare Tage |
+|---|---|---|---|---|
+| Abend | 12 kn | 4/5 → 4/5 | 8/16 → 1/16 | – |
+| Abend | 13 kn | 4/4 → 3/4 | 6/17 → 0/17 | 21.10. |
+| Abend | 14 kn | 4/4 → 3/4 | 4/17 → 0/17 | 21.10. |
+| Tag | 12 kn | 8/9 → 5/9 | 5/12 → 0/12 | 22.10., 31.10., 2.11. |
+| **Tag (Simon)** | **13 kn** | **7/7 → 4/7** | **5/14 → 0/14** | **21.10., 22.10., 2.11.** |
+| Tag | 14 kn | 5/6 → 4/6 | 4/15 → 0/15 | 21.10. |
+
+  Ein verpasster Tag wiegt schwerer als ein Fehlalarm (`eval/README.md`), also bleibt Seemitte. Ein Ersatz müsste die
+  verlorenen Tage halten.
+- Korrektur zu v29: Dort ging ohne Seemitte der 17.10. verloren, gerechnet mit der damaligen Grenze «möglich». Seit v31
+  gilt «wahrscheinlich», und der 17.10. ist auch mit Seemitte nur «möglich». Als Beleg taugt er nicht mehr (Review v63).
+- Biel Hafen liegt am Ufer der Bucht und kann den offenen See nicht vertreten. An der Bucht haben die Modelle nur wenige
+  Wasserzellen (`cell_selection=sea`, Zellen aus `eval/data/prognose_vortag.json`, Abruf 11.11.2026):
 
 | Modell | Vingelz | Ipsach | Seemitte |
 |---|---|---|---|
@@ -1848,20 +1863,28 @@ aufzunehmen und einen PR zu öffnen».
 | ICON-D2 | 47.126, 7.219 | 47.126, 7.219 | 47.095, 7.171 |
 | AROME | 47.13, 7.22 | 47.12, 7.22 | 47.09, 7.18 |
 
-  In ICON-CH1 und ICON-D2 teilen Vingelz und Ipsach schon eine Zelle, in ICON-CH2 liegt die Zelle von Ipsach 0,7 km
-  vom Hafen Biel. Biel Hafen (47.133, 7.238) fällt deshalb in drei von vier Modellen vermutlich auf eine Zelle, die schon
-  zählt [Annahme: am 12.12. nicht abgefragt, Tageskontingent von Open-Meteo erschöpft, Previous Runs API in der
-  Cloud-Umgebung gesperrt]. Der Tausch wirkte dann wie «Seemitte raus», und das ist seit v29 verworfen.
-- Nordlage wie am 17.10. kommt in Biel über Land. Dass der Punkt dort mehr Wind rechnet als Seemitte, ist nicht zu
-  erwarten [Einschätzung, nicht gemessen].
-- Wieder aufnehmen nur, wenn eine Abfrage zeigt, dass Biel Hafen in mindestens zwei Modellen eine eigene Wasserzelle
-  hat. Dann messen wie in v29: Der Recall darf in keiner Zeile und bei keiner Nutzer-Einstellung sinken, Prüffall 17.10.
+  In ICON-CH2 ist die Zelle von Ipsach auch die nächste zu Biel Hafen (0,7 km). In ICON-CH1, ICON-D2 und AROME ist offen,
+  ob Biel Hafen eine eigene Zelle bekommt [nicht abgefragt: am 12.12. Tageskontingent von Open-Meteo erschöpft, Previous
+  Runs API in der Cloud-Umgebung gesperrt].
+- Biel als vierter Punkt zusätzlich zu Seemitte: nicht gebaut. Mit Seemitte liegt der Recall bei Simons Einstellung schon
+  bei 7/7; ein weiterer Punkt kann nur Fehlalarme dazubringen.
+- Wieder aufnehmen nur, wenn eine Abfrage zeigt, dass Biel Hafen in mindestens zwei Modellen eine eigene Wasserzelle hat.
+  Dann messen wie oben: Der Recall darf in keiner Zeile und bei keiner Nutzer-Einstellung sinken. Prüffälle 21.10., 22.10.,
+  31.10. und 2.11.
 
 **Gebaut:** nur Text. Erklärung «Prognose» in `index.html`: «der stärkste von drei Modellpunkten … In Seemitte misst
-niemand … Bei Bise rechnet er meist zu viel Wind». Beleg: An jedem der 9 Bise-Tage mass der stärkere Seespot nur 0.62
-bis 0.75 des Modellwerts in Seemitte (v30). Grund: «Spot» liess sich als Messstation lesen. Stufe, Push und Rückblick
-unverändert.
+niemand … Ohne ihn hätte die Prognose im Archiv je nach Einstellung bis zu drei foilbare Tage verpasst. Dafür kommen fast
+alle Fehlalarme von ihm, vor allem bei Bise: Dann rechnet er meist mehr Wind, als an Vingelz und Ipsach gemessen wird.»
+Beleg Bise: An allen 9 Bise-Tagen aus v29 mass der stärkere Seespot je Tag nur 0.53–0.75 des Modellwerts in Seemitte
+(Fenster Abend und Tag, Methode wie `eval/lage-faktor.cjs`). Grund: «Spot» liess sich als Messstation lesen. Stufe,
+Push und Rückblick unverändert. Im Diagramm und in der Diagnose heisst es weiter «Spot» (`app/live.js`).
 
-**Nebenbefund:** ICON-CH2 rechnet «Vingelz» 3,8 km SW auf dem offenen See vor Wingreis. Ein Vergleich von Modell und
-Messung an Vingelz betrifft in ICON-CH2 nicht denselben Ort. Zur Kenntnis, Eintrag in `eval/NAECHSTE-SCHRITTE.md`
-(Technische Restpunkte).
+**Nebenbefund:** ICON-CH2 rechnet «Vingelz» 3,8 km SW am Nordufer bei Wingreis (0,4 km NO der Station Wingreis). Ein
+Vergleich von Modell und Messung an Vingelz betrifft in ICON-CH2 nicht denselben Ort. Zur Kenntnis, Eintrag in
+`eval/NAECHSTE-SCHRITTE.md` (Technische Restpunkte).
+
+**Review (unabhängiger Subagent): ANNEHMEN MIT AUFLAGEN.** Blockierend: Der Beleg «17.10.» galt nur mit der Grenze vor v31.
+Umgesetzt: Tabelle oben mit der heutigen Grenze, Prüffälle 21.10., 22.10., 31.10. und 2.11., App-Satz «bis zu drei foilbare Tage».
+Ebenfalls umgesetzt: Fehlalarme als Gegenrechnung, Bise-Beleg je Tag (0.53–0.75 statt 0.62–0.75), Folgerung zu den Zellen
+nur noch für ICON-CH2, «am Nordufer bei Wingreis» statt «auf dem offenen See», App-Satz «mehr Wind, als an Vingelz und
+Ipsach gemessen wird». Code unverändert (`gleich.cjs`: 0 Abweichungen), Merge mit main (PR #59) ohne Verlust.
