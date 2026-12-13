@@ -1853,7 +1853,7 @@ aufzunehmen und einen PR zu öffnen».
   verlorenen Tage halten.
 - Korrektur zu v29: Dort ging ohne Seemitte der 17.10. verloren, gerechnet mit der damaligen Grenze «möglich». Seit v31
   gilt «wahrscheinlich», und der 17.10. ist auch mit Seemitte nur «möglich». Als Beleg taugt er nicht mehr (Review v63).
-- Biel Hafen liegt am Ufer der Bucht und kann den offenen See nicht vertreten. An der Bucht haben die Modelle nur wenige
+- Biel Hafen liegt am Ufer der Bucht und kann den offenen See kaum vertreten [Einschätzung]. An der Bucht haben die Modelle nur wenige
   Wasserzellen (`cell_selection=sea`, Zellen aus `eval/data/prognose_vortag.json`, Abruf 11.11.2026):
 
 | Modell | Vingelz | Ipsach | Seemitte |
@@ -1867,7 +1867,8 @@ aufzunehmen und einen PR zu öffnen».
   ob Biel Hafen eine eigene Zelle bekommt [nicht abgefragt: am 12.12. Tageskontingent von Open-Meteo erschöpft, Previous
   Runs API in der Cloud-Umgebung gesperrt].
 - Biel als vierter Punkt zusätzlich zu Seemitte: nicht gebaut. Mit Seemitte liegt der Recall bei Simons Einstellung schon
-  bei 7/7; ein weiterer Punkt kann nur Fehlalarme dazubringen.
+  bei 7/7; dort kann ein weiterer Punkt nur Fehlalarme dazubringen. Bei 12 kn und 14 kn (Tag) liegt der Recall unter 1,
+  ob Biel dort einen Tag gewänne, ist nicht gemessen.
 - Wieder aufnehmen nur, wenn eine Abfrage zeigt, dass Biel Hafen in mindestens zwei Modellen eine eigene Wasserzelle hat.
   Dann messen wie oben: Der Recall darf in keiner Zeile und bei keiner Nutzer-Einstellung sinken. Prüffälle 21.10., 22.10.,
   31.10. und 2.11.

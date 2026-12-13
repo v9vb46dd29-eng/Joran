@@ -18,9 +18,9 @@ Kontrolle: GitHub → Actions → «Joran Push» zeigt alle 10 Minuten einen Lau
 
 ## Cloudflare-Builds
 
-Cloudflare baut und deployt den Worker bei jedem Push auf `main`. Vorschau-Builds für andere Branches sind aus
-(Worker `joran` → Settings → Build → Branch control → «Enable Preview Builds», abgeschaltet am 13.12.2026). Sie
-scheiterten bei jedem Branch an einem Fehler von Cloudflare: Der Vorschau-Build bekommt eine falsche Worker-Kennung
-(`WRANGLER_CI_MATCH_TAG`, gemeldet in cloudflare/developer-platform#100), und wrangler bricht mit «name must match» ab.
-Eine Vorschau bringt bei diesem Worker nichts. Braucht es sie doch, als Befehl für die Vorschau
-`env -u WRANGLER_CI_MATCH_TAG npx wrangler versions upload` eintragen.
+Cloudflare baut und deployt den Worker bei jedem Push auf `main`. Vorschau-Builds für andere Branches gehören
+abgeschaltet (Worker `joran` → Settings → Build → Branch control → «Enable Preview Builds»). Sie scheitern bei jedem
+Branch an einem Fehler von Cloudflare: Der Vorschau-Build bekommt eine falsche Worker-Kennung (`WRANGLER_CI_MATCH_TAG`,
+gemeldet in cloudflare/developer-platform#100), und wrangler bricht mit «name must match» ab. Stand 13.12.2026: noch
+nicht wirksam, der Build zu PR #58 lief nach dem Abschalten weiter. Eine Vorschau bringt bei diesem Worker nichts.
+Braucht es sie doch, als Befehl für die Vorschau `env -u WRANGLER_CI_MATCH_TAG npx wrangler versions upload` eintragen.
