@@ -251,3 +251,105 @@ Erst danach eine Spec und einen kleinen Entwurf.
 **Referenz (Simon, 13.12.2026):** die Erklärungen von MeteoSchweiz (Wetterbericht, Lagebeschreibung, Blog), als Vorbild
 für Ton und Tiefe: Fachbegriffe wie Bise, Föhn, Kaltfront oder Inversion kurz erklärt, Ursache vor Wirkung. Nur als
 Vorbild für die Sprache; ihre Texte nicht übernehmen.
+
+### Entscheide aus der Fragerunde (Simon, 13.12.2026)
+
+| Punkt | Entscheid |
+|---|---|
+| Frage | Warum weht es am See, oder warum nicht? Kette Jura → Luftschichten → See. Keine grossräumige Lage (dafür fehlen Daten) |
+| Form | Kette mit bis zu vier kurzen Zeilen, kein Fliesstext. Eine Zeile steht nur, wenn sie etwas sagt (Claude, nach Prüfung an Archivtagen) |
+| Ort | Blatt «Erklärungen», «Tag im Detail», direkt unter dem Urteil. Startseite unverändert |
+| Gegen Überladung | Ersetzt die Hinweise «Höhenwind» und «Anzeichen für Joran». Deren Werte stehen im Klappteil «Worauf das beruht» |
+| Wann | Immer, auch bei Flaute. Alle 4 Tage: heute mit Messung, sonst «nach Modell» |
+| Heute | Lage von jetzt (gemessen) und, falls die Prognose etwas anderes sagt, der Wechsel bis zum Zeitfenster |
+| Machart | Textbausteine aus Regeln, keine KI. Jeder Satz hängt an einem Datenpunkt |
+| Belege | Belegtes bestimmt, Unbelegtes markiert («Bisher an wenigen Tagen gemessen», «Vermutlich») |
+| Grenzen | Urteil, Regeln und Push ändern sich nicht. Der Text ändert keine Bewertung |
+| Erfolg | Vor dem Einbau Nachspielen an Archivtagen (siehe unten) |
+
+### Spec v1 (Entwurf, nicht gebaut)
+
+**Zeilen der Kette**
+
+| Zeile | Sagt | Quelle heute / andere Tage | Steht nur, wenn |
+|---|---|---|---|
+| **Jura** | Stärke und Lage auf dem Kamm: «Starker Westwind.», «Mässige Bise.», «Kaum Wind.» | Chasseral gemessen / Kammprognose ICON-CH2 (× `kammFaktor`) | immer |
+| **Dazwischen** | Schichtung: kommt der Wind herunter? | Cressier → Chasseral gemessen / ICON-EU 2 m gegen 850 hPa | Wind oben aus West, Süd oder Nordwest; Südost nur bei Inversion; Bise am See unter anderem Kammwind. Nicht bei Bise oben, nicht bei Flaute |
+| **See** | Wirkung an Vingelz und Ipsach | Satz je Lage aus `data/windbild.json` (Status steuert den Ton); heute an die Messung gebunden | immer |
+| **Bis zum Abend** | Wechsel der Lage bis ins Zeitfenster | Prognose der Lage fürs Zeitfenster | nur heute und nur bei Wechsel. West und Süd zählen als eine Lage |
+
+**Schwellen**
+
+- Stärke auf dem Kamm: unter 10 kn «kaum Wind», 10–16 «mässig», 17–27 «stark», ab 28 «stürmisch».
+- Durchmischt bei West und Süd ab 4 K je km (`regeln.lapseMin`). Bei Nordwest gilt 8 K je km: Erst ab dort trennt die
+  Schichtung beim Abend-Joran in Cressier (`eval/joran-druck.cjs`, H3; beim Front-Joran nicht gesichert). Zwischen 4 und 8
+  heisst es «nur schwach durchmischt».
+
+**Bindung an die Messung (nur heute, Zeile «See»)**
+
+- Muster sagt Wind (West oder Süd, durchmischt), am See weniger als 8 kn und weniger als die Hälfte vom Kamm:
+  «Davon kommt bisher wenig an. Ob er noch durchkommt, ist offen.»
+- Muster sagt ruhig (Inversion), am See ab 10 kn: «Es weht trotzdem. Die Schichtung erklärt das heute nicht.»
+- Bei Bise und Südost fällt «Zum Foilen reicht es selten» weg, wenn am See schon 12 kn oder mehr gemessen sind.
+
+**Ton**
+
+- Ursache vor Wirkung. Fachbegriff im selben Satz erklärt («Am Boden liegt kalte Luft (Inversion).»).
+- Namen wie im Windbild: Nordwest ohne Regel E heisst nicht «Joran».
+- Keine Zahlen in der Kette. Die Werte (Kamm, Schichtung, Höhenwind, Druckzeichen) stehen im Klappteil «Worauf das beruht».
+
+**Beispiele (aus dem Archiv, 14 Uhr)**
+
+*19.11.2026, West, durchmischt* (Abend: Ipsach bis 25 kn, Vingelz bis 16 kn)
+- **Jura:** Starker Westwind.
+- **Dazwischen:** Die Luft ist durchmischt. Der Wind kann bis auf den See hinunterkommen.
+- **See:** Der Wind folgt dem See nach Nordosten. Ipsach bekommt ihn voll, Vingelz liegt im Windschatten des Jurahangs.
+
+*9.11.2026, West, Inversion* (Abend: höchstens 3 kn)
+- **Jura:** Stürmischer Westwind.
+- **Dazwischen:** Am Boden liegt kalte Luft (Inversion). Der Wind oben gleitet darüber hinweg.
+- **See:** Es kommt kaum etwas an.
+
+*11.12.2026, Nordwest ohne Regel E* (Abend: höchstens 6 kn)
+- **Jura:** Stürmischer Nordwestwind.
+- **Dazwischen:** Die Luft ist nur schwach durchmischt. Für den Joran reicht das meist nicht.
+- **See:** Noch kein Joran: In Cressier kommt er nicht an. Bisher kam am See danach meist West oder kein Wind.
+
+*2.12.2026, Flaute*
+- **Jura:** Kaum Wind.
+- **See:** Ruhig.
+
+**Umbau (beim Bau)**
+
+- Die Lage muss aus derselben Logik kommen wie das Windbild (heute `vorwahl` in `app/windbild.js`), keine zweite
+  Lagelogik. Die Auswahl der Bausteine gehört in den Rechenkern, damit `eval/selftest.cjs` sie prüfen kann.
+- Methodentext: ein kurzer Absatz «Wetterlage» statt der Absätze zu Höhenwind und Joran-Zeichen im Einzelfall.
+- Version an allen Dateien hochzählen (`node eval/aufbau.cjs`).
+
+### Prüfung an Archivtagen (Claude, 13.12.2026)
+
+Entwurf der Bausteine als Wegwerfskript (nicht im Repo), 57 Tage vom 16.10. bis 12.12.2026, Zustand um 14 Uhr, Abgleich mit
+dem Abend 16–21 Uhr. Lage nur nachgebildet (Chasseral ab 10 kn, Bise am See ab 4 kn, Regel E vereinfacht), nicht die
+Logik der App.
+
+- **Die Kette trägt.** 24 Tage zwei Zeilen (Flaute, Bise, Südost), 18 Tage drei, 15 Tage mit der Zeile «Bis zum Abend».
+- **Ohne Bindung an die Messung geht es nicht.** Bei West mit durchmischter Luft kam um 14 Uhr an 5 von 17 Tagen am See
+  kaum Wind an; bei Inversion wehte es an 1 von 9 Tagen trotzdem (9.12.: Ipsach 15 kn). Der reine Mustersatz hätte dort der
+  Messung widersprochen.
+- **Mit Bindung:** um 14 Uhr kein Widerspruch (zum Teil durch die Bindung selbst). Abend: 53 von 57 Tagen ohne Befund.
+  Befunde: 21.10. und 15.11. «bisher wenig», abends kamen 19 bzw. 12 kn; 17.10. und 12.11. «dreht auf Nord», am See kam
+  Nordost, das die Lage-Regel «Bise» nennt.
+- **Nicht geprüft:** Joran mit Regel E (kein Fall um 14 Uhr), Abend-Joran und Thermik (Archiv erst ab Oktober), die
+  anderen Tage nach Modell (ICON-EU-Archiv nur 16.10.–5.11.2026).
+
+**Offen**
+
+- [OFFEN] Nord auf dem Kamm, Nordost am See: Satz der Nordlage («vermutlich durchs Taubenloch») statt der Bise? Am 17.10.
+  kamen so 14 kn an Ipsach. Erst mit mehr Nordlagen entscheiden.
+- [OFFEN] Erfolgskriterium vor dem Einbau: Nachspielen mit der echten Lage-Logik an mindestens 8 Tagen (West durchmischt,
+  West bei Inversion, Bise, Südost, Nordwest ohne Regel E, Nord, Flaute, ein Tag nach Modell). Bestanden, wenn kein Satz
+  der Seemessung widerspricht und Simon zu jedem Tag in einem Satz sagen kann, warum es so war. Das Blatt hat danach
+  nicht mehr Blöcke als vorher.
+- [OFFEN] Sommer 2027: Texte für Joran mit Regel E, Abend-Joran und Thermik am See nachprüfen (bis dahin «vermutlich»).
+- Später, nicht in v1: Bewölkung und Sonne (Thermik, Abend-Joran), Druckgefälle Genf–Kloten (Bise), damit der Text auch
+  die grossräumige Lage nennen kann.
