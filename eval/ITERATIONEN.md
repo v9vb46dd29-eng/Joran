@@ -1806,6 +1806,29 @@ Korrekturen). Danach nur drei Textkorrekturen in diesem Eintrag (ein Intervall u
 «bestätigt», ein nicht gemessener Satz gestrichen). Offen und vertretbar: Die Messung rechnet bei fehlender Schichtung mit
 dem Ersatzwert, die App zeigt dann keine Zahl; heute ist die Schichtung in allen 2672 Fällen gemessen.
 
+## Lernlauf 12.12.2026 mit allen Läufen: Befund «K1 zu vorsichtig» (v57) korrigiert
+
+Die Push-Action hat die Modellläufe bis 15.10. nachgeholt (59 Tage; je Modell rund 460 Läufe, ICON-CH2 230). Lernlauf
+von Hand gestartet (Action «Joran Lernlauf», 12.12. 15:10 UTC, alle Schritte grün), Daten bis 11.12.: **aktiv keine.**
+Lokal mit demselben Stand nachgerechnet, gleiche Zahlen. Erste Testwoche jetzt 26.10. statt 16.11.
+
+| K1, 12 kn | 1–3 h | 4–6 h |
+|---|---|---|
+| Testfälle (foilbar, Tage mit Wind) | 1413 (310, 16) | 1174 (257, 16) |
+| besser als AROME | 11 % | 19 % |
+| K1 − 0.8 · AROME, 90 % | 0.005 [−0.001, 0.014] | 0.001 [−0.004, 0.006] |
+| Klasse 0.1–0.3: P / beobachtet (n) | 0.18 / 0.38 (66) | 0.19 / 0.41 (54) |
+| Klasse 0.7–0.9: P / beobachtet (n) | 0.83 / 0.60 (55) | 0.81 / 0.69 (54) |
+| Mitte 0.1–0.9: P / beobachtet (n) | 0.48 / 0.50 (169) | 0.50 / 0.55 (159) |
+| Regeln | R1 ja, R2 nein, R3 nein, R4 ja | R1 ja, R2 nein, R3 nein, R4 ja |
+
+Bei 14 kn: 41 % und 32 % besser als AROME, aber nicht mehr gesichert (obere Grenzen 0.003 und 0.010; 11 Tage mit Wind).
+Am 10.12. war es mit 3 Tagen noch gesichert.
+
+**Korrektur:** Der Befund aus v57 («K1 ist zu vorsichtig, nicht zu kühn», Mitte 0.69 / 0.94) beruhte auf den Testwochen ab
+16.11. mit 9 Windtagen, fast alle Westlagen. Mit 16 Windtagen stimmt die Mitte; K1 ist an den Rändern zu scharf. Beides
+zeigt dasselbe: Mit so wenigen Tagen kippen die Klassen. Die Regeln haben in beiden Fällen richtig «nein» gesagt.
+
 ## v63 (12.12.2026): Biel als Prognosepunkt verworfen, Erklärtext präzisiert
 
 **Auftrag (Simon, 12.12.):** Die Stufe soll je Stunde den stärksten Wert von Vingelz, Ipsach und Biel nehmen statt

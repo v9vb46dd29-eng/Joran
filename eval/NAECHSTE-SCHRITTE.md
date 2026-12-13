@@ -8,8 +8,9 @@ Stand 11.11.2026 (v19), Windbild nachgeführt am 14.11.2026 (v36), App aufgeräu
 - Kurzfristprognose 1–6 h (v56): Die Push-Action sichert jeden Modelllauf (`laeufe/`). Am 1. jedes Monats misst der
   Lernlauf (`joran-lernen.yml`, `eval/lernlauf.cjs`) die Varianten K1 und K1b und schaltet die bessere nach den Regeln in
   `eval/kurzfrist.cjs` selbst ein oder aus (Push bei jedem Wechsel). Danach meldet der Claude-Messlauf (06:34) den Stand.
-  Stand 11.12.2026: nicht aktiv (K1 bei 12 kn 11–12 % besser als AROME, nötig 20 % gesichert; 9 von 10 Tagen mit Wind;
-  in der Mitte zu vorsichtig, Prognose 69 %, beobachtet 94 %). Seit v57 strengere Regeln R2 und R3 (`eval/ITERATIONEN.md`).
+  Stand 12.12.2026 (Lernlauf mit allen Läufen ab 15.10., Daten bis 11.12.): nicht aktiv. K1 bei 12 kn 11 % (1–3 h) und
+  19 % (4–6 h) besser als AROME, die 20 % nicht gesichert; R1 erfüllt (16 Tage mit Wind in den Testwochen); R3 verfehlt in
+  den Klassen 0.1–0.3 (zu tief) und 0.7–0.9 (zu hoch), die Mitte zusammen stimmt. Seit v57 strengere Regeln R2 und R3.
   **1.4.2027:** Ist dann keine Variante aktiv, legt der Messlauf Simon den Entscheid vor, ob neue Merkmale oder eine
   neue Variante (z. B. K2) gebaut werden, mit Vorschlag und Zahlen (Simon, 11.12.2026).
 

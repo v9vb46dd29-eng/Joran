@@ -194,13 +194,15 @@ Abend-Joran und Thermik lassen sich erst ab Mai suchen. Gesucht wird nur mit der
 
 Grundlage: `eval/kurzfrist.cjs`, erste Messung in `eval/ITERATIONEN.md`. Jede Variante wird vor ihrer ersten Messung
 eingefroren (Datum im Skript) und zählt nur auf den Wochen danach. Erst bauen, wenn K1 mindestens einen Sommer gemessen ist
-oder K1 an R3 (zu vorsichtig) hängen bleibt, während R1 und R2 erfüllt sind.
+oder K1 an R3 (Wahrscheinlichkeiten nicht verlässlich) hängen bleibt, während R1 und R2 erfüllt sind.
 
 1. **K2 Kalibrierung:** nachgeschaltete Kalibrierung (isotonisch) gegen die Vorsicht in den mittleren Klassen. Kleineres λ
    ist geprüft und verworfen (11.12.2026: λ 0.1 rechnet fast gleich wie K1), ebenso Merkmale zur Persistenz (bringen
    nichts). Die Vorsicht kommt wohl aus wenigen Windtagen, nicht aus der Strafe. Seit v57 prüft R3 auch die Mitte
-   zusammen; K1 fällt dort bei 12 kn durch (Stand 10.12.: Prognose 69 % und 62 %, beobachtet 94 % und 97 %). Bleibt das
-   so, wenn R1 erfüllt ist, ist K2 der nächste Durchgang.
+   zusammen. Mit allen Läufen ab 15.10. (12.12.2026) stimmt die Mitte (1–3 h: Prognose 48 %, beobachtet 50 %), aber K1 ist
+   an den Rändern zu scharf: 0.1–0.3 sagt 18 %, beobachtet 38 %; 0.7–0.9 sagt 83 %, beobachtet 60 %. Die Vorsicht vom 10.12.
+   war ein Effekt der wenigen Testwochen. Eine Kalibrierung hilft in beide Richtungen; bleibt R3 verfehlt, während R1 und
+   R2 erfüllt sind, ist K2 der nächste Durchgang.
 2. **Gewicht je Modell:** als K1b eingefroren (11.12.2026, Satz «einzeln», zählt ab 14.12.). AROME und ICON-CH1 erfassen
    82 % und 74 % der foilbaren Stunden, ICON-CH2 und ICON-D2 57 % und 51 % (Spätherbst, Westlagen). Ob das über Bise,
    Joran und thermischen Wind hält, zeigt K1b im Lernlauf.
