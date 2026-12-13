@@ -171,3 +171,8 @@ Ziel von Simon: die Prognose kurzfristig schlagen, Kette Messung → Regeln → 
   Jura gegen See kündigt den Joran allein nicht an).
 - Höhenwind-Archiv: ICON-CH2 liefert keine Druckflächen, Previous Runs auch nicht. Die Auswertung nutzt die jüngsten
   Läufe von ICON-EU und ist damit eher zu günstig.
+- Modellzellen am See (`cell_selection=sea`, Abruf 11.11.2026, `eval/data/prognose_vortag.json`): ICON-CH1 und ICON-D2
+  legen Vingelz und Ipsach in dieselbe Zelle. ICON-CH2 rechnet «Vingelz» 3,8 km SW am Nordufer bei Wingreis
+  (47.105, 7.179). Wer Modell und Messung an Vingelz vergleicht, vergleicht in ICON-CH2 nicht denselben Ort. Zur
+  Kenntnis; die App zeigt die Zellen unter «Diagnose: verwendete Modellzellen». Biel Hafen als Prognosepunkt statt
+  Seemitte ist verworfen (v63 in `eval/ITERATIONEN.md`).
