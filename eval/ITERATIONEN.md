@@ -1979,4 +1979,19 @@ Fehler (Reifezeit, Pflichtgrössen, Koordinaten, Fehlerliste, Startstunde See, F
 Genf, Ausgabe, Reihenfolge, Tageslimit, Fehler im Spot-Satz, fehlender Druckpunkt, Warnzeile), alle erkannt. Action-Lauf an einer
 Kopie von `origin/live` mit Attrappe: 60 Tagesdateien bleiben 60, Spots in allen Dateien unverändert, je 6 Läufe
 Wetterlage und See dazu (67 Aufrufe).
-Nicht geprüft: eine echte Abfrage aus der Action (erst nach dem Merge); ein Fehler dort hält nichts auf.
+Nicht geprüft vor dem Merge: eine echte Abfrage aus der Action.
+
+**Test nach dem Merge (13.12., 21:22 UTC):** Action von Hand ausgelöst wie durch den Worker (test=false; Push-Prüfung
+in der Ruhezeit, keine Nachricht). Alle Schritte erfolgreich, keine Warnung. Log: Spots 3 von 3, Wetterlage 6 von 6
+(1664 offen), See 6 von 6 (1664 offen).
+- `live`: 60 Tagesdateien bleiben 60, nur 2026-12-13 geändert (62,6 KB), Spot-Läufe 1652 → 1655.
+- Wetterlage: alle vier Modelle; ICON 9 Punkte, AROME 4 ohne Druck und Strahlung; CAPE in allen. Kammzelle wie erwartet
+  (ICON-CH1 1476 m, ICON-CH2 1237, ICON-D2 1439, AROME 1490). Länge je Lauf 34 / 99 / 49 / 43 Stunden, See ab Stunde 25
+  entsprechend 9 / 74 / 24 / 18.
+- Seemitte (alle ICON) und Lugano (ICON-CH2) melden Zellhöhe 0 (Seezelle); der Druck dort liegt innerhalb 0,5 hPa von
+  Cressier und Neuchâtel, `pressure_msl` ist also brauchbar.
+- Gegen die Messung (SwissMetNet, 12–21 UTC): Gefälle Kloten − Genf gemessen −2,2 bis −3,9 hPa, Modelle −1,1 bis
+  −3,5 (am Abend schwächer; ICON-CH2 um 20 UTC knapp «flach» statt «Südwest»). Kamm gemessen 23–36 kn aus West bis
+  Westnordwest, Modelle 8–21 kn mit derselben Drehung um 16–17 UTC; AROME am schwächsten. Das bestätigt den Prüfpunkt
+  «eigener Faktor je Modell» der Spec v3.
+- Offen: Längen je Startstunde nach dem Nachholen auszählen (H3), Warnungen der ersten Tage ansehen.
