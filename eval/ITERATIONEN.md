@@ -1955,9 +1955,23 @@ Action, wenn ein neuer Satz scheitert; zwei Tests (Tageslimit in der Wetterlage 
 nicht verschluckt). Offen für die ersten Tage nach dem Merge: Längen je Modell und Startstunde auszählen (H3), Kammzelle
 (Spec v3).
 
-**Tests:** `eval/selftest.cjs` 69 → 89 bestanden, `eval/aufbau.cjs` in Ordnung. Mutationsprüfung: 16 absichtliche
+**Review, dritte Runde (13.12.):** Code angenommen; Spec v3 abgelehnt mit zwei Defekten, beide nachgerechnet und
+bestätigt.
+- B1: «Westwind nur in der Höhe» widersprach bei durchmischter Luft der Zeile «Luftschichten» und der Messung (ohne
+  Gefälle trotzdem 33 % Wind in Cressier). → Die Wetterlage nennt oben den Kamm und unten das Gefälle als Antrieb, nie
+  ob der Wind herunterkommt: «{Kamm} über dem Jura, im Mittelland kaum Druckgefälle.»
+- B2: «69 % der Tage mit Nordwest am Kamm: unten Bise-Gefälle» war die geostrophische Richtung des Druckdreiecks, nicht
+  das Gefälle Kloten − Genf. Mit diesem ist es meist flach (73 %), Südwest 22 %, Bise 6 %, und es ändert den Wind am See
+  kaum (32 bis 46 %). → Bei Nordwest nennt die Zeile nur den Kamm.
+- Hinweise umgesetzt: Südost mit Gefälle (Bise-Gefälle 38 % gegen 4 % flach); Richtungswort immer das des Kamms; Gefälle
+  als Antrieb formuliert, nicht als Wind; Beispiel Prognosetag und Wortgrenze (zwei Sätze, bis 16 Wörter); Front und
+  Gewitter heute in «Bis zum Abend» mit eigenen Sätzen; Stärke am Kamm aus demselben Wert wie das Windbild (ICON-CH2 mit
+  `kammFaktor`); Ketten der Tage 2 bis 4 mitschreiben; Veraltetes gestrichen; Thermik im Sommer prüfen; Messtabelle für
+  alle Kammlagen; 9.11. «stark» statt «stürmisch» (27 kn); Test für die Warnzeile in GitHub Actions.
+
+**Tests:** `eval/selftest.cjs` 69 → 90 bestanden, `eval/aufbau.cjs` in Ordnung. Mutationsprüfung: 17 absichtliche
 Fehler (Reifezeit, Pflichtgrössen, Koordinaten, Fehlerliste, Startstunde See, Fehlerfang, AROME-Punkte, CAPE, Wind in
-Genf, Ausgabe, Reihenfolge, Tageslimit, Fehler im Spot-Satz, fehlender Druckpunkt), alle erkannt. Action-Lauf an einer
+Genf, Ausgabe, Reihenfolge, Tageslimit, Fehler im Spot-Satz, fehlender Druckpunkt, Warnzeile), alle erkannt. Action-Lauf an einer
 Kopie von `origin/live` mit Attrappe: 60 Tagesdateien bleiben 60, Spots in allen Dateien unverändert, je 6 Läufe
 Wetterlage und See dazu (67 Aufrufe).
 Nicht geprüft: eine echte Abfrage aus der Action (erst nach dem Merge); ein Fehler dort hält nichts auf.

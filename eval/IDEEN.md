@@ -257,7 +257,7 @@ Vorbild für die Sprache; ihre Texte nicht übernehmen.
 | Punkt | Entscheid |
 |---|---|
 | Frage | Warum weht es am See, oder warum nicht? Kette Wetterlage → Jurakamm → Luftschichten → Am See. Die Wetterlage ist die Strömung über dem Mittelland aus Druckgefälle und Kamm, aus derselben Quelle wie die übrigen Zeilen; Hoch und Tief erst in einer späteren Stufe (Simon, 13.12., Spec v3) |
-| Form | Kette, heute höchstens fünf Zeilen, an den Prognosetagen höchstens drei; je ein Satz mit höchstens 10 Wörtern (Wetterlage an den Prognosetagen bis 14). Kein Fliesstext. Eine Zeile steht nur, wenn sie das Ergebnis mitentscheidet |
+| Form | Kette, heute höchstens fünf Zeilen, an den Prognosetagen höchstens drei; je ein Satz mit höchstens 10 Wörtern (Wetterlage an den Prognosetagen zwei Sätze, zusammen bis 16). Kein Fliesstext. Eine Zeile steht nur, wenn sie das Ergebnis mitentscheidet |
 | Leitlinie | Verständlich erklären und einordnen, aber auf das Wesentliche reduziert (Simon). Gelöst mit Regeln für Kürze und Konsistenz (Spec v2, v3) |
 | Konsistenz | Die Erklärung passt zu den Daten, die die App zeigt (Simon). An den Prognosetagen dieselben Modelle wie das Urteil |
 | Modelle | Schweizer, deutsches und französisches Modell berücksichtigen, soweit möglich und nützlich (Simon). Namen nur, wenn eines abweicht. Ab Tag 3 am Abend rechnet nur ICON-CH2 |
@@ -281,8 +281,8 @@ lernen.
 
 **Was v3 gegenüber v2 ändert**
 
-- Neue erste Zeile «Wetterlage»: die Strömung über dem Mittelland aus dem Druckgefälle Kloten − Genf und dem Wind am
-  Kamm, oben und unten getrennt. Grund: Das Gefälle entscheidet mit (Messung unten, bis 40 Prozentpunkte).
+- Neue erste Zeile «Wetterlage»: oben der Wind am Kamm, unten das Druckgefälle Kloten − Genf im Mittelland, getrennt
+  genannt. Grund: Das Gefälle entscheidet mit (Messung unten, bis 51 Prozentpunkte: Bise am Kamm 74 gegen 23 %).
 - Prognosetage gröber: Wetterlage, Am See, Bisher. Die Luftschichten je Modell sind keine eigene Zeile mehr; Inversion,
   Front oder Gewitter stehen als Zusatz in der Wetterlage, wenn sie entscheiden.
 - Heute bis fünf Zeilen: Wetterlage, Jurakamm, Luftschichten, Am See, dann «Bis zum Abend», nach dem Zeitfenster
@@ -293,11 +293,11 @@ lernen.
 
 1. Eine Frage: Warum weht es am See, oder warum nicht? Was dazu nichts beiträgt, steht im Klappteil «Worauf das beruht».
 2. Heute höchstens 5 Zeilen, an den Prognosetagen höchstens 3. Je ein Satz mit höchstens 10 Wörtern; die Zeile
-   «Wetterlage» an den Prognosetagen bis 14 Wörter, weil sie Stärke und einen Zusatz trägt. Zahlen nur in «Bisher» und
-   «Rückblick».
+   «Wetterlage» an den Prognosetagen zwei Sätze (Lage mit Stärke, höchstens ein Zusatz), zusammen bis 16 Wörter. Zahlen
+   nur in «Bisher» und «Rückblick».
 3. Eine Zeile oder ein Zusatz steht nur, wenn er das Ergebnis mitentscheidet. Bewölkung, Niederschlag, Front und
-   Gewitter erscheinen nur als Grund in «Wetterlage» oder «Luftschichten», nie als eigene Zeile. «Luftschichten» heute nur
-   bei Wind oben aus West, Süd oder Nordwest, bei Südost nur bei Inversion, bei Bise am See unter anderem Kammwind.
+   Gewitter erscheinen nur als Grund in «Wetterlage», «Luftschichten» oder heute in «Bis zum Abend», nie als eigene
+   Zeile. «Luftschichten» heute nur bei Wind oben aus West, Süd oder Nordwest, bei Südost nur bei Inversion, bei Bise am See unter anderem Kammwind.
    «Jurakamm» entfällt, wenn die Wetterlage schon sagt, dass oben kaum Wind weht. «Bis zum Abend» nur bei einem Wechsel.
    Modellnamen nur, wenn ein Modell abweicht.
 4. Nichts doppelt: keine Werte, die Urteil oder Diagramm schon zeigen. Der Satz «Am See» ist die Kurzform des
@@ -314,9 +314,11 @@ lernen.
 3. An den Prognosetagen kommt jede Zeile aus denselben Modellen wie das Urteil (ICON-CH1, ICON-CH2, ICON-D2, AROME,
    soweit sie reichen). AROME liefert keinen Druck: Das Gefälle kommt dann aus den ICON-Modellen, ohne Vermerk in der
    Kette. Kein ICON-EU und keine DWD-Wetterlage in der Kette.
-4. Oben und unten getrennt: Der Kamm zeigt die Strömung oben, das Druckgefälle die unten. Weichen sie ab, nennt die
-   Zeile beide («Nordwest über dem Jura, darunter Bise.»). Gemessen 2010–2026: An 69 % der Tage mit Nordwest am Kamm
-   herrscht unten Bise-Gefälle.
+4. Oben und unten getrennt: Der Kamm zeigt die Strömung oben, das Druckgefälle Kloten − Genf die im Mittelland. Unten
+   folgt die Luft zwischen Jura und Alpen dem Gefälle (kanalisiert, wie bei der Bise), nicht der geostrophischen
+   Richtung. Die Zeile nennt das Gefälle als Antrieb, nicht als Wind: Ob er am See ankommt, sagen «Luftschichten» und
+   «Am See». Ausnahme Nordwest: Dort entscheidet das Gefälle nicht (Messung unten), die Zeile nennt nur den Kamm. Mit
+   Nordwest am Kamm ist das Gefälle meist flach (73 %), Südwest 22 %, Bise 6 %.
 5. Sind sich die Modelle einig, stehen keine Namen. Weicht eines ab: «…, ICON-D2: kaum Wind.» Zwei gegen zwei: «Die
    Modelle sind uneinig.»
 6. Passen Ursache und Modellwerte am See nicht zusammen, sagt es «Am See»: «Die Modelle zeigen am See trotzdem wenig.»
@@ -327,24 +329,29 @@ lernen.
 **Wetterlage: Typen und Sätze**
 
 Gefälle = Druck Kloten − Genf, Mittel über die Stunden (heute: die letzten drei Stunden; Prognosetage: das Zeitfenster).
-Schwelle ±1,5 hPa (gesetzt, nicht optimiert). Kamm: Lage ab 10 kn, Sektoren wie im Windbild.
+Schwelle ±1,5 hPa (gesetzt, nicht optimiert). Kamm: Lage ab 10 kn, Sektoren wie im Windbild. {Kamm} ist das Wort des
+Sektors am Kamm wie im Windbild (Westwind, Südwestwind, Südwind, Nordwind, Nordostwind, Ostwind, Südostwind), nie ein
+anderes.
+
+Ein Satz, zwei Hälften: oben, dann unten.
 
 | Kamm (oben) | Gefälle (unten) | Satz |
 |---|---|---|
-| West, Südwest, Süd | Südwest (≤ −1,5) | «Westlage: Der Druck fällt nach Nordosten.» |
-| West, Südwest, Süd | flach | «Westwind nur in der Höhe, unten kaum Gefälle.» |
-| West, Südwest, Süd | Bise (≥ +1,5) | «Oben Westwind, darunter Bise.» |
-| Nordwest | Bise, Südwest oder flach | «Nordwest über dem Jura, darunter Bise.» / «…, darunter Südwest.» / «Nordwest über dem Jura.» |
-| Nord, Nordost, Ost | Bise | «Bise: Der Druck ist im Nordosten höher.» |
-| Nord, Nordost, Ost | flach oder Südwest | «Nordostwind nur in der Höhe.» |
-| Südost | beliebig | «Südostwind über dem Jura.» |
-| unter 10 kn | Bise | «Bise nur unten, darüber kaum Wind.» |
-| unter 10 kn | Südwest | «Südwestgefälle, aber oben kaum Wind.» |
-| unter 10 kn | flach | «Flache Druckverteilung, kaum Antrieb für Wind.» |
+| ab 10 kn, nicht Nordwest | Südwest (≤ −1,5) | «{Kamm} über dem Jura, im Mittelland Druckgefälle für Südwestwind.» |
+| ab 10 kn, nicht Nordwest | flach | «{Kamm} über dem Jura, im Mittelland kaum Druckgefälle.» |
+| ab 10 kn, nicht Nordwest | Bise (≥ +1,5) | «{Kamm} über dem Jura, im Mittelland Druckgefälle für Bise.» |
+| Nordwest | beliebig | «Nordwestwind über dem Jura.» |
+| unter 10 kn | Südwest | «Über dem Jura kaum Wind, im Mittelland Druckgefälle für Südwestwind.» |
+| unter 10 kn | flach | «Über dem Jura kaum Wind, im Mittelland kaum Druckgefälle.» |
+| unter 10 kn | Bise | «Über dem Jura kaum Wind, im Mittelland Druckgefälle für Bise.» |
 
-An den Prognosetagen trägt die Zeile die Stärke am Kamm (Worte wie bei «Jurakamm»: mässig, stark, stürmisch), z. B. «Westlage, am Jura
-starker Westwind: Der Druck fällt nach Nordosten.», und höchstens einen Zusatz, in dieser Reihenfolge (Schwellen vor dem
-Bau messen):
+Der Satz sagt nicht, ob Wind kommt; das sagen die nächsten Zeilen. So bleibt er auch bei Thermik richtig.
+
+An den Prognosetagen trägt die Zeile die Stärke am Kamm (Worte wie bei «Jurakamm»: mässig, stark, stürmisch), z. B.
+«Starker Westwind über dem Jura, im Mittelland Druckgefälle für Südwestwind.». Der Kamm kommt dort aus demselben Wert,
+mit dem das Windbild die Lage wählt (heute ICON-CH2 mit `kammFaktor`); die anderen Modelle erst, wenn ihre Kammzelle
+geprüft und ihr Faktor gemessen ist (siehe «Vor dem Bau prüfen»). Dazu höchstens ein Zusatz als zweiter Satz, in dieser
+Reihenfolge (Schwellen vor dem Bau messen):
 
 - Front im Zeitfenster (Druckanstieg, Temperatursturz, Winddrehung, wie die Front-Joran-Erkennung der App): «Kaltfront am
   Abend, danach Nordwest.»
@@ -358,17 +365,22 @@ zum Abend».
 **Messung dazu (Claude, 13.12.2026).** SwissMetNet 2010–2026, 6005 Tage, Mittel 11–13 UTC. Wind am See = Cressier 16–20
 Uhr mindestens 10 kn (nicht Ipsach oder Vingelz).
 
-| Lage am Mittag | mit Gefälle | ohne Gefälle |
-|---|---|---|
-| West am Kamm, durchmischt | Südwest: 73 % (549 Tage) | 33 % (544) |
-| Bise am Kamm, durchmischt | Bise: 74 % (284) | 23 % (122) |
-| Süd am Kamm, durchmischt | Südwest: 73 % (64) | 29 % (324) |
-| West am Kamm, Inversion | Südwest: 29 % (58) | 5 % (222) |
-| Kamm unter 10 kn, durchmischt | Bise: 22 % (258) | 11 % (1666) |
+| Kamm am Mittag | Südwest-Gefälle | flach | Bise-Gefälle |
+|---|---|---|---|
+| West, Südwest, durchmischt | 73 % (549 Tage) | 33 % (544) | 20 % (15) |
+| Süd, durchmischt | 73 % (64) | 29 % (324) | 17 % (6) |
+| Nordwest, durchmischt | 32 % (153) | 37 % (493) | 46 % (41) |
+| Nord, durchmischt | 50 % (4) | 17 % (115) | 38 % (101) |
+| Nordost, Ost, durchmischt | (1 Tag) | 23 % (122) | 74 % (284) |
+| Südost, durchmischt | (1 Tag) | 4 % (83) | 38 % (34) |
+| unter 10 kn, durchmischt | 27 % (64) | 11 % (1666) | 22 % (258) |
+| West, Südwest, Inversion | 29 % (58) | 5 % (222) | 0 % (10) |
 
+- Felder unter 20 Tagen sind nur Hinweise. Bei Nordwest ändert das Gefälle wenig (32 bis 46 %): darum dort nur der Kamm.
 - Gefälle allein: flach 17 % (4183), Südwest 58 % (917), Bise 41 % (905).
-- Druckdreieck mit Basel: bestätigt die Richtung unten (Kamm West → unten West oder Südwest 69 %, Bise → Bise 81 %),
-  bringt für die Kette nichts dazu.
+- Druckdreieck mit Basel (geostrophische Richtung, nur Tage ab 1 hPa je 100 km): Kamm West oder Südwest → West oder
+  Südwest 69 %, Kamm Nordost oder Ost → Nordost oder Ost 81 %. Es zeigt die grossräumige Richtung, nicht die kanalisierte
+  Strömung im Mittelland, und bringt für die Kette nichts dazu.
 - Föhn (Lugano − Kloten ab 4 hPa): 28 % gegen 23 % ohne; Nordstau (ab −4 hPa) 35 %. Entscheidet am See kaum: nur Klappteil.
 - Zum Vergleich die DWD-Wetterlage: 0 bis 10 Punkte (siehe «Offen»).
 
@@ -403,10 +415,13 @@ Uhr mindestens 10 kn (nicht Ipsach oder Vingelz).
   - Nordwest ohne Regel E: «Noch kein Joran: In Cressier kommt er nicht an.»
   - West oder Süd mit Wind am See (ab 8 kn): Vingelz ab 1.2 × Ipsach «Heute hat Vingelz mehr als Ipsach.», über
     0.7 × Ipsach «Ipsach und Vingelz bekommen ähnlich viel.», sonst die Kurzform.
+- Am See an den Prognosetagen: mit dem Zusatz Inversion und wenig Modellwind am See «Es kommt kaum etwas an.»; sonst die
+  Kurzform des Windbilds; passen Ursache und Modellwerte nicht zusammen, Konsistenzregel 6.
 - Bis zum Abend: «Laut Prognose dreht er auf …», «Laut Prognose lässt der Wind oben nach.», «Laut Prognose kommt oben …
-  auf.» Hält die Lage, steht keine Zeile.
-- Sagt die Wetterlage schon «darunter Bise», entfällt «Darunter weht Bise.»; bei Inversion steht dann «Kalte Luft am
-  Boden (Inversion), der Wind bleibt oben.»
+  auf.», «Laut Prognose kommt am Abend eine Kaltfront.», «Laut Prognose sind Gewitter mit Böen möglich.» Hält die Lage,
+  steht keine Zeile.
+- «Druckgefälle für Bise» (Wetterlage) und «Darunter weht Bise.» (Luftschichten) sind nicht doppelt: das eine ist der
+  Antrieb, das andere der gemessene Wind. Beide stehen.
 - Rückblick (heute nach dem Zeitfenster; erwartet = Urteil und Kette um 14 Uhr, mitgeschrieben):
   - «Wie erwartet: Ipsach bis 19 kn.» oder «Wie erwartet: ruhig.»
   - «Anders als erwartet: kaum Wind.» mit dem Glied der Kette, das nicht hielt, als zweitem Satz: «Die Inversion hielt.»,
@@ -416,8 +431,9 @@ Uhr mindestens 10 kn (nicht Ipsach oder Vingelz).
 
 **Zeile «Bisher»: zeigt, was Joran gelernt hat**
 
-- Zählt im Archiv die Abende mit derselben Lage um 14 Uhr (Zeile der Wetterlage-Tabelle und durchmischt oder stabil)
-  und wie oft danach im Zeitfenster Vingelz oder Ipsach die Schwelle erreichte. Der Tag selbst zählt nicht mit.
+- Zählt im Archiv die Abende mit derselben Lage um 14 Uhr (Lage des Windbilds, Gefälle Südwest, flach oder Bise ausser
+  bei Nordwest, durchmischt oder stabil) und wie oft danach im Zeitfenster Vingelz oder Ipsach die Schwelle erreichte.
+  Der Tag selbst zählt nicht mit.
 - Worte: ab 70 % «Meist», 40–69 % «Oft», 10–39 % «Selten», darunter «Fast nie», bei 0 «Nie», jeweils «Wind am
   Abend (k von n)». Unter 8 Abenden: «Erst n Abende mit dieser Lage.» Ohne Abend: «Noch kein Abend mit dieser Lage.»
 - Der monatliche Lernlauf rechnet die Zahlen neu. Mit jedem Monat wird der Satz genauer.
@@ -443,36 +459,35 @@ am besten traf; «Gestern» mit dem Rückblick.
 Bau mit der v3-Lage neu zählen)**
 
 *21.10.2026, West, durchmischt, Gefälle −1,47 hPa* (Abend: Ipsach bis 19 kn)
-- **Wetterlage:** Westwind nur in der Höhe, unten kaum Gefälle.
+- **Wetterlage:** Westwind über dem Jura, im Mittelland kaum Druckgefälle.
 - **Jurakamm:** Starker Westwind.
 - **Luftschichten:** Durchmischt, der Wind kann bis zum See hinunter.
 - **Am See:** Davon kommt bisher wenig an.
 - **Bisher:** Oft Wind am Abend (10 von 16).
-- Grenzfall: Das Gefälle lag knapp unter der Schwelle, der Wind kam trotzdem. Genau das zeigt der Rückblick am Abend; die
-  Schwelle ist vor dem Bau an den Seestationen nachzumessen.
+- Kein Widerspruch: Ohne Gefälle kommt Westwind seltener an (33 gegen 73 %), aber durchmischt holt die Luft ihn herunter.
 
-*9.11.2026, West am Kamm, darunter Bise-Gefälle (+1,7 hPa), Inversion* (Abend: höchstens 3 kn)
-- **Wetterlage:** Oben Westwind, darunter Bise.
-- **Jurakamm:** Stürmischer Westwind.
+*9.11.2026, West am Kamm, Bise-Gefälle (+1,7 hPa), Inversion* (Abend: höchstens 3 kn)
+- **Wetterlage:** Westwind über dem Jura, im Mittelland Druckgefälle für Bise.
+- **Jurakamm:** Starker Westwind.
 - **Luftschichten:** Kalte Luft am Boden (Inversion), der Wind bleibt oben.
 - **Am See:** Es kommt kaum etwas an.
 - **Bisher:** Erst 6 Abende mit dieser Lage.
 
 *11.12.2026, Nordwest ohne Regel E, Gefälle −2,5 hPa* (Abend: höchstens 6 kn)
-- **Wetterlage:** Nordwest über dem Jura, darunter Südwest.
+- **Wetterlage:** Nordwestwind über dem Jura.
 - **Jurakamm:** Stürmischer Nordwestwind, zunehmend.
 - **Luftschichten:** Nur schwach durchmischt, für Joran reicht das meist nicht.
 - **Am See:** Noch kein Joran: In Cressier kommt er nicht an.
 - **Bisher:** Erst 1 Abend mit dieser Lage.
 
 *2.12.2026, Flaute, Gefälle −0,8 hPa*
-- **Wetterlage:** Flache Druckverteilung, kaum Antrieb für Wind.
+- **Wetterlage:** Über dem Jura kaum Wind, im Mittelland kaum Druckgefälle.
 - **Am See:** Ruhig.
 - **Bisher:** Nie Wind am Abend (0 von 10).
 
 *Prognosetag, Form (keine Archivwerte)*
-- **Wetterlage:** Westlage, am Jura starker Westwind: Der Druck fällt nach Nordosten. Unten liegt kalte Luft.
-- **Am See:** Die Modelle zeigen am See trotzdem wenig.
+- **Wetterlage:** Starker Westwind über dem Jura, im Mittelland Druckgefälle für Südwestwind. Unten liegt kalte Luft.
+- **Am See:** Es kommt kaum etwas an.
 - **Bisher:** Selten Wind am Abend (2 von 9).
 
 **Spätere Stufe: Hoch und Tief (Simon, «perspektivisch»; nicht gebaut)**
@@ -492,7 +507,8 @@ Bau mit der v3-Lage neu zählen)**
 - Die Lage kommt aus derselben Logik wie das Windbild (heute `vorwahl` in `app/windbild.js`), keine zweite Lagelogik. Die
   Auswahl der Bausteine gehört in den Rechenkern, damit `eval/selftest.cjs` sie prüfen kann.
 - Mitschreiben (Review H8): Die Push-Action rechnet die Kette um 14 Uhr mit demselben Rechenkern und legt sie ab (Lage,
-  Bausteine, Quelle, Vorlauf), in einer bestehenden Tagesdatei, kein neuer Ordner in `live`. Grundlage für «Rückblick»
+  Bausteine, Quelle, Vorlauf), in einer bestehenden Tagesdatei, kein neuer Ordner in `live`. Auch die Ketten der Tage 2
+  bis 4 (wenige Bytes), damit der Lernlauf prüft, ob die Erklärung der Prognosetage stimmte. Grundlage für «Rückblick»
   und spätere Auswertung.
 - Langzeitwert Cressier je Lage: einmal aus SwissMetNet gerechnet, im Lernlauf jährlich nachgeführt.
 - Methodentext: ein kurzer Absatz «Wetterlage» statt der Absätze zu Höhenwind und Joran-Zeichen.
@@ -504,18 +520,18 @@ Bau mit der v3-Lage neu zählen)**
   Erklärt eine uneinige Schichtung die uneinigen Werte am See? Nur wenn ja, nennt die Kette Modellnamen.
 - Kammzelle (Review H1): Die App fragt den Kamm mit Höhenanpassung ab (beste Höhe unter 3 × 3 Zellen), das Archiv ohne
   (nächste Zelle). Je Modell lat/lon beider Abfragen vergleichen und festlegen, welche Zelle die Kette nutzt. Wechselt
-  die App, ist der `kammFaktor` neu zu messen (Holdout, Reviewer).
+  die App, ist der `kammFaktor` neu zu messen (Holdout, Reviewer). Für ICON-CH1, ICON-D2 und AROME je einen eigenen
+  Faktor messen, bevor ihr Kamm die Stärke in «Wetterlage» mitbestimmt.
 - Schwelle des Gefälles (±1,5 hPa) an Ipsach und Vingelz nachmessen, sobald genug Abende vorliegen. Bevor das Gefälle in
   eine Prognose einfliesst: Holdout und Reviewer.
 - Front: Erkennung je Modell gegen die Messung (Druckanstieg, Temperatursturz, Winddrehung).
 - Gewitter: CAPE-Schwelle gegen Gewitterabende (Sommer 2027).
 - Hochnebel: welche Messung heute den Grund belegt (Sonnenscheindauer Cressier?), sonst kein Grund.
-- Cressier gegen Neuchâtel im reduzierten Druck (Seeseite der Joran-Zeichen), eine Abfrage nach dem Merge.
 
 **Erfolg**
 
-Nachspielen mit der echten Lage-Logik an mindestens 8 Tagen heute (West durchmischt, West bei Inversion, oben West
-darunter Bise, Bise, Südost, Nordwest ohne Regel E, Nord, Flaute) und an 5 Prognosetagen aus dem Archiv (Westlage, Bise,
+Nachspielen mit der echten Lage-Logik an mindestens 8 Tagen heute (West durchmischt, West bei Inversion, West mit
+Bise-Gefälle, Bise, Südost, Nordwest ohne Regel E, Nord, Flaute) und an 5 Prognosetagen aus dem Archiv (Westlage, Bise,
 Nordwest, flach, ein Tag mit Front). Bestanden, wenn kein Satz der Seemessung oder der Anzeige widerspricht und Simon zu
 jedem Tag in einem Satz sagen kann, warum es so war. Das Blatt hat danach nicht mehr Blöcke als vorher.
 
@@ -549,11 +565,9 @@ Logik der App.
 
 - [OFFEN] Nord auf dem Kamm, Nordost am See: Satz der Nordlage («vermutlich durchs Taubenloch») statt der Bise? Am 17.10.
   kamen so 14 kn an Ipsach. Erst mit mehr Nordlagen entscheiden.
-- [OFFEN] Erfolgskriterium vor dem Einbau: Nachspielen mit der echten Lage-Logik an mindestens 8 Tagen (West durchmischt,
-  West bei Inversion, Bise, Südost, Nordwest ohne Regel E, Nord, Flaute, ein Tag nach Modell). Bestanden, wenn kein Satz
-  der Seemessung widerspricht und Simon zu jedem Tag in einem Satz sagen kann, warum es so war. Das Blatt hat danach
-  nicht mehr Blöcke als vorher.
+- [OFFEN] Erfolgskriterium vor dem Einbau: siehe «Erfolg» in Spec v3.
 - [OFFEN] Sommer 2027: Texte für Joran mit Regel E, Abend-Joran und Thermik am See nachprüfen (bis dahin «vermutlich»).
+  Dabei prüfen, ob die Wetterlage bei Thermik einen Zusatz braucht (Sonne, Bewölkung).
 - [OFFEN] Vor dem Bau: je Modell Kamm und Luftschichten gegen die Messung prüfen (siehe «Vor dem Bau prüfen»), sobald das
   Archiv nachgeholt ist. Das Archiv selbst ist gebaut (13.12.2026).
 - Grossräumige Lage, geprüft und geparkt (Claude, 13.12.2026; Spec v3 nimmt stattdessen das Druckgefälle Kloten − Genf):

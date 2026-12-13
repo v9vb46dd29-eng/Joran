@@ -320,9 +320,14 @@ const spaeter = [];   /* asynchrone Prüfungen, vor der Schlusszeile abgewartet 
         && zahl(g)===4 && zahl(g.see)===4 && zahl(g.lage)===0);
       const kaputt = {"2026-11-15":{day:"2026-11-15", runs:{}, fehlt:{}, lage:{runs:null, fehlt:{}}}}, zeilen = [];
       log = attrappe();
-      const tk = await LF.sammleAlle(kaputt, Object.assign({}, alle, {von:"2026-11-15", jetzt:Date.parse("2026-11-15T08:00:00Z"), log:x=>zeilen.push(x)}));
+      const ga = process.env.GITHUB_ACTIONS; process.env.GITHUB_ACTIONS = "true";
+      let tk;
+      try{ tk = await LF.sammleAlle(kaputt, Object.assign({}, alle, {von:"2026-11-15", jetzt:Date.parse("2026-11-15T08:00:00Z"), log:x=>zeilen.push(x)})); }
+      finally{ if(ga === undefined) delete process.env.GITHUB_ACTIONS; else process.env.GITHUB_ACTIONS = ga; }
       ok("Ablauf: ein unerwarteter Fehler im Satz Wetterlage kostet nur diesen Satz; Spots und See werden geschrieben",
         tk.join()==="2026-11-15" && zahl(kaputt["2026-11-15"])===4 && zahl(kaputt["2026-11-15"].see)===4 && zeilen.some(x=>/Wetterlage: Fehler, Satz übersprungen/.test(x)));
+      ok("Ablauf: in GitHub Actions erscheint der übersprungene Satz als Warnung (::warning::)",
+        zeilen.some(x=>/^::warning::Modellläufe Wetterlage: Fehler, Satz übersprungen/.test(x)));
     } finally { global.fetch = echt; }
   })());
 }
