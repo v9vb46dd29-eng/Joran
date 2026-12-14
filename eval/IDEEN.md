@@ -527,6 +527,12 @@ Bau mit der v3-Lage neu zählen)**
   eine Prognose einfliesst: Holdout und Reviewer. Dabei prüfen: ob «nur der Kamm» bei Nordwest bleibt (Bise-Gefälle 46 %
   gegen 37 % flach, 41 Tage); ob ein schwaches Bise-Gefälle unter Inversion (9.11., +1,7 hPa, keine Bise am See) eine
   Abstufung der Stärke braucht.
+- Blinder Fleck (Claude, 14.12.2026): Die Abende an den Seestationen sind knapper als die Modellläufe. Ipsach und Vingelz
+  messen erst seit Mitte Oktober 2026, fast nur bei Westlagen. Die Schwelle des Gefälles lässt sich für Bise, Nordwest,
+  Nord und Südost an den Seestationen vermutlich erst nach Wochen oder Monaten belegen; vollständige Läufe heissen noch
+  nicht genug Abende je Lage. Bis dahin gilt für diese Lagen der Langzeitwert Cressier (SwissMetNet 2010–2026), und
+  «Bisher» zeigt «Erst n Abende». Vor dem Bau je Lage die Zahl der Abende ausweisen und nur Lagen mit genug Abenden
+  (Holdout eingeschlossen) an den Seestationen kalibrieren.
 - Front: Erkennung je Modell gegen die Messung (Druckanstieg, Temperatursturz, Winddrehung).
 - Gewitter: CAPE-Schwelle gegen Gewitterabende (Sommer 2027).
 - Hochnebel: welche Messung heute den Grund belegt (Sonnenscheindauer Cressier?), sonst kein Grund.
