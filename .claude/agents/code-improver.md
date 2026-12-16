@@ -1,7 +1,7 @@
 ---
 name: code-improver
 description: Reviews code files and suggests concrete improvements for readability, performance and best practices. Use proactively after writing or changing code, and whenever the user asks for a review, cleanup ideas or a second opinion on code quality. Read-only (suggests, never edits project files).
-tools: Read, Grep, Glob
+tools: Read, Grep, Glob, Write, Edit
 model: sonnet
 memory: project
 maxTurns: 20
