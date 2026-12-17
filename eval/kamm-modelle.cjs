@@ -8,15 +8,19 @@
    Wahrheit: SwissMetNet Chasseral (CHA), Stundenmittel fu3010h0 (km/h → kn) und dkl010h0, Zeitstempel UTC.
    Lage einer Stunde wie in data/windbild.json: Sektor ab regeln.kammMin kn, sonst «schwach». Thermik zählt nicht.
    Masse je Modell und Faktor F (Modellwind × F):
-     Lage    = Anteil Stunden mit gleicher Lage (inkl. «schwach»)   ← Hauptmass, bestimmt F
+     Lage    = Anteil Stunden mit gleicher Lage (inkl. «schwach»)
      Stärke  = Anteil Stunden mit gleichem Wort (unter 10, mässig 10–16, stark 17–27, stürmisch ab 28; Spec v3)
+     Wert    = Mittel aus Lage und Stärke   ← Hauptmass, bestimmt F (die Spec braucht beides aus demselben Faktor)
+     je Lage = Trefferquote je gemessener Lage (Süd, Südost, Nordwest wechseln oft die Lage)
      Median  = Median gemessen / Modell (Stunden mit Messung ab 10 kn und Modell ab 3 kn)
      Richtung (ohne F): Stunden mit Messung ab 10 kn und Modell ab 5 kn; Sektor gleich, Nachbarsektor, Lage gleich.
-   Ein F je Modell, auf den Entwicklungstagen aus beiden Vorlaufzeiten zusammen bestimmt (Raster 1,0–3,0, Schritt 0,1;
-   bei Gleichstand das kleinere F; festgelegt vor dem Lesen des Holdouts, weil die Spec einen Faktor je Modell will), und auf dem
-   Holdout gemessen (eval/split.json, kammModelle). Akzeptanz je Modell auf dem Holdout: Lage und Stärke mit F nicht
-   schlechter als ohne Faktor (F = 1); für ICON-CH2 ersetzt F den heutigen Wert (data/windbild.json, regeln.kammFaktor)
-   nur, wenn die Lage auf dem Holdout um mindestens 3 Prozentpunkte besser ist.
+   Wahrheit zur Zeit T = Mittel über (T−1 h, T] (geprüft gegen Zehnminutenwerte, Review 17.12.); Modell instantan zu T.
+   Ein F je Modell, auf den Entwicklungstagen aus beiden Vorlaufzeiten zusammen bestimmt (Raster 1,0–3,0, Schritt 0,1,
+   bestes «Wert»; bei Gleichstand das kleinere F), auf dem Holdout gemessen (eval/split.json, kammModelle).
+   Akzeptanz, für alle Modelle gleich, gegen den Bezugswert 2 (heute regeln.kammFaktor für ICON-CH2): F ersetzt 2 nur,
+   wenn auf dem Holdout «Wert» in beiden Vorlaufzeiten um mindestens 2 Prozentpunkte besser ist und weder Lage noch Stärke
+   um mehr als 2 Punkte schlechter. Sonst gilt 2. Gilt nur für die Kammzelle des Archivs (nächste Zelle, elevation=nan),
+   nicht für die höhenangepasste Abfrage der App.
    Aufruf: node eval/kamm-modelle.cjs [--teil dev|holdout] [--F modell=wert,...] [--offline]
      --teil holdout  Schlussmessung (Holdout lesen); ohne: nur Entwicklungstage
      --F             Faktor fest vorgeben statt auf den Entwicklungstagen bestimmen
@@ -33,7 +37,7 @@ const FEST = Object.fromEntries((arg("--F", "") || "").split(",").filter(Boolean
 if(!["dev", "holdout"].includes(TEIL)) throw new Error("--teil dev oder holdout");
 
 const MODELLE = {meteoswiss_icon_ch1:"ICON-CH1", meteoswiss_icon_ch2:"ICON-CH2", icon_d2:"ICON-D2", meteofrance_arome_france_hd:"AROME"};
-const KMIN = DATA.regeln.kammMin, F_HEUTE = {meteoswiss_icon_ch2: DATA.regeln.kammFaktor || 1};
+const KMIN = DATA.regeln.kammMin, F_BEZUG = 2;
 const STUNDEN = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
 const SEK = ["N","NO","O","SO","S","SW","W","NW"], sek = d => Math.round(((d % 360) + 360) % 360 / 45) % 8;
 const LAGE = {}; DATA.lagen.forEach(l => (l.kamm || []).forEach(s => { LAGE[s] = l.id; }));
@@ -93,15 +97,17 @@ function paare(A, M, von, bis){
 
 function masse(L, F){
   if(!L.length) return null;
-  let la = 0, st = 0; const rat = [];
+  let la = 0, st = 0; const rat = [], jl = {};
   for(const p of L){
     const wf = p.w * F;
-    la += lage(wf, p.d) === lage(p.x.kn, p.x.d);
+    const soll = lage(p.x.kn, p.x.d), ok = lage(wf, p.d) === soll; la += ok;
+    const z = jl[soll] || (jl[soll] = [0, 0]); z[0] += ok; z[1]++;
     st += wort(wf) === wort(p.x.kn);
     if(p.x.kn >= 10 && p.w >= 3) rat.push(p.x.kn / p.w);
   }
   rat.sort((a, b) => a - b);
-  return {n:L.length, tage:new Set(L.map(p => p.day)).size, lage:la/L.length, staerke:st/L.length, median:rat.length ? rat[rat.length>>1] : null, nRat:rat.length};
+  const med = !rat.length ? null : rat.length % 2 ? rat[rat.length>>1] : (rat[rat.length/2-1] + rat[rat.length/2]) / 2;
+  return {n:L.length, tage:new Set(L.map(p => p.day)).size, lage:la/L.length, staerke:st/L.length, wert:(la+st)/2/L.length, jeLage:jl, median:med, nRat:rat.length};
 }
 function richtung(L){
   let n = 0, gleich = 0, nachbar = 0, lg = 0;
@@ -110,11 +116,12 @@ function richtung(L){
     n++; const a = sek(p.d), b = sek(p.x.d), dd = Math.min((a-b+8)%8, (b-a+8)%8);
     gleich += dd === 0; nachbar += dd === 1; lg += LAGE[SEK[a]] === LAGE[SEK[b]];
   }
+  if(!n) return {n, gleich:null, nachbar:null, weiter:null, lage:null};
   return {n, gleich:gleich/n, nachbar:nachbar/n, weiter:(n-gleich-nachbar)/n, lage:lg/n};
 }
 function bestimme(L){
   let best = null;
-  for(let k = 10; k <= 30; k++){ const F = k/10, r = masse(L, F); if(!best || r.lage > best.r.lage + 1e-9) best = {F, r}; }
+  for(let k = 10; k <= 30; k++){ const F = k/10, r = masse(L, F); if(!best || r.wert > best.r.wert + 1e-9) best = {F, r}; }
   return best.F;
 }
 
@@ -124,7 +131,9 @@ const [dv, db] = SPLIT.entwicklung, [hv, hb] = SPLIT.holdout;
 const dev = paare(A, M, dv, db), hold = TEIL === "holdout" ? paare(A, M, hv, hb) : null;
 console.log(`Kamm je Modell — Chasseral, Stunden ${STUNDEN[0]}–${STUNDEN[STUNDEN.length-1]} UTC, Lage ab ${KMIN} kn`);
 console.log(`Entwicklung ${dv} – ${db}` + (hold ? `, Holdout ${hv} – ${hb}` : " (Holdout nicht gelesen)"));
-const zeile = (name, r) => r ? `  ${name.padEnd(16)} Lage ${pct(r.lage)}  Stärke ${pct(r.staerke)}  (${r.n} h, ${r.tage} Tage)` : `  ${name.padEnd(16)} keine Daten`;
+const zeile = (name, r) => r ? `  ${name.padEnd(16)} Wert ${pct(r.wert)}  Lage ${pct(r.lage)}  Stärke ${pct(r.staerke)}  (${r.n} h, ${r.tage} Tage)` : `  ${name.padEnd(16)} keine Daten`;
+const jeLage = (name, r) => r ? `  ${name.padEnd(16)} ` + Object.keys(r.jeLage).sort().map(k => `${k} ${r.jeLage[k][0]}/${r.jeLage[k][1]}`).join(", ") : "";
+const ergebnis = {};
 const FM = {};
 for(const m in MODELLE) FM[m] = FEST[m] || bestimme(dev[m].heute.concat(dev[m].morgen));
 for(const v of ["heute", "morgen"]){
@@ -132,21 +141,23 @@ for(const v of ["heute", "morgen"]){
   for(const m in MODELLE){
     const Ld = dev[m][v], F = FM[m], md = masse(Ld, 1);
     console.log(`${MODELLE[m]}: F = ${F.toFixed(1)}${FEST[m] ? " (vorgegeben)" : " (Entwicklung)"}; Median gemessen/Modell ${md.median ? md.median.toFixed(2) : "–"} (${md.nRat} h)`);
-    console.log(zeile("Entw. F = 1", md)); console.log(zeile(`Entw. F = ${F.toFixed(1)}`, masse(Ld, F)));
-    if(F_HEUTE[m]) console.log(zeile(`Entw. F = ${F_HEUTE[m]} (App)`, masse(Ld, F_HEUTE[m])));
+    console.log(zeile("Entw. F = 1", md)); console.log(zeile(`Entw. F = ${F_BEZUG} (Bezug)`, masse(Ld, F_BEZUG)));
+    console.log(zeile(`Entw. F = ${F.toFixed(1)}`, masse(Ld, F))); console.log(jeLage("je Lage, F", masse(Ld, F)));
     const rd = richtung(Ld);
     console.log(`  Richtung Entw.   Sektor gleich ${pct(rd.gleich)}, Nachbar ${pct(rd.nachbar)}, weiter ${pct(rd.weiter)}, Lage gleich ${pct(rd.lage)} (${rd.n} h)`);
     if(hold){
-      const Lh = hold[m][v], h1 = masse(Lh, 1), hF = masse(Lh, F);
-      console.log(zeile("Hold. F = 1", h1)); console.log(zeile(`Hold. F = ${F.toFixed(1)}`, hF));
-      let ok = hF && h1 && hF.lage >= h1.lage && hF.staerke >= h1.staerke, txt = ok ? "angenommen" : "abgelehnt";
-      if(F_HEUTE[m]){
-        const hA = masse(Lh, F_HEUTE[m]); console.log(zeile(`Hold. F = ${F_HEUTE[m]} (App)`, hA));
-        if(ok && Math.abs(F - F_HEUTE[m]) > 1e-9) txt = hF.lage - hA.lage >= 0.03 ? `angenommen, ersetzt ${F_HEUTE[m]}` : `${F_HEUTE[m]} bleibt (Vorsprung unter 3 Prozentpunkten)`;
-      }
+      const Lh = hold[m][v], hB = masse(Lh, F_BEZUG), hF = masse(Lh, F);
+      console.log(zeile(`Hold. F = ${F_BEZUG} (Bezug)`, hB)); console.log(zeile(`Hold. F = ${F.toFixed(1)}`, hF));
+      console.log(jeLage("je Lage, F", hF));
+      const ok = !!(hF && hB) && hF.wert - hB.wert >= 0.02 && hB.lage - hF.lage <= 0.02 && hB.staerke - hF.staerke <= 0.02;
+      (ergebnis[m] = ergebnis[m] || []).push(ok);
       const rh = richtung(Lh);
       console.log(`  Richtung Hold.   Sektor gleich ${pct(rh.gleich)}, Nachbar ${pct(rh.nachbar)}, weiter ${pct(rh.weiter)}, Lage gleich ${pct(rh.lage)} (${rh.n} h)`);
-      console.log(`  Akzeptanz: ${txt}`);
     }
   }
+}
+if(hold){
+  console.log("\n=== Akzeptanz (beide Vorlaufzeiten) ===");
+  for(const m in MODELLE){ const e = ergebnis[m] || [], F = FM[m];
+    console.log(`  ${MODELLE[m]}: ` + (Math.abs(F - F_BEZUG) < 1e-9 ? `F = ${F_BEZUG}, gleich wie der Bezug` : e.length === 2 && e.every(Boolean) ? `F = ${F.toFixed(1)} angenommen, ersetzt ${F_BEZUG}` : `${F_BEZUG} bleibt (F = ${F.toFixed(1)} nicht in beiden Vorlaufzeiten besser)`)); }
 }

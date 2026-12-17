@@ -523,6 +523,9 @@ Bau mit der v3-Lage neu zählen)**
   (nächste Zelle). Je Modell lat/lon beider Abfragen vergleichen und festlegen, welche Zelle die Kette nutzt. Wechselt
   die App, ist der `kammFaktor` neu zu messen (Holdout, Reviewer). Für ICON-CH1, ICON-D2 und AROME je einen eigenen
   Faktor messen, bevor ihr Kamm die Stärke in «Wetterlage» mitbestimmt.
+  Stand 17.12.2026 (`eval/kamm-modelle.cjs`, ITERATIONEN «Kamm je Modell»): kein Faktor belegt, bis zum Holdout
+  (17.12.2026–31.1.2027) gilt 2 für alle Modelle in der Archivzelle. Süd und Südost am Kamm treffen die Modelle fast nie
+  (0–8 von 29 bzw. 36 Stunden); an den Prognosetagen Süd und Südost deshalb nicht nennen, solange das gilt.
 - Schwelle des Gefälles (±1,5 hPa) an Ipsach und Vingelz nachmessen, sobald genug Abende vorliegen. Bevor das Gefälle in
   eine Prognose einfliesst: Holdout und Reviewer. Dabei prüfen: ob «nur der Kamm» bei Nordwest bleibt (Bise-Gefälle 46 %
   gegen 37 % flach, 41 Tage); ob ein schwaches Bise-Gefälle unter Inversion (9.11., +1,7 hPa, keine Bise am See) eine

@@ -2021,16 +2021,49 @@ von «je Vorlauf» auf «einer je Modell» umgestellt, vor dem Lesen des Holdout
 | AROME | 2,4 | 63/46 \| 62/46 % | 84/70 \| 79/72 % | angenommen |
 
 - Entwicklung (rund 460 Stunden je Modell und Vorlauf): Lage ohne Faktor 40–63 %, mit F 71–77 %.
-- **Richtung:** Falscher Sektor fast nur im Nachbarsektor (Entwicklung 32–41 %, weiter weg 0–3 %; Holdout 14–22 % und
-  0 %). Die Lage (West und Südwest zusammen, Nordost und Ost zusammen) stimmt in 79–90 % der Stunden mit Kammwind.
-  Der Befund «ein Drittel falscher Sektor» ist also vor allem West gegen Südwest.
-- **Stärke:** Der Faktor, der die Lage am besten trifft, ist für die Stärkeworte zu hoch: ICON-CH2 mit 2 trifft die Stärke
-  auf dem Holdout besser als mit 2,9 (74 gegen 63 %). Lage und Stärke brauchen vermutlich je einen eigenen Faktor; das ist
-  auf neuen Tagen zu bestimmen, nicht auf diesem Holdout.
 
-**Entscheid (vorläufig, Reviewer ausstehend):** Faktoren ICON-CH1 2,1, ICON-D2 2,8, AROME 2,4 für die Lage am Kamm;
-ICON-CH2 bleibt 2. Inaktiv: Die App ändert sich nicht, die Werte gelten erst beim Bau der Spec v3. Für die Spec: das
-Richtungswort an den Prognosetagen aus der Lage statt aus dem Sektor nehmen («Westwind» für West und Südwest).
+**Review (unabhängiger Agent, 17.12.): vorläufig.** Code korrekt, Entwicklungszahlen mit eigenem Skript exakt
+nachgerechnet. Blockierend:
+- B1: Die Akzeptanzregel liess sich nicht verfehlen. ICON-CH1, ICON-D2 und AROME mussten nur F = 1 schlagen, obwohl die
+  Unterschätzung um die Hälfte bekannt war; ICON-CH2 musste dagegen 2 schlagen.
+- B2: «Vor allem West gegen Südwest» stimmt nicht. Nachbarfehler sind ebenso Ost→Nordost, Süd→Südwest, Südost→Ost und
+  Nordwest→West; die letzten drei wechseln die Lage.
+- B3: «Lage und Stärke brauchen eigene Faktoren» ist nicht belegt. Die Lage verläuft über F flach (innerhalb 1 bis
+  1,5 Punkten über breite Bereiche), das Optimum war Rauschen; ein tieferer Faktor kostet kaum Lage und gewinnt Stärke.
+  Die Faktoren reagieren auch auf eine Verschiebung der Zeitachse um 1 h.
+- Hinweise: Zeitstempel geklärt (Stundenwert zur Zeit T = Mittel über T−1 h bis T); die Faktoren gelten nur für die
+  Kammzelle des Archivs, der Wert 2 von ICON-CH2 stammt aus der höhenangepassten Abfrage der App; Fallzahlen
+  Entwicklung: West 162 Stunden (23 Tage), schwach 116 (20), Bise 73 (12), Nordwest 33 (10), Südost 33 (10), Süd 29 (9),
+  Nord 14 (5).
 
-**Grenzen:** Nur Spätherbst und Frühwinter, meist West und schwach; Bise, Nord, Nordwest und Südost haben wenige Stunden.
-Holdout 16 Tage. Zeitstempel der Messung ±1 h nicht geklärt (Beginn oder Ende der Stunde).
+**Nacharbeit (17.12.):** Der erste Holdout ist gelesen und deshalb nicht mehr unabhängig; die Faktoren oben sind
+verworfen. Neu in `eval/kamm-modelle.cjs`:
+- F wird nach dem Mittel aus Lage und Stärke bestimmt (ein Faktor für beides, wie die Spec ihn braucht).
+- Akzeptanz für alle Modelle gleich gegen den Bezugswert 2: F ersetzt 2 nur, wenn das Mittel in beiden Vorlaufzeiten um
+  mindestens 2 Punkte besser ist und weder Lage noch Stärke mehr als 2 Punkte verliert.
+- Trefferquote je gemessener Lage; Median bei gerader Zahl richtig; keine Division durch 0.
+- Aufteilung neu (`eval/split.json`): Entwicklung 15.10.–16.12. (mit dem alten Holdout), Holdout 17.12.2026–31.1.2027,
+  festgelegt vor allen Daten dieser Tage.
+
+Entwicklung nach der Nacharbeit (62–63 Tage, Mittel aus Lage und Stärke; heute | morgen):
+
+| Modell | F (Entwicklung) | mit 2 | mit F |
+|---|---|---|---|
+| ICON-CH1 | 1,6 | 70 \| 65 % | 72 \| 70 % |
+| ICON-CH2 | 2,4 | 65 \| 63 % | 66 \| 64 % |
+| ICON-D2 | 2,0 | 65 \| 63 % | gleich |
+| AROME | 2,3 | 68 \| 66 % | 70 \| 69 % |
+
+- **Richtung je Lage (mit F, beide Vorläufe):** Süd 0–7 von 29 Stunden, Südost 1–8 von 36, Nordwest 18–36 von 51–54,
+  Nord 8–12 von 16; West 163–183 von 202–212, Bise 55–79 von 93, schwach 144–182 von 180–190. Süd und Südost erkennen die
+  Modelle am Kamm fast nie: Sie zeigen dort meist Südwest oder Ost. Das ist die grösste Schwäche für die Kette.
+- «Richtungswort aus der Lage» behebt nur die Fehler innerhalb einer Lage (Südwest/West, Ost/Nordost). Süd erschiene
+  weiter als «Westwind», Südost als «Bise». Für die Spec: an den Prognosetagen Süd und Südost am Kamm nicht nennen,
+  solange das gilt.
+
+**Entscheid:** Kein Faktor angenommen. Bis zum Holdout gilt für alle vier Modelle 2 (Archivzelle). Die Entwicklungswerte
+sind Kandidaten, nicht belegt. Schlussmessung auf dem neuen Holdout frühestens im Februar 2027, danach wieder Reviewer.
+Die App ändert sich nicht.
+
+**Grenzen:** Spätherbst und Frühwinter; Nord, Süd, Südost und Nordwest mit 5–10 Tagen, Stunden eines Tages stark
+abhängig. Die Gesamtquote bestimmen West und schwach (rund 60 % der Stunden).
