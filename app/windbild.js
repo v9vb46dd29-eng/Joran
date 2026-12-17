@@ -852,8 +852,12 @@ function update(){
   if(!DATA){
     /* nach einem Fehler frühestens nach einer Minute erneut versuchen (beim nächsten Auffrischen) */
     if(!LOADING && Date.now()-FAILED > 60000){ LOADING = true;
-      setTimeout(()=>C.fetchWindbild().then(j=>{ pruefe(j); DATA = j; build(); update(); })
-        .catch(e=>{ FAILED = Date.now(); el.innerHTML = `<div class="note">Das Windbild ist gerade nicht abrufbar (${esc(e.message||"Fehler")}).</div>`; })
+      /* DATA erst behalten, wenn build() durchläuft: Sonst bliebe DATA gesetzt, build() liefe nie wieder, und die Karte
+         wäre bis zum Neuladen tot (Code-Review 17.12.2026, Nr. 2). Wirft erst update() nach dem Bauen, bleibt die Karte stehen. */
+      setTimeout(()=>C.fetchWindbild().then(j=>{ pruefe(j); DATA = j; try{ build(); }catch(e){ DATA = null; throw e; } update(); })
+        .catch(e=>{ FAILED = Date.now();
+          if(DATA) wbFehler(e);
+          else el.innerHTML = `<div class="note">Das Windbild ist gerade nicht abrufbar (${esc(e.message||"Fehler")}).</div>`; })
         .then(()=>{ LOADING = false; }), 0); }
     return;
   }
@@ -878,4 +882,13 @@ function update(){
 }
 return {update, vorwahl, mischLage, mischKn, quote, ausrichten, feld:()=>ANCH.length, feldKn:ll=>ANCH.length ? Math.hypot(...fieldAt(...km(ll))) : null};
 })();
-function wbUpdate(){ try{ WB.update(); }catch(e){ const b = $("#wb"); if(b) b.innerHTML = `<div class="note">Windbild: ${esc(e.message)}</div>`; } }
+/* Fehler beim Auffrischen: Ist die Karte gebaut, nur die Kopfzeile mit der Meldung füllen und die Karte stehen lassen.
+   Bis v63 ersetzte jeder Fehler den ganzen Inhalt von #wb; build() lief danach nie wieder, und jedes weitere update()
+   warf erneut. Die Karte blieb bis zum Neuladen tot (Code-Review 17.12.2026, Nr. 2). */
+function wbFehler(e){
+  console.error("Windbild", e);
+  const t = document.querySelector("#wb .wbtoday");
+  if(t) t.innerHTML = `<span class="dim">Windbild: ${esc(e && e.message || "Fehler")}</span>`;
+  else { const b = $("#wb"); if(b) b.innerHTML = `<div class="note">Windbild: ${esc(e && e.message || "Fehler")}</div>`; }
+}
+function wbUpdate(){ try{ WB.update(); }catch(e){ wbFehler(e); } }

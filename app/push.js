@@ -9,18 +9,22 @@ let MINE = undefined;
 const same = (a,b) => JSON.stringify(C.pushCfg(C.sanitizeCfg(a)))===JSON.stringify(C.pushCfg(C.sanitizeCfg(b)));
 function b64(str){ const b = new TextEncoder().encode(str); let s = ""; b.forEach(x=>s+=String.fromCharCode(x)); return btoa(s); }
 function unb64(s){ const bin = atob(s.replace(/\n/g,"")); return new TextDecoder().decode(Uint8Array.from(bin, c=>c.charCodeAt(0))); }
-async function gh(path, opt){
+/* missingOk: 404 heisst «Datei fehlt noch» und gibt null zurück (Lesen, sha vor dem Speichern). Sonst ist 404 ein Fehler:
+   GitHub antwortet mit 404 auch bei falschem Besitzer oder Repo und bei fehlenden Token-Rechten. Vor v64 kam auch dann
+   null zurück, und Speichern und Testlauf meldeten Erfolg, obwohl nichts passiert war (Code-Review 17.12.2026, Nr. 1). */
+async function gh(path, opt, missingOk){
   const g = loadG();
   const r = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}/${path}`, Object.assign({headers:{
     "Authorization":"Bearer "+g.token, "Accept":"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28"}}, opt||{}));
-  if(r.status===404) return null;
+  if(r.status===404 && missingOk) return null;
+  if(r.status===404) throw new Error("HTTP 404: Besitzer, Repository und Token-Rechte prüfen");
   if(!r.ok){ let m = "HTTP "+r.status; try{ const j = await r.json(); if(j.message) m += ": "+j.message; }catch(e){} throw new Error(m); }
   return r.status===204 ? {} : r.json();
 }
 async function readMine(){
   const g = loadG();
   try{
-    if(g.token){ const j = await gh("contents/users/"+ME+".json"); MINE = j ? {cfg:JSON.parse(unb64(j.content))} : null; }
+    if(g.token){ const j = await gh("contents/users/"+ME+".json", null, true); MINE = j ? {cfg:JSON.parse(unb64(j.content))} : null; }
     else { const r = await fetch(`users/${ME}.json?${Date.now()}`); MINE = r.ok ? {cfg:await r.json()} : null; }
   }catch(e){ MINE = null; PUSHMSG = "Push-Stand nicht lesbar: "+e.message; }
   renderPush();
@@ -30,7 +34,7 @@ async function sendMine(pushOn){
   if(!loadG().token){ PUSHMSG = "Zum Speichern unten den Token eintragen."; renderPush(); return; }
   PUSHMSG = "Übertrage …"; renderPush();
   try{
-    const cur = await gh("contents/users/"+ME+".json");
+    const cur = await gh("contents/users/"+ME+".json", null, true);
     const body = {message:"Joran: Einstellungen "+ME, content:b64(JSON.stringify(C.pushCfg(C.sanitizeCfg(myCode(pushOn))), null, 1)+"\n")};
     if(cur) body.sha = cur.sha;
     await gh("contents/users/"+ME+".json", {method:"PUT", body:JSON.stringify(body)});
