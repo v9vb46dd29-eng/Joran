@@ -2061,9 +2061,22 @@ Entwicklung nach der Nacharbeit (62–63 Tage, Mittel aus Lage und Stärke; heut
   weiter als «Westwind», Südost als «Bise». Für die Spec: an den Prognosetagen Süd und Südost am Kamm nicht nennen,
   solange das gilt.
 
+Ungerundet erfüllte auf der Entwicklung nur AROME die Regel (+2,7 und +3,0 Punkte); ICON-CH1 verfehlt sie heute knapp
+(+1,8), ICON-CH2 mit +1,2 und +1,1. Bei ICON-CH2 und ICON-D2 ist das Mittel über F flach, dort sind die Kandidaten
+ohnehin nur Zufall.
+
+**Review, zweite Runde (17.12.):** angenommen für diesen Stand. Defekt für die Schlussmessung behoben: SwissMetNet führt
+«h_recent» nur ab 1.1. des laufenden Jahres, «historical» erst im Februar nach; im Februar 2027 hätte die Wahrheit für den
+Dezember gefehlt. Jetzt sammelt `eval/data/cha_stunden.json` jede geladene Stunde ab 1.10.2026 (im Repo, wird nie
+gekürzt); das Skript lädt beide Dateien, ergänzt nur und bricht unter 90 % Abdeckung je Teil ab. Ergebnis unverändert.
+Offen für die Schlussmessung: Ein Vorsprung von 2 Punkten ist bei rund 46 Holdout-Tagen mit stark abhängigen Stunden
+schwach belegt; zusätzlich ein Bootstrap über Tage rechnen. Der Holdout liegt im Winter (mehr Bise und Inversion), die
+Entwicklung im Herbst: Das prüft auch die Übertragung.
+
 **Entscheid:** Kein Faktor angenommen. Bis zum Holdout gilt für alle vier Modelle 2 (Archivzelle). Die Entwicklungswerte
 sind Kandidaten, nicht belegt. Schlussmessung auf dem neuen Holdout frühestens im Februar 2027, danach wieder Reviewer.
 Die App ändert sich nicht.
 
-**Grenzen:** Spätherbst und Frühwinter; Nord, Süd, Südost und Nordwest mit 5–10 Tagen, Stunden eines Tages stark
-abhängig. Die Gesamtquote bestimmen West und schwach (rund 60 % der Stunden).
+**Grenzen:** Spätherbst und Frühwinter. Stunden mit Kammwind in der Entwicklung bis 16.12.: West 202–212, schwach
+180–190, Bise 93, Nordwest 51–54, Südost 36, Süd 29 (im Dezember keine dazu), Nord 16; Stunden eines Tages stark abhängig.
+Die Gesamtquote bestimmen West und schwach (rund 60 % der Stunden).

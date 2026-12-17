@@ -24,7 +24,7 @@
    Aufruf: node eval/kamm-modelle.cjs [--teil dev|holdout] [--F modell=wert,...] [--offline]
      --teil holdout  Schlussmessung (Holdout lesen); ohne: nur Entwicklungstage
      --F             Faktor fest vorgeben statt auf den Entwicklungstagen bestimmen
-     --offline       Messung aus eval/cache/cha_h_recent.csv statt neu laden
+     --offline       nur die gesammelten Stunden in eval/data/cha_stunden.json, nichts laden
    Vorab: git fetch origin "+live:refs/remotes/origin/live" */
 "use strict";
 const fs = require("fs"), path = require("path"), {execFileSync} = require("child_process");
@@ -45,22 +45,41 @@ const lage = (kn, d) => kn >= KMIN && d != null ? LAGE[SEK[sek(d)]] : "schwach";
 const wort = kn => kn < 10 ? 0 : kn < 17 ? 1 : kn < 28 ? 2 : 3;
 const tagPlus = (day, n) => new Date(Date.parse(day+"T00:00:00Z") + n*864e5).toISOString().slice(0, 10);
 
-/* Wahrheit: Chasseral je Stunde (UTC) */
+/* Wahrheit: Chasseral je Stunde (UTC). SwissMetNet führt «h_recent» nur ab 1.1. des laufenden Jahres und «historical»
+   erst im Februar nach. Darum sammelt eval/data/cha_stunden.json jede geladene Stunde (wird nie gekürzt, im Repo); neue
+   Downloads ergänzen sie nur. */
 function messung(){
-  const f = path.join(__dirname, "cache", "cha_h_recent.csv");
+  const S = path.join(__dirname, "data", "cha_stunden.json");
+  const M = fs.existsSync(S) ? JSON.parse(fs.readFileSync(S, "utf8")).stunden : {};
+  const lies = f => {
+    const zeilen = fs.readFileSync(f, "latin1").trim().split(/\r?\n/), kopf = zeilen[0].split(";");
+    const iT = kopf.indexOf("reference_timestamp"), iW = kopf.indexOf("fu3010h0"), iD = kopf.indexOf("dkl010h0");
+    for(const z of zeilen.slice(1)){
+      const c = z.split(";"), t = c[iT], w = parseFloat(c[iW]), d = parseFloat(c[iD]);
+      if(!Number.isFinite(w) || !Number.isFinite(d)) continue;
+      const k = `${t.slice(6,10)}-${t.slice(3,5)}-${t.slice(0,2)}|${+t.slice(11,13)}`;
+      if(k.slice(0, 10) >= "2026-10-01") M[k] = [Math.round(w*10)/10, Math.round(d)];
+    }
+  };
   if(!OFFLINE){
-    fs.mkdirSync(path.dirname(f), {recursive:true});
-    execFileSync("curl", ["-sf", "--max-time", "60", "-o", f, "https://data.geo.admin.ch/ch.meteoschweiz.ogd-smn/cha/ogd-smn_cha_h_recent.csv"]);
+    fs.mkdirSync(path.join(__dirname, "cache"), {recursive:true});
+    for(const n of ["h_recent", "h_historical_2020-2029"]){
+      const f = path.join(__dirname, "cache", `cha_${n}.csv`);
+      try{ execFileSync("curl", ["-sf", "--max-time", "120", "-o", f, `https://data.geo.admin.ch/ch.meteoschweiz.ogd-smn/cha/ogd-smn_cha_${n}.csv`]); lies(f); }
+      catch(e){ console.error(`Chasseral ${n}: nicht geladen (${String(e.message).slice(0, 80)})`); }
+    }
+    const o = {}; Object.keys(M).sort().forEach(k => { o[k] = M[k]; });
+    fs.writeFileSync(S, JSON.stringify({quelle:"SwissMetNet CHA, fu3010h0 (km/h) und dkl010h0, Stundenwert zur Zeit T = Mittel über (T−1 h, T], UTC; gesammelt von eval/kamm-modelle.cjs", stunden:o}) + "\n");
   }
-  const zeilen = fs.readFileSync(f, "latin1").trim().split(/\r?\n/), kopf = zeilen[0].split(";");
-  const iT = kopf.indexOf("reference_timestamp"), iW = kopf.indexOf("fu3010h0"), iD = kopf.indexOf("dkl010h0");
-  const M = {};
-  for(const z of zeilen.slice(1)){
-    const c = z.split(";"), t = c[iT], w = parseFloat(c[iW]), d = parseFloat(c[iD]);
-    if(!Number.isFinite(w) || !Number.isFinite(d)) continue;
-    M[`${t.slice(6,10)}-${t.slice(3,5)}-${t.slice(0,2)}|${+t.slice(11,13)}`] = {kn: w/1.852, d};
-  }
-  return M;
+  const R = {}; for(const k in M) R[k] = {kn:M[k][0]/1.852, d:M[k][1]};
+  return R;
+}
+/* Abdeckung der Wahrheit je Teil; unter 90 % der Zielstunden bricht die Messung ab */
+function abdeckung(M, von, bis, name){
+  let soll = 0, ist = 0;
+  for(let day = von; day <= bis; day = tagPlus(day, 1)) for(const h of STUNDEN){ soll++; ist += !!M[day+"|"+h]; }
+  console.log(`Messung Chasseral ${name}: ${ist} von ${soll} Zielstunden`);
+  if(ist < 0.9*soll) throw new Error(`zu wenig Messung im Teil ${name} (unter 90 %)`);
 }
 
 /* Prognose: Archiv aus origin/live */
@@ -128,6 +147,7 @@ function bestimme(L){
 const pct = x => x == null ? "–" : (100*x).toFixed(0).padStart(3)+" %";
 const M = messung(), A = archiv();
 const [dv, db] = SPLIT.entwicklung, [hv, hb] = SPLIT.holdout;
+abdeckung(M, dv, db, "Entwicklung"); if(TEIL === "holdout") abdeckung(M, hv, hb, "Holdout");
 const dev = paare(A, M, dv, db), hold = TEIL === "holdout" ? paare(A, M, hv, hb) : null;
 console.log(`Kamm je Modell — Chasseral, Stunden ${STUNDEN[0]}–${STUNDEN[STUNDEN.length-1]} UTC, Lage ab ${KMIN} kn`);
 console.log(`Entwicklung ${dv} – ${db}` + (hold ? `, Holdout ${hv} – ${hb}` : " (Holdout nicht gelesen)"));
