@@ -1995,3 +1995,26 @@ in der Ruhezeit, keine Nachricht). Alle Schritte erfolgreich, keine Warnung. Log
   Westnordwest, Modelle 8–21 kn mit derselben Drehung um 16–17 UTC; AROME am schwächsten. Das bestätigt den Prüfpunkt
   «eigener Faktor je Modell» der Spec v3.
 - Offen: Längen je Startstunde nach dem Nachholen auszählen (H3), Warnungen der ersten Tage ansehen.
+
+## v64 (17.12.2026): Push meldet 404 als Fehler, Windbild übersteht einen Fehler beim Auffrischen
+
+**Auftrag (Simon, 17.12.):** Nr. 1 und 2 aus `CODE-REVIEW.md` umsetzen.
+
+- **Push (`app/push.js`):** `gh()` gab bei HTTP 404 immer `null` zurück. GitHub antwortet mit 404 auch bei falschem
+  Besitzer oder Repo und bei fehlenden Token-Rechten. Speichern und Testlauf meldeten dann «Gespeichert» bzw.
+  «Testlauf gestartet», obwohl nichts passiert war. Neu gilt 404 nur beim Lesen der eigenen Datei und beim Holen des sha
+  vor dem Speichern als «fehlt noch» (`missingOk`), sonst wirft `gh()` mit «Besitzer, Repository und Token-Rechte
+  prüfen».
+- **Windbild (`app/windbild.js`):** Ein Fehler beim Auffrischen ersetzte den ganzen Inhalt von `#wb`. Weil `DATA`
+  gesetzt blieb, lief `build()` nie wieder, die Karte war bis zum Neuladen tot. Neu (`wbFehler`): Ist die Karte gebaut,
+  steht die Meldung nur in der Kopfzeile, das nächste Auffrischen läuft normal. Scheitert `build()` beim ersten Laden,
+  wird `DATA` zurückgesetzt, ein neuer Versuch nach 60 s baut die Karte.
+
+**Geprüft (alt v63 gegen neu v64):**
+- Push mit gefälschtem `fetch`: Bei 404 meldete v63 «Gespeichert» und «Testlauf gestartet», v64 den Fehler. Erstes
+  Speichern bei fehlender Datei, Lesen ohne Datei und die Normalfälle verhalten sich gleich.
+- Windbild im Browser (Chromium, 390×844): Ein einmaliger Fehler in `update()` liess in v63 die Karte verschwinden, auch
+  beim nächsten Auffrischen. In v64 bleibt sie stehen, die Meldung erscheint in der Kopfzeile und ist beim nächsten
+  Auffrischen weg. Ein einmaliger Fehler in `build()` beim ersten Laden: v63 baut die Karte nie wieder, v64 beim nächsten
+  Versuch.
+- `node eval/aufbau.cjs`: in Ordnung. Rechenkern, Stufe und Push-Lauf (`push/check.cjs`) unverändert.
