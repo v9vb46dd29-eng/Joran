@@ -1995,3 +1995,42 @@ in der Ruhezeit, keine Nachricht). Alle Schritte erfolgreich, keine Warnung. Log
   Westnordwest, Modelle 8–21 kn mit derselben Drehung um 16–17 UTC; AROME am schwächsten. Das bestätigt den Prüfpunkt
   «eigener Faktor je Modell» der Spec v3.
 - Offen: Längen je Startstunde nach dem Nachholen auszählen (H3), Warnungen der ersten Tage ansehen.
+
+## Kamm je Modell (17.12.2026): Faktor für den Wind und Trefferquote der Richtung auf dem Chasseral
+
+**Zweck:** Spec v3, «Vor dem Bau prüfen»: Die Stärke am Kamm darf an den Prognosetagen erst aus einem Modell kommen,
+wenn dessen Faktor gemessen ist; dazu die Frage, wie oft die Modelle die Richtung am Kamm treffen (Befund 17.12.: nur
+60–69 % gleicher Sektor).
+
+**Methode:** `node eval/kamm-modelle.cjs [--teil holdout]`. Prognose aus dem Archiv der Modellläufe (Satz «lage»,
+Punkt «cha»), Wahrheit SwissMetNet Chasseral (Stundenmittel). Zielstunden 9–18 UTC, Vorlauf «heute» (Lauf 03 UTC,
+ICON-CH2 00 UTC) und «morgen» (Lauf Vortag 12 UTC). Hauptmass: gleiche Lage wie in `data/windbild.json` (Sektor ab
+10 kn, sonst schwach). Ein Faktor je Modell, auf den Entwicklungstagen aus beiden Vorläufen bestimmt (Raster 1,0–3,0).
+Aufteilung in `eval/split.json` (kammModelle), festgelegt vor der Messung: Entwicklung 15.10.–30.11. (46–47 Tage),
+Holdout 1.–16.12. (16 Tage). Baseline: Tag `baseline-kamm-2026-12-17` (App mit kammFaktor 2 für ICON-CH2). Vorher
+gesehen: das Medianverhältnis über alle Tage (17.12., Bericht Nachholen); den Faktor nach dem ersten Entwicklungslauf
+von «je Vorlauf» auf «einer je Modell» umgestellt, vor dem Lesen des Holdouts.
+
+**Ergebnis Holdout (je 160 Stunden an 16 Tagen; Lage / Stärke gleich, heute | morgen):**
+
+| Modell | F | ohne Faktor | mit F | Akzeptanz |
+|---|---|---|---|---|
+| ICON-CH1 | 2,1 | 75/52 \| 74/53 % | 84/68 \| 86/70 % | angenommen |
+| ICON-CH2 | 2,9 | 66/46 \| 64/47 % | 79/63 \| 79/64 % | 2 bleibt: mit 2 (App) 78/74 \| 78/69 %, Vorsprung der Lage unter 3 Punkten |
+| ICON-D2 | 2,8 | 67/46 \| 62/48 % | 76/57 \| 76/55 % | angenommen |
+| AROME | 2,4 | 63/46 \| 62/46 % | 84/70 \| 79/72 % | angenommen |
+
+- Entwicklung (rund 460 Stunden je Modell und Vorlauf): Lage ohne Faktor 40–63 %, mit F 71–77 %.
+- **Richtung:** Falscher Sektor fast nur im Nachbarsektor (Entwicklung 32–41 %, weiter weg 0–3 %; Holdout 14–22 % und
+  0 %). Die Lage (West und Südwest zusammen, Nordost und Ost zusammen) stimmt in 79–90 % der Stunden mit Kammwind.
+  Der Befund «ein Drittel falscher Sektor» ist also vor allem West gegen Südwest.
+- **Stärke:** Der Faktor, der die Lage am besten trifft, ist für die Stärkeworte zu hoch: ICON-CH2 mit 2 trifft die Stärke
+  auf dem Holdout besser als mit 2,9 (74 gegen 63 %). Lage und Stärke brauchen vermutlich je einen eigenen Faktor; das ist
+  auf neuen Tagen zu bestimmen, nicht auf diesem Holdout.
+
+**Entscheid (vorläufig, Reviewer ausstehend):** Faktoren ICON-CH1 2,1, ICON-D2 2,8, AROME 2,4 für die Lage am Kamm;
+ICON-CH2 bleibt 2. Inaktiv: Die App ändert sich nicht, die Werte gelten erst beim Bau der Spec v3. Für die Spec: das
+Richtungswort an den Prognosetagen aus der Lage statt aus dem Sektor nehmen («Westwind» für West und Südwest).
+
+**Grenzen:** Nur Spätherbst und Frühwinter, meist West und schwach; Bise, Nord, Nordwest und Südost haben wenige Stunden.
+Holdout 16 Tage. Zeitstempel der Messung ±1 h nicht geklärt (Beginn oder Ende der Stunde).
