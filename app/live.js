@@ -30,7 +30,7 @@ function progLine(s){
   if(!s.top) return "Kein Modell zeigt Wind im Zeitfenster.";
   return [s.win ? winTxt(s.win) : `stärkster um ${s.top.hr} Uhr`, `${r0(s.top.v)} kn ${card(s.top.d)}`, `${s.hits}/${s.n} Modell${s.n>1?"e":""}`].join(" · ");
 }
-/* Upwind-Signale als Tatsache, ohne Urteil (v52, Entscheid Simon 11.12.2026): «Wind kommt» soll heissen «Wind in den
+/* Upwind-Signale als Tatsache, ohne Urteil (v52, Entscheid des Besitzers 11.12.2026): «Wind kommt» soll heissen «Wind in den
    nächsten 30 bis 90 min». Nach einem Signal kam am See im Archiv 16.10.–11.12. selten innert 90 min foilbarer Wind
    (eval/wind-kommt.cjs). Das Signal bestimmt darum das Urteil nicht, es steht als Hinweis darunter. lang: mit «(ungeprüft)». */
 function sigParts(nc, lang){

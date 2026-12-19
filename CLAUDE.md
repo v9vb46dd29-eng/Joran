@@ -10,5 +10,5 @@ Windwarnung für den Bielersee als statische Seite (GitHub Pages) mit Push über
 - Vor einem PR immer `node eval/aufbau.cjs` und `node eval/selftest.cjs`. Bei Umbauten ohne Verhaltensänderung zusätzlich `node eval/gleich.cjs`. Bei Modell- oder Regeländerungen die weiteren Prüfungen aus `ARCHITEKTUR.md` und `node eval/measure.cjs --T 12`.
 - Regeln und Schwellen nur mit Messung, eingefrorener Baseline, Holdout (`--teil holdout` nur einmal am Schluss) und unabhängigem Reviewer ändern (Skill modell-messen). Entscheide in `eval/ITERATIONEN.md`.
 - `MODEL.active` und `LAGE.active` bleiben `false`, bis der Besitzer eine Aktivierung selbst merged.
-- Push-Einstellungen je Nutzer in `users/<name>.json`. Die Action läuft tagsüber zweimal pro Stunde live: Dateinamen und Felder nicht umbenennen, ohne Action und `push/` mitzuziehen.
+- Push-Einstellungen je Nutzer in `users/<name>.json`. Die Action läuft tagsüber alle 10 Minuten live (angestossen vom Worker in `proxy/`): Dateinamen und Felder nicht umbenennen, ohne Action und `push/` mitzuziehen.
 - Code-Review am Schluss mit dem Subagenten `code-improver`; seinen Memory-Block in `.claude/agent-memory/code-improver/` speichern und committen.

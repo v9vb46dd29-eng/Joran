@@ -8,7 +8,7 @@ Die Seemessung (Vingelz und Ipsach, dazu weitere Stationen rund um den See; mete
 
 ## Push
 
-Push gibt es nur für Simon. Die GitHub Action liest `users/simon.json` und schickt die Nachricht an das ntfy-Thema aus
+Push gibt es nur für den Besitzer. Die GitHub Action liest `users/simon.json` und schickt die Nachricht an das ntfy-Thema aus
 dem Secret `NTFY_TOPICS`. Speichern und Testlauf gehen in der App unter «Push-Benachrichtigung» mit einem GitHub-Token.
 
 ## Code

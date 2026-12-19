@@ -149,8 +149,8 @@ function nowcast(stations, St, now, lk){
 }
 /* «Noch kein Wind»: Am See ist es ruhig und kein Sturm. lake = Ergebnis von lakeNow (gefiltert nach Spots). Gibt die
    frischen Seewerte zurück, sonst null. Ob die Prognose schon Wind erwartet, prüft die Oberfläche. Nur Anzeige: Push und
-   Stufe bleiben, wie sie sind (Entscheid Simon, 14.11.2026). Ein Upwind-Signal hält «Noch kein Wind» seit v52 nicht mehr
-   auf: Es ist ein Hinweis, keine Ankündigung (Entscheid Simon 11.12.2026, eval/wind-kommt.cjs). */
+   Stufe bleiben, wie sie sind (Entscheid des Besitzers, 14.11.2026). Ein Upwind-Signal hält «Noch kein Wind» seit v52 nicht mehr
+   auf: Es ist ein Hinweis, keine Ankündigung (Entscheid des Besitzers 11.12.2026, eval/wind-kommt.cjs). */
 function nochKeinWind(nc, lake, St){
   if(!nc || nc.front.length) return null;
   const f = (lake||[]).filter(x=>x.fresh && x.last && x.last.mean!=null);
@@ -158,7 +158,7 @@ function nochKeinWind(nc, lake, St){
   return f;
 }
 /* Hinweis bei Joran-Lage, nur aus der Messung: steht erst, wenn Ipsach jetzt mindestens 4 kn mehr misst als Vingelz.
-   Die Teilung der Fallböen zwischen Vingelz und Alfermée (H-B1, Simon) ist im Archiv nicht belegt (eval/IDEEN.md,
+   Die Teilung der Fallböen zwischen Vingelz und Alfermée (H-B1, Besitzer) ist im Archiv nicht belegt (eval/IDEEN.md,
    Stand 11.12.2026) und steht darum nicht im Text (v50). lake = Ergebnis von lakeNow. */
 function lageHint(nc, lake){
   const f = (lake||[]).filter(x=>x.fresh);
