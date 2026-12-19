@@ -176,7 +176,7 @@ with sync_playwright() as p:
        ['nur See +1 h, Prognose ohne Lage → keine Lage', WB.mischLage(S, P(null), P(null), 1), null, 'prognose'],
        ['nur See +1 h, Prognose West → Prognose', WB.mischLage(S, P('bise'), P('west'), 1), 'west', 'wechsel'],
        ['nur See +1 h, Prognose Bise → Prognose', WB.mischLage(S, P('bise'), P('bise'), 1), 'bise', 'prognose'],
-       // v60 (Simon 11.12.): Joran, Nord, Südost nach FUEHRT an die Prognose; sonst ab der ersten anderen Lage Prognose, kein Zurück
+       // v60 (Besitzer 11.12.): Joran, Nord, Südost nach FUEHRT an die Prognose; sonst ab der ersten anderen Lage Prognose, kein Zurück
        ['Chasseral Joran +2 h → Messung führt', WB.mischLage({lage:'joran', kamm:true}, P(null), P(null), 2), 'joran', 'messung'],
        ['Chasseral Joran +3 h, Prognose ohne Lage → Prognose', WB.mischLage({lage:'joran', kamm:true}, P(null), P(null), 3), null, 'prognose'],
        ['Chasseral Nord +3 h, Prognose Nord → Prognose', WB.mischLage({lage:'nord', kamm:true}, P('nord'), P('nord'), 3), 'nord', 'prognose'],
@@ -399,7 +399,7 @@ with sync_playwright() as p:
     b,pg,i,errs,tm=run(p,"see-frisch","dark",240,16,{"vin":(8,240),"ips":(17,235),"bhf":(12,240),"twa":(13,245,50)}, kamm=(250,20), shots=False)
     ok("Q2 eine Seestation frisch: Biel Hafen da, kein Hinweis", "Biel Hafen 12" in i["badges"] and "Seestationen" not in i["note"], [i["badges"], i["note"]])
     ok("Q2 keine Konsolenfehler", not errs, errs); b.close()
-    # R (v60, Simon 11.12.): Chasseral misst West; die Kammprognose sagt in +4 bis +5 h Bise, danach wieder West. Der Regler
+    # R (v60, Besitzer 11.12.): Chasseral misst West; die Kammprognose sagt in +4 bis +5 h Bise, danach wieder West. Der Regler
     #    zeigt bis +3 h die Messung, ab +4 h die Prognose und bleibt bei ihr (ein Wechsel, kein Zurück zur Messung)
     b,pg,i,errs,tm=run(p,"regler-ein-wechsel","light",240,12,{"vin":(12,240),"ips":(14,245)}, kamm=(250,20), smn={"cha":(20,250,4)}, shots=False, uhr="12:00", kamm_anders=(4,5,60,15))
     ok("R Jetzt: West vom Chasseral", i["pressed"]==["west"], i["today"])
@@ -410,7 +410,7 @@ with sync_playwright() as p:
     ok("R +3 h: Messung fortgeschrieben (West)", "Messung fortgeschrieben" in R[3] and "West" in R[3] and f"stimmt ~{quote_py('messung',3,'west')} %" in R[3], R[3])
     ok("R +4 h: Prognose sagt Wechsel auf Bise", "Prognose sagt Wechsel" in R[4] and "Bise" in R[4], R[4])
     ok("R +7 h und +12 h: Prognose bleibt (West oder Süd), kein Zurück zur Messung", all("fortgeschrieben" not in R[h] and "Prognose" in R[h] and "West oder Süd" in R[h] for h in (7,12)) and f"stimmt ~{quote_py('regler',7,'west')} %" in R[7], [R[7], R[12]])
-    # v61 (Review): die angezeigte Quote steigt über den Regler nie, sie sinkt oder bleibt (Simon 11.12.)
+    # v61 (Review): die angezeigte Quote steigt über den Regler nie, sie sinkt oder bleibt (Besitzer 11.12.)
     Q=quoten(pg)
     ok("R Quote über 1–24 h sinkt oder bleibt, steigt nie", len(Q)>=20 and all(b_<=a_ for a_,b_ in zip(Q,Q[1:])), Q)
     ok("R keine Konsolenfehler", not errs, errs); b.close()
@@ -426,7 +426,7 @@ with sync_playwright() as p:
     j=pg.evaluate("()=>({f:WB.feld(), n:document.querySelector('.wbnote').innerText})")
     ok("M Regler +3 h ohne Lage: Feld aus den Werten an den Spots", j["f"]>0 and "Feld aus den Werten an den Spots" in j["n"], j)
     ok("M keine Konsolenfehler", not errs, errs); b.close()
-    # S (v61, Simon 12.12.): jetzt keine Lage (Chasseral schwach, See unter 3 kn, Prognose ohne Lage), aber Messungen →
+    # S (v61, Besitzer 12.12.): jetzt keine Lage (Chasseral schwach, See unter 3 kn, Prognose ohne Lage), aber Messungen →
     #    Feld aus den Messungen (Vingelz, Ipsach, Neuchâtel), Chasseral nicht im Feld
     b,pg,i,errs,tm=run(p,"ohne-lage-live","light",310,6,{"vin":(2,200),"ips":(2,220)}, kamm=(200,3), smn={"cha":(5,200,3),"neu":(4,230,8)}, shots=False)
     j=pg.evaluate("()=>({f:WB.feld(), n:document.querySelector('.wbnote').innerText, a:document.querySelector('.wbmap').getAttribute('aria-label'), t:document.querySelector('.wbtoday').innerText})")

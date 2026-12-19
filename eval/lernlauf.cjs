@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Joran — Lernlauf der Kurzfristprognose, monatlich (GitHub Action .github/workflows/joran-lernen.yml).
-   Simon, 11.12.2026: «KI soll die App kontinuierlich verbessern, möglichst selbständig. Die Meteo-Modelle sollen lokal
-   deutlich übertroffen werden. Sie soll monatlich lernen, wenn neue Daten verfügbar sind.» Entscheid Simon am selben Tag:
+   Besitzer, 11.12.2026: «KI soll die App kontinuierlich verbessern, möglichst selbständig. Die Meteo-Modelle sollen lokal
+   deutlich übertroffen werden. Sie soll monatlich lernen, wenn neue Daten verfügbar sind.» Entscheid des Besitzers am selben Tag:
    einschalten automatisch nach Regeln, «deutlich» = mindestens 20 % besser als das beste Einzelmodell.
 
    Ablauf, ohne Eingriff von Hand:

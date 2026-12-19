@@ -2,7 +2,7 @@ name: Joran Lernlauf
 
 # Monatlich: Kurzfristprognose neu messen, nach den festen Regeln ein- oder ausschalten und die Gewichte für die App ablegen
 # (eval/lernlauf.cjs, Regeln im Kopf von eval/kurzfrist.cjs). Ergebnis im Branch «live» unter lernen/kurzfrist.json.
-# Ändert sich, was aktiv ist, kommt ein Push (NTFY_TOPICS). Simon, 11.12.2026: «monatlich lernen, wenn neue Daten da sind».
+# Ändert sich, was aktiv ist, kommt ein Push (NTFY_TOPICS). Besitzer, 11.12.2026: «monatlich lernen, wenn neue Daten da sind».
 on:
   schedule:
     - cron: "41 3 1 * *"   # am 1. jedes Monats, 03:41 UTC, vor dem Messlauf von Claude (06:34 Ortszeit)

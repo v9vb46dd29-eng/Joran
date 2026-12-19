@@ -1,7 +1,7 @@
 # Iterationslog Prognosemodell (Branch opt/modell)
 
 Massstab ist die Baseline: `main` auf Commit 6efe43b (10.11.2026), gesichert als Branch `baseline-2026-11-10`.
-Der Tag liess sich aus der Arbeitsumgebung nicht pushen (nur Branches möglich); Simon hat den Branch als Ersatz gewählt.
+Der Tag liess sich aus der Arbeitsumgebung nicht pushen (nur Branches möglich); der Besitzer hat den Branch als Ersatz gewählt.
 
 ## Stand 10.11.2026: Bestandsaufnahme
 
@@ -31,7 +31,7 @@ Taubenlöchler-Tag, soweit das ohne Upwind-Daten erkennbar ist [OFFEN: Zuordnung
   waren am See ruhig. Das sind fünf Fehlalarme in elf Tagen [OFFEN: mit Stationsdaten nachspielen, welche Station auslöste].
 - Am 1.11. meldete die App zusätzlich «Am See: 12 kn erreicht». Der Wert hielt keine Stunde, der Abend zählt als ruhig.
 - Die letzten rund 20 % der Tage (6.–10.11.) enthalten keinen foilbaren Abend. Der Recall ist im Holdout nicht messbar.
-- Die Datenhosts waren zuerst gesperrt; Simon hat sie in den Netzwerkeinstellungen freigegeben.
+- Die Datenhosts waren zuerst gesperrt; der Besitzer hat sie in den Netzwerkeinstellungen freigegeben.
 
 ### Datenquellen: Kosten und Nutzen
 
@@ -109,9 +109,9 @@ einer Ausgabezeile geändert (66caa94), dann der Holdout einmal gemessen.
 
 ## Entscheidungen und Annahmen
 
-- Baseline als Branch statt Tag (Tag-Push aus der Arbeitsumgebung gesperrt), mit Simon abgesprochen.
+- Baseline als Branch statt Tag (Tag-Push aus der Arbeitsumgebung gesperrt), mit dem Besitzer abgesprochen.
 - Workflow nicht geändert: Das Archivieren läuft seit dem 16.10. fehlerfrei und abgefangen.
-- Die Baseline ist die App, wie sie für Simon rechnet: `users/simon.json` ohne eigene Stationsschwellen, also Startwerte.
+- Die Baseline ist die App, wie sie für den Besitzer rechnet: `users/simon.json` ohne eigene Stationsschwellen, also Startwerte.
 - Aufteilung fest in `eval/split.json`: Entwicklung 16.10.–5.11., Holdout 6.–10.11.
 - Gesamtmodell = Live-Signal (Upwind-Stationen und Regel E). Die Prognose-Stufe ist nicht gemessen [OFFEN].
 - Die Vorlaufzeit ist kaum aussagekräftig: An den West-Abenden wehte es schon vor 16 Uhr, der Beginn ist der Fensteranfang
@@ -134,7 +134,7 @@ Gefordert sind 10 Ereignistage je Station und Windsystem. Stand bei 12 kn: West 
 
 ## Lagebild nach Luftschichten (10.11.2026, Auswertung ohne Modelländerung)
 
-Anstoss von Simon: Das Modell soll verstehen, wie sich der Wind in der Bieler Bucht je Lage verhält, und dafür Winde aus
+Anstoss des Besitzers: Das Modell soll verstehen, wie sich der Wind in der Bieler Bucht je Lage verhält, und dafür Winde aus
 verschiedenen Höhen nutzen. `node eval/schichten.cjs --T 12` wertet die Entwicklungstage aus (8–22 Uhr, 1614
 Zehnminutenwerte): Wind auf Kammhöhe (Chasseral, 1594 m), am Jurasüdfuss (Cressier, 431 m) und die Temperaturabnahme
 dazwischen als Mass, ob die Schichten gekoppelt sind (unter 4 K je km = stabil). Der Holdout bleibt unberührt.
@@ -178,7 +178,7 @@ nicht je Block neu bestimmt, der Gewinn bei der FPR ist deshalb nicht unabhängi
 | Kreuzvalidierung | 14 kn | 0.75 → 0.75 | 0.58 → 0.50 | 86 → 86 min | 4/12 |
 | Anpassung (zu günstig) | 12 kn | 1.00 → 1.00 | 0.75 → 0.63 | 106 → 122 min | 5/16 |
 | Anpassung | 14 kn | 0.75 → 1.00 | 0.53 → 0.53 | 86 → 119 min | 4/17 |
-| Holdout, zweiter Lauf (von Simon freigegeben, `eval/HOLDOUT.txt`) | 12 und 14 kn | – → – | 0.00 → 0.00 | – | 0/5 |
+| Holdout, zweiter Lauf (vom Besitzer freigegeben, `eval/HOLDOUT.txt`) | 12 und 14 kn | – → – | 0.00 → 0.00 | – | 0/5 |
 
 Die Sperre entfernt die Fehlalarme vom 16. und 27.10. Am 20.10. steigt der Wert nach zehn Minuten über 4 K je km, der
 Fehlalarm kommt nur später (erwartet waren drei Fehlalarme weniger, gemessen sind zwei).
@@ -284,13 +284,13 @@ wird im Browser zwischengespeichert, Texte zu «knapp», «sehr wahrscheinlich»
 
 ## 11.11.2026, zweiter Teil: Messung näher an der Wirklichkeit, H3/H4 je Block (v18)
 
-Auftrag von Simon: Entscheid zur 10-Tage-Regel eintragen, H3 und H4 je Block bestimmen, Lieferverzug und Sturmsperre ins
+Auftrag des Besitzers: Entscheid zur 10-Tage-Regel eintragen, H3 und H4 je Block bestimmen, Lieferverzug und Sturmsperre ins
 Nachspielen, Markierungen einlesbar machen, Texte im Dashboard. Das Modell bleibt inaktiv, Push und Bewertung der App
 ändern sich nicht. Der Holdout wurde nicht angefasst.
 
 ### Entscheid: 10 Ereignistage je Windsystem einzeln
 
-Simon hat den Entscheid delegiert. Die Regel gilt je Windsystem einzeln: Ein System mit 10 Abenden kann für sich zur
+Der Besitzer hat den Entscheid delegiert. Die Regel gilt je Windsystem einzeln: Ein System mit 10 Abenden kann für sich zur
 Aktivierung vorgeschlagen werden. Begründung: Süd, Südost und Taubenlöchler hatten in 3.7 Wochen keinen Abend und würden
 West sonst auf unbestimmte Zeit blockieren. Die Messung zeigt den Stand je System in der letzten Zeile (heute: West 4,
 Bise 1, bereit keines). Kosten: Eine Aktivierung je System braucht einen Schalter je System, der noch fehlt.
@@ -362,7 +362,7 @@ für H4 hat einen Sicherheitsabstand.
 
 `eval/measure.cjs` prüft `eval/truth.json` beim Einlesen (gültige Tage, `tl:`, `sys:`) und meldet, was es nicht verwendet.
 Im Rückblick gibt es mit Token den Knopf «Fürs Modell speichern»: Er legt die Markierungen als `eval/truth.json` im Repo
-ab und behält bereits abgelegte Tage. Markierungen liegen noch keine vor; sie stehen nur in Simons Browser.
+ab und behält bereits abgelegte Tage. Markierungen liegen noch keine vor; sie stehen nur im Browser des Besitzers.
 
 ### Dashboard (v18)
 
@@ -386,7 +386,7 @@ Grenze «durchmischt ab 4 K je km» in H4 ist die Schwachstelle für schwache Ab
 
 ## 11.11.2026, dritter Teil: Aufbau in Silos (v19, keine Modelländerung)
 
-Auftrag von Simon: Architektur prüfen und bei Bedarf anpassen, feste Silos, ohne Einbusse bei der Qualität. Aufbau,
+Auftrag des Besitzers: Architektur prüfen und bei Bedarf anpassen, feste Silos, ohne Einbusse bei der Qualität. Aufbau,
 Regeln und Begründung stehen in `ARCHITEKTUR.md`.
 
 - `core.js` ist in neun Silos unter `core/` zerlegt, `core.js` bleibt als Fassade mit denselben 95 Namen. Die zwei
@@ -425,7 +425,7 @@ Ort; `gleich.cjs` deckt Datenabruf, Parser und Joran-Zweige kaum ab.
 
 ## 13.11.2026: Regler aus Messung und Prognose, Südost, Joran-Lage (v26)
 
-Auslöser: Simon will alle Windlagen erkennen, auch Front- und Abend-Joran, und kurzfristig der Messung mehr trauen als
+Auslöser: Der Besitzer will alle Windlagen erkennen, auch Front- und Abend-Joran, und kurzfristig der Messung mehr trauen als
 der Prognose. Keine Änderung an Push, Bewertung oder Rechenkern (`eval/gleich.cjs`: 0 Abweichungen). Geändert hat die
 Sektion «Windbild».
 
@@ -548,7 +548,7 @@ Nicht gebaut: Nordlage hat 2 Tage und 1 foilbaren Abend, der Faktor käme aus ge
 ## v30 (14.11.2026): Lage-Faktor aus der Kammprognose, inaktiv
 
 Auslöser: Seemitte liegt bei Bise rund 40 % über der Messung (v29), wird aber für den 17.10. (Nordlage) gebraucht.
-Entscheid Simon: Regel nach Lage inaktiv bauen, mit Reviewer.
+Entscheid des Besitzers: Regel nach Lage inaktiv bauen, mit Reviewer.
 
 **Gebaut:** `LAGE` in `core/modell.js` (`active:false`), `lageTag` in `core/prognose.js`. `summarize(modelSpots, day,
 St, kamm, opt)` nimmt die Kammprognose (`fetchJura`) und multipliziert bei aktiver Regel den Modellwind je Spot.
@@ -571,9 +571,9 @@ Klammern die hinterlegten Werte mit `--fest`):
 | Abend 16–21 | 14 kn | 1.00 → 1.00 (1.00) | 0.35 → 0.06 (0.00) | 4/17 |
 | Tag 9–21 | 12 kn | 1.00 → 1.00 (1.00) | 0.42 → 0.42 (0.33) | 9/12 |
 | Tag 9–21 | 14 kn | 1.00 → 1.00 (1.00) | 0.47 → 0.20 (0.13) | 6/15 |
-| **Tag 9–21, Simons Einstellung** | **13 kn** | **1.00 → 0.86 (0.86)** | 0.43 → 0.36 (0.36) | 7/14 |
+| **Tag 9–21, Einstellung des Besitzers** | **13 kn** | **1.00 → 0.86 (0.86)** | 0.43 → 0.36 (0.36) | 7/14 |
 
-**Besteht die Akzeptanz nicht.** Bei Simons Einstellung (`users/simon.json`: 13 kn, Tag) verpasst die Regel den
+**Besteht die Akzeptanz nicht.** Bei der Einstellung des Besitzers (`users/simon.json`: 13 kn, Tag) verpasst die Regel den
 foilbaren Bise-Tag 2.11. (Stufe 4 → 1). Am Morgen kam die Bise an Vingelz mit 12–13 kn, die Modelle sagten dort
 8.5–9.6 kn, nur Seemitte 14 kn; × 0.7 ergibt 9.8 kn. Im Fenster Tag gibt es drei foilbare Bise-Tage (31.10., 1.11.,
 2.11.), im Abendfenster keinen. Gefunden hat das der Reviewer; die erste Fassung hatte nur 12 und 14 kn gemessen und
@@ -590,8 +590,8 @@ Vortagsprognose); die Lage hängt vom Zeitfenster ab (28.10. Abend Bise, Tag Nor
 
 ## v31 (14.11.2026): Grenze fest ab «wahrscheinlich», Sturm fest 35/45, Stufenwörter
 
-Auslöser: Simon hatte «lohnt sich ab wahrscheinlich» eingestellt. Am 14.11. mittags zeigte die App «Möglich», am See
-wehten 5–6 kn: «Noch kein Wind» erschien nur ab der eigenen Grenze. Entscheide Simon (Fragerunde 14.11.):
+Auslöser: Der Besitzer hatte «lohnt sich ab wahrscheinlich» eingestellt. Am 14.11. mittags zeigte die App «Möglich», am See
+wehten 5–6 kn: «Noch kein Wind» erschien nur ab der eigenen Grenze. Entscheide des Besitzers (Fragerunde 14.11.):
 
 - Ein Tag zählt fest ab «wahrscheinlich» (`FEST.cut = 3`), für Anzeige, Push am Vortag und Rückblick. Die Einstellung
   entfällt; `merge()` und `sanitizeCfg()` überschreiben ältere Werte (`users/simon.json` hat noch `cut: 2`).
@@ -615,7 +615,7 @@ wehten 5–6 kn: «Noch kein Wind» erschien nur ab der eigenen Grenze. Entschei
 | Abend 16–21 | 13 kn | 4/4 → 4/4 | 8 → 6 von 17 | – |
 | Abend 16–21 | 14 kn | 4/4 → 4/4 | 6 → 4 von 17 | – |
 | Tag 9–21 | 12 kn | 9/9 → 8/9 | 5 → 5 von 12 | 17.10. (Stufe 2) |
-| **Tag 9–21, Simons Einstellung** | **13 kn** | **7/7 → 7/7** | **6 → 5 von 14** | – |
+| **Tag 9–21, Einstellung des Besitzers** | **13 kn** | **7/7 → 7/7** | **6 → 5 von 14** | – |
 | Tag 9–21 | 14 kn | 6/6 → 5/6 | 7 → 4 von 15 | 22.10. (Stufe 2) |
 
 **Live-Push** (`node eval/measure.cjs`, Tag und Abend, 12 und 14 kn): unverändert gegenüber v30 (die Grenze wirkt nicht
@@ -626,22 +626,22 @@ auf den Live-Push). Die verlorenen Tage:
   `--teil anpassung`.
 - **22.10. (West), 14 kn, Tag:** Wind am See ab 09:06, also schon zu Beginn des Fensters. Live-Push in der
   Kreuzvalidierung um 11:40 (zu spät), mit `--teil anpassung` um 07:20. **Teil 2 der Akzeptanz ist damit nicht erfüllt.**
-  Entscheid Simon offen.
+  Entscheid des Besitzers offen.
 
 `users/*.json` speichert `cut`, `maxMean`, `maxGust` nicht mehr (`PUSH_FIELDS`). `eval/lage-faktor.cjs` misst neu mit
 der festen Grenze; die v30-Tabelle (Alarm ab «möglich») ist damit nicht mehr direkt reproduzierbar.
 
 Review (unabhängiger Subagent): ANNEHMEN mit Auflagen. Tabelle in allen sechs Zeilen nachgerechnet, Teil 1 bestätigt
 (Live-Push in v30 und v31 gleich, 12/13/14 kn, Tag und Abend), 17.10. bestätigt. Blockierend: 22.10. (14 kn, Tag),
-Wind 09:06, Live-Push 11:40 auch mit dem Kern, wie er live läuft. Auflage: Simon entscheidet ausdrücklich, Entscheid
+Wind 09:06, Live-Push 11:40 auch mit dem Kern, wie er live läuft. Auflage: Der Besitzer entscheidet ausdrücklich, Entscheid
 steht vor dem Merge hier.
 
-**Entscheid Simon (14.11.):** Der 22.10. wird als Ausnahme hingenommen, «wenn das eine Ausnahme bleibt und es keine
+**Entscheid des Besitzers (14.11.):** Der 22.10. wird als Ausnahme hingenommen, «wenn das eine Ausnahme bleibt und es keine
 bessere Alternative gibt». Begründung: Am 22.10. wehte es ab 9 Uhr bis 15 Uhr mit 15–19 kn. Der Push «Am See erreicht»
 kommt kurz nach 9 Uhr, es bleiben rund 6 Stunden Wind. Verloren geht nur die Ankündigung am Vortag. Geprüfte
 Alternativen: Grenze «möglich» behalten (14 kn, Tag: Fehlalarme 4 → 7 von 15) oder Push am Vortag ab «möglich» nur für
 hohe Schwellen (eigene Regel, aus einem Tag abgeleitet). Beide sind nicht besser. Bei der Prüfung am 28.12. (Schritt 14)
-neu ansehen; kommt ein zweiter solcher Tag dazu, geht der Entscheid an Simon zurück.
+neu ansehen; kommt ein zweiter solcher Tag dazu, geht der Entscheid an den Besitzer zurück.
 
 Akzeptanz: Teil 1 erfüllt, Teil 2 an einem Tag (22.10., 14 kn, Tag) nicht erfüllt, Teil 3 erfüllt (6 → 5 von 14),
 Teil 4: 7 foilbare Tage, vorläufig.
@@ -649,7 +649,7 @@ Teil 4: 7 foilbare Tage, vorläufig.
 ## v32 (14.11.2026): Windbild – Bise am See geht vor
 
 Auslöser: 14.11., 12:03. Vingelz 6 kn O, Ipsach 5 kn O (Bise, Richtung stabil), Chasseral 16 kn SW. Das Windbild zeigte
-«Jetzt: West/Südwest · live». Entscheide Simon (Fragerunde 14.11.):
+«Jetzt: West/Südwest · live». Entscheide des Besitzers (Fragerunde 14.11.):
 
 - Messen Vingelz und Ipsach beide frisch Bise (Sektor `bise` am Boden, 20–110°), je ab **4 kn** (`regeln.seeBiseMin`),
   gilt Bise, wenn der Chasseral (oder die Prognose) West, Süd oder Nordwest ergibt. Nordlage und Südost bleiben: Dort
@@ -746,7 +746,7 @@ Rechenkern unverändert gegenüber v33.
 ## v35 (14.11.2026): Kette Messung → Regeln → Prognose, Seemessung vor der Prognose
 
 Fehler (iPhone, 16:34): Windbild «Heute 19 Uhr: keine Lage erkennbar · Prognose». Der Chasseral mass 8 kn S (unter
-`kammMin` 10 kn), Vingelz 5 kn ONO, Ipsach 3 kn O, die Modelle lagen unter 3 kn. Simon: Die Kette ist Messung, dann
+`kammMin` 10 kn), Vingelz 5 kn ONO, Ipsach 3 kn O, die Modelle lagen unter 3 kn. Besitzer: Die Kette ist Messung, dann
 Regeln, dann Prognose. Kurzfristig führt die Messung, danach die Kombination, ab 24 h die Synthese der Modelle. Ziel: die
 Prognose kurzfristig schlagen.
 
@@ -862,7 +862,7 @@ Paare je Stunde nicht unabhängig (begünstigt eher den See, also konservativ).
 
 ## v47 (29.11.2026): Weitere Seestationen von meteoBase
 
-Simon hat Biel Hafen und Erlach gefunden; die Suche ergab dazu Twann und Mörigen Hafen (alle meteoBase, gleiches
+Der Besitzer hat Biel Hafen und Erlach gefunden; die Suche ergab dazu Twann und Mörigen Hafen (alle meteoBase, gleiches
 Seitenformat wie Vingelz und Ipsach). La Neuveville liefert derzeit keine Werte, Faoug liegt am Murtensee.
 
 Eingebaut, ohne eine geprüfte Regel zu ändern:
@@ -885,7 +885,7 @@ die neuen Teile hat ein eigener Browsertest geprüft (hell und dunkel, 22 Prüfu
 
 ## v48 (29.11.2026): Nidau Strandbad, Wingreis und La Neuveville
 
-Simon hat drei weitere meteoBase-Seiten genannt. Stand 29.11.2026 liefert keine davon Wind: Nidau Strandbad zeigt
+Der Besitzer hat drei weitere meteoBase-Seiten genannt. Stand 29.11.2026 liefert keine davon Wind: Nidau Strandbad zeigt
 Temperatur, Druck und Wasser, aber «wind data currently missing since at least 24h»; Wingreis und La Neuveville sind leer.
 Sie stehen trotzdem in `LAKE_X`: Die Action versucht sie bei jedem Lauf (Fehler «kein Windwert» bzw. «kein Zeitstempel»
 je Station, die übrigen laufen weiter), und sobald Werte kommen, landen sie im Archiv und in der App. Die Zeile «Weitere
@@ -940,7 +940,7 @@ braucht eine Nachführung.
 
 ## v49 (9.12.2026): Aufräumen, nur was die App braucht
 
-Auftrag von Simon: Alles aus der App entfernen, was sie nicht braucht; Prinzip Einfachheit und Effizienz; die
+Auftrag des Besitzers: Alles aus der App entfernen, was sie nicht braucht; Prinzip Einfachheit und Effizienz; die
 Prognosequalität bleibt mindestens gleich. In zwei Fragerunden geklärt.
 
 Aus der App entfernt:
@@ -952,10 +952,10 @@ Aus der App entfernt:
   Werte, die eine ältere Version gespeichert hat, wirken nicht mehr.
 - Ensemble (`fetchEnsemble`, `ensShare`, `ENS_IDS`): ein Abruf weniger bei jedem Laden.
 - Einstellungen: Nur noch Schwelle und Zeitfenster sind einstellbar. «Windrichtungen, die zählen», «Spots» und
-  «Mindestdauer» sind weg; die App hält alle Richtungen, alle drei Spots und 1 Stunde fest (`loadS`), wie Simons Push
+  «Mindestdauer» sind weg; die App hält alle Richtungen, alle drei Spots und 1 Stunde fest (`loadS`), wie der Push des Besitzers
   in `users/simon.json`. Der Kern rechnet weiter mit `dirs`, `spots` und `minH`.
 - Push für andere: Anmeldung per Issue, Verwaltung, `push/users.cjs`, `joran-users.yml`, Issue-Vorlage. Push gibt es
-  nur für Simon (`users/simon.json`). `push/check.cjs` rechnet unverändert, es übergibt `fetchAll` nur kein `ens:false` mehr.
+  nur für den Besitzer (`users/simon.json`). `push/check.cjs` rechnet unverändert, es übergibt `fetchAll` nur kein `ens:false` mehr.
 - Altlasten: Reload-Hack aus v18 in `core.js`; Startarchiv `archive/` im Repo samt Code in `push/archive.cjs` und
   `eval/measure.cjs` (die zwei Tage liegen im Branch `live`); `eval/REVIEW.md` und `eval/UEBERGABE-v35.md`.
 
@@ -989,8 +989,8 @@ Umfang: 36 Dateien, 333 Zeilen neu, 1114 Zeilen weg (`app/windbild.js` 927 → 7
 
 ## v50 (11.12.2026): Teilung des Joran nicht mehr als Tatsache
 
-Anlass (Simon, 11.12.2026, 16:15): Die App zeigte «Wind kommt» und den Hinweis «Die Fallböen teilen sich oft zwischen
-Vingelz und Alfermée». Die Teilung ist Simons Hypothese H-B1 und sollte nicht ungeprüft ausgegeben werden.
+Anlass (Besitzer, 11.12.2026, 16:15): Die App zeigte «Wind kommt» und den Hinweis «Die Fallböen teilen sich oft zwischen
+Vingelz und Alfermée». Die Teilung ist die Hypothese des Besitzers H-B1 und sollte nicht ungeprüft ausgegeben werden.
 
 Prüfung (`node eval/bucht.cjs --bis 2026-12-11`, ganzes Seearchiv 15.10.–11.12., 58 Tage, beschreibend, kein Modell):
 eine einzige Joran-Episode nach Regel E (25.10., Front-Joran). Sie zeigt einen Ast Richtung Ipsach (15 kn W, Vingelz
@@ -1002,7 +1002,7 @@ Geändert, nur Text:
 - Methode (`index.html`, `eval/METHODE.md`), Kommentar zu `lakeNow`, Text der Variante Abend-Joran im Windbild
   (`eval/windbild.vorlage.json`, neu gerechnet mit `node eval/windbild.cjs`: nur Text und Stand geändert): als Annahme
   gekennzeichnet.
-- Die Regel in `lakeNow` (bei Joran-Lage zählt am See jede Richtung) bleibt. Mit allen Richtungen aktiv, wie bei Simon,
+- Die Regel in `lakeNow` (bei Joran-Lage zählt am See jede Richtung) bleibt. Mit allen Richtungen aktiv, wie beim Besitzer,
   wirkt sie nicht.
 
 Nachweis gegen origin/main: `aufbau` in Ordnung, `selftest` bestanden, `gleich --erlaubt lageHint`: 0 Abweichungen
@@ -1015,7 +1015,7 @@ Am Nachmittag stand es nach dem Wind weiter. Die Kopplung H3 hätte nichts geän
 
 ### Geprüft und verworfen: Chasseral-Signal für Joran nur mit Bestätigung aus Cressier (11.12.2026)
 
-Idee (Simon und Claude, nach dem 11.12.): Ein Chasseral-Signal im System Joran zählt nur, wenn Cressier es bestätigt.
+Idee (Besitzer und Claude, nach dem 11.12.): Ein Chasseral-Signal im System Joran zählt nur, wenn Cressier es bestätigt.
 Varianten vor der Messung festgelegt: **e** = nur mit Regel E; **nahe** = Regel E oder Cressier die letzten 30 min im
 Sektor von Regel E und im Mittel ≥ 8 kn. Nordlage (Chasseral System n) unverändert. Messbefehl `node eval/cha-joran.cjs
 --T 12` (App wie ausgeliefert, MODEL inaktiv; Varianten legen sich über `nowcast`, kein Eingriff in den Kern). Fenster
@@ -1049,7 +1049,7 @@ Wind stehen bleibt, nicht im Signal selbst. Foilbare Joran-Tage (Regel E um den 
 
 ## v51 (11.12.2026): Nach dem Wind nicht mehr «Wind kommt», Name «Nordwest auf dem Kamm»
 
-Simon, 11.12.: «Es war heute Vormittag ca. von 09–11 knapp foilbar. 12 kn Schwelle war erreicht. Seither aber nicht mehr.
+Besitzer, 11.12.: «Es war heute Vormittag ca. von 09–11 knapp foilbar. 12 kn Schwelle war erreicht. Seither aber nicht mehr.
 Signal von vorher sollte nicht mehr ‹Wind kommt› heissen.» Dazu sein OK zum Namen (Kandidaten 1 und 2 aus v50).
 Beides ändert nur die Anzeige. Push, Nachspielen in `eval/measure.cjs` und alle bestehenden öffentlichen Namen rechnen
 wie vorher (`node eval/gleich.cjs --erlaubt lageHint`: 408'364 Vergleiche, nur `lageHint` aus v50 weicht ab, 4 neue Namen).
@@ -1094,9 +1094,9 @@ Prüfungen: `node eval/aufbau.cjs` in Ordnung, `node eval/selftest.cjs` bestande
 
 ## v52 (11.12.2026): Kein «Wind kommt» mehr aus Upwind-Signalen
 
-Simon, 11.12.: «Das Wording muss logisch sein! ‹Wind kommt› sollte bedeuten: Wind kommt in den nächsten ~30 bis 90 Minuten.»
+Besitzer, 11.12.: «Das Wording muss logisch sein! ‹Wind kommt› sollte bedeuten: Wind kommt in den nächsten ~30 bis 90 Minuten.»
 
-**Messung** `node eval/wind-kommt.cjs` (16.10.–11.12., 57 Tage, Simons Fenster Tag 9–21, Mindestdauer 1 h, Schritte 10 min,
+**Messung** `node eval/wind-kommt.cjs` (16.10.–11.12., 57 Tage, Fenster des Besitzers Tag 9–21, Mindestdauer 1 h, Schritte 10 min,
 Verzug 10 min, 91 Werte je Station wie die App). Gemessen ist die Regel bis v50: «Wind kommt», sobald Regel E oder ein
 Push-fähiges Upwind-Signal steht und der See noch nicht foilbar ist. Wahrheit: Beginn eines foilbaren Zeitraums an Vingelz
 oder Ipsach. Beschreibend, keine Anpassung; der Holdout ist mitgelesen.
@@ -1113,11 +1113,11 @@ oder Ipsach. Beschreibend, keine Anpassung; der Holdout ist mitgelesen.
 Je Station bei 12 kn (Ankündigungen, Wind innert 90 min, kein Wind am Tag): Chasseral 67, 6, 48; Grenchen 57, 3, 50;
 Wynau 25, 2, 18; Payerne 6, 5, 0; Neuchâtel 3, 2, 1; Cressier 3, 1, 1.
 
-**Folgerung.** Nach Simons Definition stimmte «Wind kommt» fast nie. Das Alter des Signals trennt nicht: Eine Altersgrenze
+**Folgerung.** Nach der Definition des Besitzers stimmte «Wind kommt» fast nie. Das Alter des Signals trennt nicht: Eine Altersgrenze
 von 90 min lässt 19 % richtige Schritte übrig (ohne Grenze 14 %) und streicht dabei 31 richtige. Die Aussage «Messstationen
 in Anströmrichtung zeigen den Wind oft 30 bis 90 Minuten früher» in der Methode war nicht belegt; sie ist ersetzt.
 
-**Entscheid Simon (11.12.):** Variante «Modellwort und Signalzeile». Verworfen: eigenes Wort «Upwind-Signal» als Urteil;
+**Entscheid des Besitzers (11.12.):** Variante «Modellwort und Signalzeile». Verworfen: eigenes Wort «Upwind-Signal» als Urteil;
 «Wind kommt» vorläufig nur für West-Stationen (zu wenige Tage, Regel: 10 Ereignistage).
 
 **Geändert, nur Anzeige und Text:**
@@ -1133,12 +1133,12 @@ in Anströmrichtung zeigen den Wind oft 30 bis 90 Minuten früher» in der Metho
   angekündigt» war zudem selbst unlogisch (Signal seit 01:00, Wind ab 09:46). `sysName` aus v51 bleibt.
 - Neu `eval/IDEEN.md`: H-W1, West-Stationen als Kandidaten für ein echtes «Wind kommt».
 
-**Offen.** Push-Priorität 4 (hoch) für einen Hinweis; Simons Push ist aus. Die Farbe des Urteils kommt jetzt immer aus den
+**Offen.** Push-Priorität 4 (hoch) für einen Hinweis; der Push des Besitzers ist aus. Die Farbe des Urteils kommt jetzt immer aus den
 Modellen, auch wenn ein Signal steht.
 
 ## v53 (11.12.2026): Nordwest heisst «Nordwest», Joran nur mit Regel E
 
-Simon, 11.12.: «Joran/NW am See auch umbenennen.» Bisher hiess der Sektor 280–340° überall «Joran/NW»: am See (Vingelz
+Besitzer, 11.12.: «Joran/NW am See auch umbenennen.» Bisher hiess der Sektor 280–340° überall «Joran/NW»: am See (Vingelz
 3 kn NW → «Joran/NW»), in der Prognose («9 kn Joran/NW in Vingelz»), im Push-Text der Prognose und an den Upwind-Stationen.
 Belegt ist Joran aber nur mit Regel E (v50: auf Nordwest am Chasseral folgte am See meist West oder kein Wind).
 
@@ -1147,7 +1147,7 @@ Belegt ist Joran aber nur mit Regel E (v50: auf Nordwest am Chasseral folgte am 
 - `sysName`: Nordwest heisst mit Regel E «Joran», ohne Regel E auf dem Chasseral «Nordwest auf dem Kamm», sonst «Nordwest».
 - «Jetzt foilbar» mit einer am See nicht gewählten Richtung (`viaUp`): statt «Joran (am See umgelenkt, SW)» die gemessene
   Richtung mit «Richtung nicht gewählt, zählt, weil Regel E Joran meldet» bzw. «… weil eine Upwind-Station Nordwest meldet».
-  Die Regel in `lakeNow` selbst (Annahme H-B1) ist nicht geändert; mit allen Richtungen aktiv (Simons Einstellung) greift sie nicht.
+  Die Regel in `lakeNow` selbst (Annahme H-B1) ist nicht geändert; mit allen Richtungen aktiv (Einstellung des Besitzers) greift sie nicht.
 - Methode (`index.html`): ein Satz dazu.
 
 **Nachweis:** `node eval/gleich.cjs --erlaubt lageHint,nochKeinWind` zeigt Abweichungen in `upwindNow`, `nowcast` und
@@ -1181,8 +1181,8 @@ gegen Messungen am See geprüft. Sie bleiben, bis eine Messung zeigt, ob ihr Bil
 
 ## v55 (11.12.2026): Windbild ohne Regel E nur Messwerte; Signal-Push leise
 
-Simon, 11.12., drei offene Punkte aus v54. Entscheide: Windbild «Nur Messwerte», Signal-Push «Leise, als Hinweis»,
-«Wind kommt» vormerken. Ein erster Anlauf, den Signal-Push ganz zu streichen, ist auf Simons Wunsch gestoppt und
+Besitzer, 11.12., drei offene Punkte aus v54. Entscheide: Windbild «Nur Messwerte», Signal-Push «Leise, als Hinweis»,
+«Wind kommt» vormerken. Ein erster Anlauf, den Signal-Push ganz zu streichen, ist auf Wunsch des Besitzers gestoppt und
 nicht committet.
 
 **1. Name und Bild im Windbild (`app/windbild.js`, `ohneBild`).** Seit v54 heisst die Lage `joran` ohne Regel E
@@ -1214,7 +1214,7 @@ Methode (`index.html`): Abschnitte «Windbild» und «Push».
 
 ### Regel E retrospektiv (11.12.2026)
 
-Simon: «Prüfe Regel E retrospektiv und entscheide selbst, wie du sie gewichtest. Für mich ist es eines der möglichen
+Besitzer: «Prüfe Regel E retrospektiv und entscheide selbst, wie du sie gewichtest. Für mich ist es eines der möglichen
 Signale.» Frage: Verdient der Push aus Regel E wieder Priorität 4, während die übrigen Signale leise (2) kommen?
 
 **Entscheidungsregel, vor der Messung festgelegt:** Priorität 4 für Regel E nur, wenn bei 12 kn mindestens
@@ -1244,7 +1244,7 @@ Winter ab. Bei rund 36 Abenden je Jahr liegen im Sommer 2027 genug Fälle vor. W
 
 ## Signalsuche (11.12.2026): neuer Messbefehl, erster Lauf
 
-Simon, 11.12.: «Für mich ist es [Regel E] eines der möglichen Signale. Es gibt bestimmt noch weitere, und diese will ich
+Besitzer, 11.12.: «Für mich ist es [Regel E] eines der möglichen Signale. Es gibt bestimmt noch weitere, und diese will ich
 im Verlauf der nächsten Monate herausfinden und die Prognose kontinuierlich verbessern.»
 
 **Neu:** `eval/signalsuche.cjs`. Kandidat = Station × Sektor × Schwelle, Signal in der Form der App, Ankündigung gegen die
@@ -1254,7 +1254,7 @@ foilbaren Zeiträume am See. Aufteilung und Regeln vor dem ersten Lauf festgeleg
 30 min. Die Funktion für die foilbaren Zeiträume liegt jetzt in `eval/measure.cjs` (`phasen`) und wird von
 `eval/wind-kommt.cjs` mitbenutzt; dessen Ausgabe ist vor und nach dem Umzug identisch (`--T 12 --bis 2026-12-10`).
 
-**Erster Lauf** (Fenster Tag, Simons Einstellungen, Stand Archiv 10.12.):
+**Erster Lauf** (Fenster Tag, Einstellungen des Besitzers, Stand Archiv 10.12.):
 
 | | 12 kn | 14 kn |
 |---|---|---|
@@ -1274,7 +1274,7 @@ bei 40–80 % ohne Wind am Tag; das bestätigt v52.
 
 ## Kurzfristprognose 1–6 h (11.12.2026): Modellläufe gesichert, Messbefehl, K1 eingefroren
 
-Simon, 11.12.: «Claude soll mit wachsendem Datensatz selbständig dazulernen und die Prognosequalität immer mehr
+Besitzer, 11.12.: «Claude soll mit wachsendem Datensatz selbständig dazulernen und die Prognosequalität immer mehr
 verbessern. Langfristig will ich so früh wie möglich und mit absoluter Wahrscheinlichkeit wissen, wann es sich lohnt.
 Die Prognose soll die Modelle lokal übertreffen, kurzfristig bis zu 6 Std.»
 
@@ -1335,9 +1335,9 @@ Kein eigener Entscheid, weil die Messung nur Spätherbst-Westlagen enthält; vor
 
 ## v56 (11.12.2026): Lernende Kurzfristprognose lernt monatlich und schaltet sich nach Regeln selbst ein
 
-Simon, 11.12.: «KI soll die App kontinuierlich verbessern, und das möglichst selbständig. Die Meteo-Modelle sollen lokal
+Besitzer, 11.12.: «KI soll die App kontinuierlich verbessern, und das möglichst selbständig. Die Meteo-Modelle sollen lokal
 deutlich übertroffen werden. Das ist das primäre Ziel. Sie soll kontinuierlich (monatlich) lernen, wenn neue Daten
-verfügbar sind.» Entscheide Simon am selben Tag: einschalten **automatisch nach Regeln** (Push bei jedem Wechsel);
+verfügbar sind.» Entscheide des Besitzers am selben Tag: einschalten **automatisch nach Regeln** (Push bei jedem Wechsel);
 «deutlich» heisst **mindestens 20 % besser** als das beste Einzelmodell, je Vorlaufgruppe und gesichert; PRs für diese
 Arbeit darf Claude anlegen und mergen, wenn Aufbau, Selbsttest und Gleichheit grün sind.
 
@@ -1403,13 +1403,13 @@ Messung (0 Abweichungen); beide Veröffentlichungen im Branch `live` sicher. Sei
 
 | Hinweis | Entscheid |
 |---|---|
-| 20 % nur als Punktwert geprüft; «gesichert» galt nur für «besser als 0» | Simon: **20 % müssen gesichert sein** (neu in R2) |
-| R3 bleibt mit wenigen Fällen leer; bei 14 kn sagt K1 in der Klasse 0.1–0.3 im Mittel 20 %, beobachtet 77 % | Simon: **Mitte 0.1–0.9 zusammen prüfen** (neu in R3) |
+| 20 % nur als Punktwert geprüft; «gesichert» galt nur für «besser als 0» | Besitzer: **20 % müssen gesichert sein** (neu in R2) |
+| R3 bleibt mit wenigen Fällen leer; bei 14 kn sagt K1 in der Klasse 0.1–0.3 im Mittel 20 %, beobachtet 77 % | Besitzer: **Mitte 0.1–0.9 zusammen prüfen** (neu in R3) |
 | Kein Push, wenn nur die Schwellen wechseln (gleiche Variante, 14 kn ein oder aus) | behoben |
 | Anzeige: aktiv, aber Seemessung oder Modelle fehlen → Startseite schweigt; Lernstand mit alter Version; «K1: –» ohne Testwoche bei 14 kn | behoben (Hinweis «gerade nicht berechenbar», «Lernstand veraltet», «14 kn: noch keine Testwoche, R5 nicht prüfbar») |
 | Erster Lauf der Action mit unvollständigen Läufen im Branch `live` | Lauf wird am 12.12. wiederholt, wenn die Läufe zurück bis 15.10. vorliegen |
 | Zwei Varianten erhöhen die Chance auf ein zufälliges Bestehen (etwa × 1.14) | tragbar, bleibt so |
-| Betrieb: Verzug der Läufe aus einer Ablesung; Push geht verloren, wenn ntfy ausfällt; Simon misst mit 13 kn | vermerkt, keine Änderung |
+| Betrieb: Verzug der Läufe aus einer Ablesung; Push geht verloren, wenn ntfy ausfällt; Besitzer misst mit 13 kn | vermerkt, keine Änderung |
 
 **R2 neu:** zusätzlich obere Grenze des 90-%-Intervalls von B_Variante − 0.8 · B_bestes < 0 (Bootstrap über Tage, eigene
 Ziehungen, damit die übrigen Intervalle gleich bleiben). **R3 neu:** zusätzlich alle Prognosen mit 0.1 ≤ P < 0.9 zusammen,
@@ -1433,7 +1433,7 @@ ergänzt); Gleichheit gegen main 408'364 Vergleiche, 0 Abweichungen. Der Zähler
 
 ## v58 (11.12.2026): Karte aufgeräumt
 
-Simon (Screenshot Ausschnitt See, 21:47): «Die Karte ist noch zu unübersichtlich. Räum auf.» Nur Anzeige, keine Regel
+Besitzer (Screenshot Ausschnitt See, 21:47): «Die Karte ist noch zu unübersichtlich. Räum auf.» Nur Anzeige, keine Regel
 geändert: Vorwahl, Regler, Feld und Quoten sind zeichengleich mit v57 (`vorwahl` bis `stunde` in `app/windbild.js`).
 
 | Befund im Screenshot | Ursache | Jetzt |
@@ -1454,7 +1454,7 @@ das nach 21 Uhr schon vor v58 fehlschlug (Regel E nur im Zeitfenster); P mit ges
 Browsertest: Ordnung der Messpunkte in allen Ausschnitten (kein Punkt unter einer Beschriftung, keine Zahl ohne Namen,
 kein Strich ausser Vingelz und Ipsach, keine Überlappung, alles im Bild).
 
-**Offen für Simon:** La Neuveville trägt nicht mehr das Wort «Modell», sondern «~» wie die geschätzten Spots (Erklärung
+**Offen für den Besitzer:** La Neuveville trägt nicht mehr das Wort «Modell», sondern «~» wie die geschätzten Spots (Erklärung
 unten auf der Karte und im Blatt «Erklärungen»). Wer den Unterschied Modell und Schätzung sehen will, tippt auf den Punkt.
 
 ### Nachtrag v58 (11.12.2026): Browsertest P unabhängig von der Uhrzeit
@@ -1472,10 +1472,10 @@ rot): Die Abendlage neben der Lage vom See zeigt die App erst ab 8 Uhr. Behoben 
 
 ## v59 (11.12.2026): Hinweis, wenn die weiteren Seestationen ruhen; Browsertest ohne Tageszeit
 
-Simon (Screenshot 22:30, Ausschnitt See): «Warum wird der Wind nicht mehr in der Karte angezeigt?» Ursache: Biel Hafen,
+Besitzer (Screenshot 22:30, Ausschnitt See): «Warum wird der Wind nicht mehr in der Karte angezeigt?» Ursache: Biel Hafen,
 Mörigen, Twann und Erlach werden nur tagsüber abgerufen: Worker `*/10 4-20 * * *` UTC (`proxy/wrangler.toml`), Ersatz
 Action `7,37 4-19 * * *`; letzter Abruf etwa 21:50 Uhr, im Sommer 22:50 Uhr. Die Karte zeigt nur Werte bis
-35 Minuten alt; danach fallen die Punkte weg, ohne dass die Karte sagt, warum. Simon: «Das ist hilfreich fürs Verständnis.»
+35 Minuten alt; danach fallen die Punkte weg, ohne dass die Karte sagt, warum. Besitzer: «Das ist hilfreich fürs Verständnis.»
 
 | Was | Jetzt |
 |---|---|
@@ -1497,14 +1497,14 @@ Zeit (22:3x) und mit `UHR=07:30`.
 
 ## v60 (11.12.2026): Regler zeigt, was häufiger stimmt; ein Wechsel, kein Zurück; ehrliche Quote
 
-Simon (Screenshots 22:33, Regler auf morgen 5, 7, 8, 14 und 15 Uhr): Die Anzeige wechselt je Stunde zwischen «Messung
+Besitzer (Screenshots 22:33, Regler auf morgen 5, 7, 8, 14 und 15 Uhr): Die Anzeige wechselt je Stunde zwischen «Messung
 fortgeschrieben» (~62, 55, 44 %, ohne Feld) und «Prognose sagt Wechsel» (~75, 72 %, mit Feld). «Idealerweise ist die
 fortgeschriebene Messung besser als das Modell. Dann diese anzeigen. Wenn nicht, das Modell nehmen.»
 
 **Befund.** Die Quote war nicht die Quote dessen, was die Karte zeigt: bei «Messung» die lange Reihe des Chasseral je Lage
 (alle Fälle, auch die, in denen die Prognose einen Wechsel sieht), bei «Prognose» die Gesamtquote des Modells. Darum
 sprang sie. Die Regel «höhere angezeigte Zahl gewinnt» wäre schlechter gewesen (Entwicklung +3–4 h 77 statt 85 %): Für
-West und Bise ist die lange Reihe zu tief (angezeigt ~70 %, im Zweig «Messung» 86–94 %). In Simons Fall stimmte er: Nordwest
+West und Bise ist die lange Reihe zu tief (angezeigt ~70 %, im Zweig «Messung» 86–94 %). Im Fall des Besitzers stimmte er: Nordwest
 auf dem Kamm fortgeschrieben ab +5 h nur 46–64 % (+19–24 h 18 %), die Prognose in diesen Stunden 77–80 %.
 
 **Messung** (Skript im Arbeitsbereich, Logik wie `eval/lage-vorlauf.cjs` 2b: Startstunden mit Lage auf dem Chasseral, Ziel 8–22
@@ -1550,7 +1550,7 @@ Wechsel und kein Zurück im Browser; O ab +3 h Prognose mit Quote; Einheitstests
 
 ## v61 (12.12.2026): Karte zeichnet den Wind immer; jetzt aus den Messstationen
 
-**Auftrag (Simon, 12.12.):** «Die Karte soll den Wind immer anzeigen / visualisieren. Für "jetzt" sind die live Daten der
+**Auftrag (Besitzer, 12.12.):** «Die Karte soll den Wind immer anzeigen / visualisieren. Für "jetzt" sind die live Daten der
 Wind-Messstationen die Grundlage.»
 
 **Befund:** Seit v55 zeichnete die Karte kein Feld, wenn die Lage joran nicht «Joran» heisst (`ohneBild`, Regel E greift
@@ -1589,7 +1589,7 @@ Testzugang `WB.feld()` (Zahl der Stützpunkte) und `WB.feldKn(ll)` (Wind des Fel
 **Review (unabhängiger Reviewer, v60 und v61 zusammen): REQUEST CHANGES**, ein must-fix. Seine Läufe: Browsertest 178/0
 (echte Zeit und 07:30), kette.cjs und lage-vorlauf.cjs wie oben, Bilder O und O2 (mit Chaumont 25 kn: weder Chasseral noch
 Chaumont im Feld, vor La Neuveville 6,9 kn). Befunde und was ich daraus gemacht habe:
-- **M1, must-fix: Die Quote sank und stieg weiterhin**, genau Simons Beschwerde. Im Fall O: +2 h 81 %, +3 h 51 %, +6 h 71 %,
+- **M1, must-fix: Die Quote sank und stieg weiterhin**, genau die Beschwerde des Besitzers. Im Fall O: +2 h 81 %, +3 h 51 %, +6 h 71 %,
   +12 h 58 %, +24 h 56 %. Über alle Startstunden stieg sie in 96 % der Läufe um 5 Punkte oder mehr (main 37 %). Ursache:
   kleine Fallzahlen je Vorlauf (p: n = 38–95) und ein Auswahleffekt (ab +3 h fehlen in m die Fälle, die an die Prognose
   gehen). **Behoben:**
@@ -1627,7 +1627,7 @@ Chaumont im Feld, vor La Neuveville 6,9 kn). Befunde und was ich daraus gemacht 
 
 ## Druck und Temperatur als Joran-Zeichen (12.12.2026): Messung 2020–2026, Archiv der Modellzeichen wöchentlich
 
-**Auftrag (Simon, 12.12.):** «Luftdruck und Temperatur sind Parameter, die es sich lohnt zu beobachten, insbesondere für die
+**Auftrag (Besitzer, 12.12.):** «Luftdruck und Temperatur sind Parameter, die es sich lohnt zu beobachten, insbesondere für die
 Joran-Prognose.» Umgesetzt wie vorgeschlagen: (1) Archiv der Joran-Zeichen der Modelle sichern, (2) die These mit den
 Jahresdaten prüfen, Abend- und Front-Joran getrennt, gegen Nordwest auf dem Kamm allein, Holdout 2026, unabhängiger
 Reviewer. Keine Änderung an der App.
@@ -1746,7 +1746,7 @@ kein Leck, Bootstrap auch über Blöcke Jahr–Monat gleich). Hinweise und was d
 
 ## v62 (12.12.2026): K3 mit Schichtung für die lernende Prognose eingefroren
 
-**Auftrag (Simon, 12.12.):** «Merke dir die Punkte 3 und 4 vor für die lernende Prognose» (Punkt 3: Druck und Temperatur als
+**Auftrag (Besitzer, 12.12.):** «Merke dir die Punkte 3 und 4 vor für die lernende Prognose» (Punkt 3: Druck und Temperatur als
 neue lernende Variante, erst nach der Messung; Punkt 4: Prüfung im Sommer 2027 am See), dann: «du entscheidest k3».
 
 **Entscheid (Claude):** K3 jetzt einfrieren. Unabhängig gemessen wird erst ab dem Startmontag; jeder Monat Warten fehlt im
@@ -1831,7 +1831,7 @@ zeigt dasselbe: Mit so wenigen Tagen kippen die Klassen. Die Regeln haben in bei
 
 ## v63 (12.12.2026): Biel als Prognosepunkt verworfen, Erklärtext präzisiert
 
-**Auftrag (Simon, 12.12.):** Die Stufe soll je Stunde den stärksten Wert von Vingelz, Ipsach und Biel nehmen statt
+**Auftrag (Besitzer, 12.12.):** Die Stufe soll je Stunde den stärksten Wert von Vingelz, Ipsach und Biel nehmen statt
 Seemitte, «Seemitte ist nicht gemessen». Nach dem Hinweis auf v29: «du entscheidest, ob es sich lohnt, Biel Hafen
 aufzunehmen und einen PR zu öffnen».
 
@@ -1846,7 +1846,7 @@ aufzunehmen und einen PR zu öffnen».
 | Abend | 13 kn | 4/4 → 3/4 | 6/17 → 0/17 | 21.10. |
 | Abend | 14 kn | 4/4 → 3/4 | 4/17 → 0/17 | 21.10. |
 | Tag | 12 kn | 8/9 → 5/9 | 5/12 → 0/12 | 22.10., 31.10., 2.11. |
-| **Tag (Simon)** | **13 kn** | **7/7 → 4/7** | **5/14 → 0/14** | **21.10., 22.10., 2.11.** |
+| **Tag (Besitzer)** | **13 kn** | **7/7 → 4/7** | **5/14 → 0/14** | **21.10., 22.10., 2.11.** |
 | Tag | 14 kn | 5/6 → 4/6 | 4/15 → 0/15 | 21.10. |
 
   Ein verpasster Tag wiegt schwerer als ein Fehlalarm (`eval/README.md`), also bleibt Seemitte. Ein Ersatz müsste die
@@ -1866,7 +1866,7 @@ aufzunehmen und einen PR zu öffnen».
   In ICON-CH2 ist die Zelle von Ipsach auch die nächste zu Biel Hafen (0,7 km). In ICON-CH1, ICON-D2 und AROME ist offen,
   ob Biel Hafen eine eigene Zelle bekommt [nicht abgefragt: am 12.12. Tageskontingent von Open-Meteo erschöpft, Previous
   Runs API in der Cloud-Umgebung gesperrt].
-- Biel als vierter Punkt zusätzlich zu Seemitte: nicht gebaut. Mit Seemitte liegt der Recall bei Simons Einstellung schon
+- Biel als vierter Punkt zusätzlich zu Seemitte: nicht gebaut. Mit Seemitte liegt der Recall bei der Einstellung des Besitzers schon
   bei 7/7; dort kann ein weiterer Punkt nur Fehlalarme dazubringen. Bei 12 kn und 14 kn (Tag) liegt der Recall unter 1,
   ob Biel dort einen Tag gewänne, ist nicht gemessen.
 - Wieder aufnehmen nur, wenn eine Abfrage zeigt, dass Biel Hafen in mindestens zwei Modellen eine eigene Wasserzelle hat.
@@ -1892,9 +1892,9 @@ Ipsach gemessen wird». Code unverändert (`gleich.cjs`: 0 Abweichungen), Merge 
 
 ## Archiv Wetterlage (13.12.2026): Modellläufe an Kamm, Cressier, Druckpunkten und See bis Tag 4
 
-**Auftrag (Simon, 13.12.):** «baue die Erweiterung, sofern ein Reviewer sie freigibt. Das Kriterium ist: die Lage
+**Auftrag (Besitzer, 13.12.):** «baue die Erweiterung, sofern ein Reviewer sie freigibt. Das Kriterium ist: die Lage
 verständlich erklären wie eine Meteorologin. Alle relevanten Infos sind in der Erklärung enthalten.» Ergänzt: an den
-Prognosetagen die Grosswetterlage, heute mehr Details bis zum Abend; Simon will mit der Erklärseite die lokalen
+Prognosetagen die Grosswetterlage, heute mehr Details bis zum Abend; der Besitzer will mit der Erklärseite die lokalen
 Zusammenhänge selbst lernen. Grundlage: Spec Wetterlage in `eval/IDEEN.md`. Keine Änderung an App, Urteil oder Push.
 
 **Was gebaut ist:** `push/laeufe.cjs` sichert neben den Spots zwei weitere Sätze in derselben Tagesdatei
@@ -1998,7 +1998,7 @@ in der Ruhezeit, keine Nachricht). Alle Schritte erfolgreich, keine Warnung. Log
 
 ## v64 (17.12.2026): Push meldet 404 als Fehler, Windbild übersteht einen Fehler beim Auffrischen
 
-**Auftrag (Simon, 17.12.):** Nr. 1 und 2 aus `CODE-REVIEW.md` umsetzen.
+**Auftrag (Besitzer, 17.12.):** Nr. 1 und 2 aus `CODE-REVIEW.md` umsetzen.
 
 - **Push (`app/push.js`):** `gh()` gab bei HTTP 404 immer `null` zurück. GitHub antwortet mit 404 auch bei falschem
   Besitzer oder Repo und bei fehlenden Token-Rechten. Speichern und Testlauf meldeten dann «Gespeichert» bzw.

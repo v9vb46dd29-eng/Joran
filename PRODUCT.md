@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Simon und ein kleiner Kreis von Wingfoil-Kolleg/-innen am Bielersee. Push bekommt nur Simon (ntfy-Thema im Secret
+Der Besitzer und ein kleiner Kreis von Wingfoil-Kolleg/-innen am Bielersee. Push bekommt nur der Besitzer (ntfy-Thema im Secret
 `NTFY_TOPICS`, Einstellungen in `users/simon.json`). Die App ist öffentlich erreichbar, die Zielgruppe ist aber dieser
 Kreis, nicht die ganze Szene.
 
@@ -19,7 +19,7 @@ Sie öffnen Joran am Handy, meist in zwei Momenten:
 
 Dazwischen kommt die Push-Nachricht (Vortag ab «wahrscheinlich», am Tag selbst bei Messung oder Upwind-Signal).
 
-Simon nutzt Joran zudem, um aus den Messdaten in `eval/` zu lernen, wie Joran und die anderen Winde in der Bucht
+Der Besitzer nutzt Joran zudem, um aus den Messdaten in `eval/` zu lernen, wie Joran und die anderen Winde in der Bucht
 funktionieren. Seine Hypothesen prüft er mit Auswertungen unter `eval/` (zum Beispiel `eval/bucht.cjs`), nicht in der App.
 
 ## Product Purpose
@@ -50,8 +50,8 @@ Jede Regel ist belegt oder als vorläufig markiert (`eval/METHODE.md`, `eval/ITE
 - **Am Handy, kurz:** Die App wird meist kurz am Handy geöffnet, die Antwort muss im ersten Bildschirm stehen. Die
   Startseite zeigt der Reihe nach «Am See jetzt», «Wind kommt?», das Windbild und die nächsten 4 Tage. Begründungen und
   Methode stehen im Blatt «Erklärungen».
-- **Push:** Eine GitHub Action prüft zwischen 6 und 21 Uhr alle 10 Minuten dieselben Regeln mit Simons
-  Push-Einstellungen und schickt die Nachricht über ntfy.
+- **Push:** Eine GitHub Action prüft zwischen 6 und 21 Uhr alle 10 Minuten dieselben Regeln mit den
+  Push-Einstellungen des Besitzers und schickt die Nachricht über ntfy.
 - **Datenquellen:** Open-Meteo (ICON-CH1, ICON-CH2, ICON-D2, AROME; CC BY 4.0), MeteoSchweiz SwissMetNet (OGD) und
   meteoBase.ch (Vingelz, Ipsach; dazu seit v47 Biel Hafen, Mörigen, Twann und Erlach, seit v48 Nidau Strandbad,
   Wingreis und La Neuveville, die Ende November 2026 noch keinen Wind liefern). Vingelz und Ipsach gehen im
@@ -71,7 +71,7 @@ Jede Regel ist belegt oder als vorläufig markiert (`eval/METHODE.md`, `eval/ITE
 - Hinweise «Stimmen die Modelle gerade?», «Anzeichen für Joran» (noch nicht geprüft) und «Höhenwind».
 - Windbild der Bucht und der Region mit einem Regler über 24 Stunden und Zoom mit zwei Fingern.
   Das typische Muster je Lage kommt aus `data/windbild.json` (`eval/windbild.cjs`).
-- Vorschau auf 4 Tage, Push für Simon.
+- Vorschau auf 4 Tage, Push für den Besitzer.
 
 Seit v49 nicht mehr in der App (Einfachheit): Musterkarte mit Hypothesen, Rückblick mit Kalibrierung und Modellfaktor,
 ICON-D2-Ensemble, Push-Anmeldung für weitere Personen. Hypothesen und Kalibrierung laufen über `eval/`.
@@ -82,7 +82,7 @@ ICON-D2-Ensemble, Push-Anmeldung für weitere Personen. Hypothesen und Kalibrier
 - Rechenkern in Silos unter `core/` mit der Fassade `core.js`. Action und Auswertung laden denselben Kern.
 - Bei jeder Änderung die Version an allen Dateien und in der Kopfzeile gleich hochzählen. `node eval/aufbau.cjs` prüft
   das.
-- `MODEL.active` und `LAGE.active` bleiben `false`, bis Simon eine Aktivierung mergt. Regeln ändern sich nur mit
+- `MODEL.active` und `LAGE.active` bleiben `false`, bis der Besitzer eine Aktivierung mergt. Regeln ändern sich nur mit
   Messung, Holdout und Reviewer (Methode in `eval/README.md`).
 - Die Einstellungen bleiben im Browser. Nur Push-Einstellungen stehen öffentlich im Repo, ohne ntfy-Thema.
 

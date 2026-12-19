@@ -42,7 +42,7 @@ Baseline (Standard: Branch `baseline-2026-11-10`). `--offline` nutzt nur den Cac
   speichert sie in `eval/cache/` (nicht im Repo).
 - **Markierungen:** `eval/truth.json` im Format `"JJJJ-MM-TT":"y"|"n"|"k"`, `"tl:JJJJ-MM-TT":1`,
   `"sys:JJJJ-MM-TT":"joran"|"w"|…`). Sie überstimmen die automatische Wahrheit, jede Abweichung wird ausgewiesen.
-  Die Datei fehlt im Repo, bisher gilt nur die automatische Wahrheit. Ablegen: Simon nennt die Tage, Claude trägt sie
+  Die Datei fehlt im Repo, bisher gilt nur die automatische Wahrheit. Ablegen: Der Besitzer nennt die Tage, Claude trägt sie
   ein (die App hat seit v49 keinen Rückblick mehr). Das Skript prüft die Einträge und meldet, was es nicht verwendet.
 - **Modellprognosen:** nicht gemessen. Die Prognose-Stufe der App (Open-Meteo) liesse sich über die Previous Runs API
   nachspielen; am 10.11.2026 war das Tageskontingent von Open-Meteo erschöpft [OFFEN].
@@ -88,10 +88,10 @@ Eine Änderung an der Stufe oder an dieser Grenze wird angenommen, wenn gilt:
 
 1. **Live (hart):** Der Recall des Live-Pushs («Upwind-Signal», bis v51 «Wind kommt»; «Am See erreicht») sinkt bei keiner Schwelle (12, 13, 14 kn)
    und in keinem Fenster.
-2. **Vortag:** Bei Simons Einstellung (`users/simon.json`) sinkt der Recall nicht. Bei 12 und 14 kn darf ein Tag nur
+2. **Vortag:** Bei der Einstellung des Besitzers (`users/simon.json`) sinkt der Recall nicht. Bei 12 und 14 kn darf ein Tag nur
    wegfallen, wenn der Live-Push ihn mindestens 30 min vor dem Wind am See erkennt. Jeder verlorene Tag steht mit Datum
    in `eval/ITERATIONEN.md`.
-3. **Nutzen:** Die Fehlalarme sinken bei Simons Einstellung.
+3. **Nutzen:** Die Fehlalarme sinken bei der Einstellung des Besitzers.
 4. **Fallzahl:** Unter 10 foilbaren Tagen gilt das Ergebnis als vorläufig.
 
 Vorrang bleibt: Ein verpasster Abend wiegt schwerer als ein Fehlalarm. Neu zählt, ob der Abend am Ende verpasst wird,

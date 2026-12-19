@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Joran — Was heisst «Wind kommt»? Simon, 11.12.2026: «‹Wind kommt› sollte bedeuten: Wind kommt in den nächsten ~30 bis 90
+/* Joran — Was heisst «Wind kommt»? Besitzer, 11.12.2026: «‹Wind kommt› sollte bedeuten: Wind kommt in den nächsten ~30 bis 90
    Minuten.» Auswertung, kein Modell. Gemessen wird die Regel bis v50: «Wind kommt», sobald Regel E oder ein Push-fähiges
    Upwind-Signal steht (seit v52 heisst das «Upwind-Signal» und bestimmt das Urteil nicht mehr). Nachspielen in
    10-min-Schritten wie eval/measure.cjs (stepsOf, Lieferverzug 10 min), aber mit den letzten 91 Werten je Station wie die
