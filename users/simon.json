@@ -1,7 +1,5 @@
 {
- "T": 13,
- "maxMean": 35,
- "maxGust": 45,
+ "T": 12,
  "win": "tag",
  "minH": 1,
  "dirs": {
@@ -19,9 +17,8 @@
  },
  "k": 1,
  "kDir": {},
- "cut": 2,
  "st": {},
  "push": false,
- "pushForecast": true,
+ "pushForecast": false,
  "pushLive": true
 }
