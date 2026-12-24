@@ -2103,3 +2103,27 @@ Die App ändert sich nicht.
 **Grenzen:** Spätherbst und Frühwinter. Stunden mit Kammwind in der Entwicklung bis 16.12.: West 202–212, schwach
 180–190, Bise 93, Nordwest 51–54, Südost 36, Süd 29 (im Dezember keine dazu), Nord 16; Stunden eines Tages stark abhängig.
 Die Gesamtquote bestimmen West und schwach (rund 60 % der Stunden).
+
+## v65 (24.12.2026): Ausfall von Open-Meteo, alter Stand bleibt mit seiner Uhrzeit
+
+**Anlass (Besitzer, 24.12.):** Gegen 13 Uhr antwortete Open-Meteo kurz nicht. Die Seite zeigte «Keine Daten» und trotzdem
+«Modelle 13:01». Weil die Uhrzeit als frisch galt, fragte auch «Aktualisieren» die Modelle 20 Minuten lang nicht mehr ab.
+War der alte Stand über 3 h alt, ging er dabei verloren.
+
+- **Alter Stand (`app/start.js`):** Kommt kein einziges Modell, bleiben Modelle und Uhrzeit stehen, das nächste
+  Aktualisieren fragt gleich wieder. Fehlt nur ein Teil, gilt die Regel wie bisher (ersetzen, wenn nicht schlechter oder
+  der alte Stand über 3 h alt). Ohne Modelle steht «Modelle –», ein Stand von gestern trägt das Datum.
+- **Wartezeit (`core/daten.js`, `getOM`):** zweimal höchstens 8 s statt einmal 20 s. Kein zweiter Versuch nach HTTP 4xx.
+  Gilt auch für den Push-Lauf, er nutzt denselben Abruf. Preis: Eine einzelne Antwort, die länger als 8 s braucht, zählt
+  nicht mehr.
+- **Grund (`app/live.js`, `ausfall`):** «Keine Prognose» mit «Open-Meteo antwortet nicht», «lehnt ab: Abruflimit erreicht»,
+  «meldet einen Fehler (HTTP …)» oder «Keine Internetverbindung». Mit altem Stand steht der Grund samt Uhrzeit unter dem
+  Urteil, auf der Startseite und im Blatt «Erklärungen». Die lernende Prognose rechnet nicht mit Modellen, die über 3 h alt sind.
+
+**Geprüft:** `aufbau` und `selftest` (drei neue Prüfungen zum Abruf). Im Browser (Chromium, 390×844) mit künstlichen
+Antworten: Erststart ohne Antwort, Klick gleich danach, Stand 5 h und 26 h alt, neu laden im Ausfall, 429, 502, nur ein
+Modell, leerer Speicher aus v64. Stufen, Schwellen und Push-Regeln unverändert, darum keine Messung.
+
+**Review (code-improver):** 0 hoch, 2 mittel, 1 niedrig. Umgesetzt: Hinweis auf den alten Stand auch im Blatt; die
+lernende Prognose schweigt ausserhalb des Fensters. Offen gelassen: keine Obergrenze für das Alter (Uhrzeit und Hinweis
+stehen da), Tagesliste ohne eigenen Hinweis (er steht direkt darüber), 8 s bei dauerhaft langsamer Verbindung.

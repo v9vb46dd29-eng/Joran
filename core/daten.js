@@ -18,11 +18,18 @@ async function getJSON(url, ms){
     if(!r.ok){
       let msg = "HTTP "+r.status;
       try{ const j = await r.json(); if(j && j.reason) msg += " — "+j.reason; }catch(e){}
-      throw new Error(msg);
+      throw Object.assign(new Error(msg), {status:r.status});
     }
     return await r.json();
   } catch(e){ if(e.name==="AbortError") throw new Error("Zeitüberschreitung"); throw e; }
   finally { clearTimeout(t); }
+}
+/* Prognosen von Open-Meteo (v65): höchstens 8 s warten, dann genau ein zweiter Versuch. Eine Absage (HTTP 4xx, etwa das
+   Abruflimit 429) wird nicht wiederholt. Längstens 16 s statt vorher 20 s, und ein kurzer Aussetzer kostet kein Modell. */
+const OM_MS = 8000;
+async function getOM(url){
+  try{ return await getJSON(url, OM_MS); }
+  catch(e){ if(e.status>=400 && e.status<500) throw e; return getJSON(url, OM_MS); }
 }
 const IS_BROWSER = typeof window!=="undefined";
 async function getText1252(url, ms){
@@ -72,7 +79,7 @@ async function fetchModel(m){
   const u = "https://api.open-meteo.com/v1/forecast?" + coordQ()
     + "&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,cape"
     + `&models=${m.id}&wind_speed_unit=kn&timezone=Europe%2FZurich&forecast_days=4&cell_selection=sea`;
-  const sp = normSpots(await getJSON(u));
+  const sp = normSpots(await getOM(u));
   if(!sp.length) throw new Error("keine Stundenwerte");
   return sp;
 }
@@ -81,7 +88,7 @@ async function fetchModel(m){
 async function fetchHoehe(){
   const u = "https://api.open-meteo.com/v1/forecast" + `?latitude=${SPOTS[2].lat}&longitude=${SPOTS[2].lon}`
     + "&hourly=wind_speed_850hPa,wind_direction_850hPa,temperature_850hPa,temperature_2m&models=icon_eu&wind_speed_unit=kn&timezone=Europe%2FZurich&forecast_days=4";
-  const j = await getJSON(u), h = j && j.hourly;
+  const j = await getOM(u), h = j && j.hourly;
   if(!h || !h.time || !h.wind_speed_850hPa) throw new Error("kein Höhenwind");
   return Object.assign({}, h, {time:ortszeit(h.time, j.utc_offset_seconds)});
 }
@@ -91,7 +98,7 @@ async function fetchJura(){
   const u = "https://api.open-meteo.com/v1/forecast"
     + `?latitude=${P.map(p=>p.lat).join(",")}&longitude=${P.map(p=>p.lon).join(",")}`
     + "&hourly=pressure_msl,wind_speed_10m,wind_direction_10m&models=meteoswiss_icon_ch2&wind_speed_unit=kn&timezone=Europe%2FZurich&forecast_days=4";
-  const j = await getJSON(u);
+  const j = await getOM(u);
   const arr = Array.isArray(j) ? j : [j];
   if(arr.length<3) throw new Error("zu wenige Punkte");
   const [jj, cr, lk, be, ne] = arr.map(x=>x.hourly);
@@ -118,7 +125,7 @@ async function fetchHistory(m, days){
 async function fetchPunkt(lat, lon, days){
   const u = "https://api.open-meteo.com/v1/forecast" + `?latitude=${lat}&longitude=${lon}&hourly=wind_speed_10m,wind_direction_10m`
     + `&models=${MODELS.map(x=>x.id).join(",")}&wind_speed_unit=kn&timezone=Europe%2FZurich&forecast_days=${days||2}&cell_selection=sea`;
-  const j = await getJSON(u), h = j && j.hourly;
+  const j = await getOM(u), h = j && j.hourly;
   if(!h || !h.time) throw new Error("keine Stundenwerte");
   const m = {};
   MODELS.forEach(x=>{ const ws = h["wind_speed_10m_"+x.id], wd = h["wind_direction_10m_"+x.id]; if(ws && wd) m[x.id] = {ws, wd}; });

@@ -24,9 +24,27 @@ function renderLive(){
   wbUpdate();
 }
 
+/* Ausfall (v65): Hat beim letzten Abruf kein Modell geantwortet, der Grund in Worten, sonst "". Alle Modelle kommen von Open-Meteo. */
+function ausfall(){
+  const e = MODELS.map(m=>D.err[m.id]);
+  if(!e.every(Boolean)) return "";
+  if(navigator.onLine===false) return "Keine Internetverbindung";
+  if(e.every(x=>/^HTTP 429/.test(x))) return "Open-Meteo lehnt ab: Abruflimit erreicht";
+  const h = e.map(x=>(/^HTTP (\d+)/.exec(x)||[])[1]);
+  if(h.every(Boolean)) return `Open-Meteo meldet einen Fehler (HTTP ${h[0]})`;
+  return e.every(x=>x==="keine Stundenwerte") ? "Open-Meteo liefert keine Werte" : "Open-Meteo antwortet nicht";
+}
+/* Uhrzeit des Modellstands, mit Datum, wenn er nicht von heute ist; «–» ohne Modelle */
+function mtTxt(){
+  if(!Object.keys(D.models).length || !(D.mt>0)) return "–";
+  const d = C.dayOfDate(D.mt);
+  return (d===localDay(0) ? "" : dayLabel(d,{day:"numeric",month:"numeric"})+" ") + hhmm(D.mt);
+}
+/* Satz zum alten Modellstand im Ausfall, sonst "" */
+const altTxt = () => ausfall() && mtTxt()!=="–" ? `${ausfall()}, Prognose ${C.dayOfDate(D.mt)===localDay(0) ? "von" : "vom"} ${mtTxt()}.` : "";
 /* Eine Zeile Prognose: Zeit · Stärke Richtung · Modelle */
 function progLine(s){
-  if(s.level<0) return "Keine Modelldaten für diesen Tag.";
+  if(s.level<0) return ausfall() ? ausfall()+"." : "Keine Modelldaten für diesen Tag.";
   if(!s.top) return "Kein Modell zeigt Wind im Zeitfenster.";
   return [s.win ? winTxt(s.win) : `stärkster um ${s.top.hr} Uhr`, `${r0(s.top.v)} kn ${card(s.top.d)}`, `${s.hits}/${s.n} Modell${s.n>1?"e":""}`].join(" · ");
 }
@@ -87,7 +105,7 @@ function nochKein(cur, hour, live, nc){
   const rows = C.nochKeinWind(nc, nc.lake, S);
   return rows ? {rows, spiel} : null;
 }
-const levelWord = lv => lv<0 ? "Keine Daten" : LEVELS[lv].charAt(0).toUpperCase()+LEVELS[lv].slice(1);
+const levelWord = lv => lv<0 ? (ausfall() ? "Keine Prognose" : "Keine Daten") : LEVELS[lv].charAt(0).toUpperCase()+LEVELS[lv].slice(1);
 function nowHTML(cur, hour, nc){
   const s = cur.s, today = cur.k===0, [h0,h1] = WINS[S.win];
   const live = today && hour>=h0-2 && hour<=h1;
@@ -114,18 +132,21 @@ function nowHTML(cur, hour, nc){
       } else if(vt){ if(sig) l3 = l2; l2 = vt; }
     }
   }
+  const alt = s.level>=0 ? altTxt() : "";
   return `<div class="verdict ${cls}"><div class="vtop"><span class="when">${today?"Heute":"Morgen"} · ${esc(WINS[S.win][2])}</span>
       <button class="thrchip" data-open="sheet">${S.T} kn<span class="chev" aria-hidden="true"></span></button><button class="thrchip" data-info="${cur.k}">Details<span class="chev" aria-hidden="true"></span></button></div>
-    <span class="word">${esc(word)}</span><div class="why">${esc(l1)}</div><div class="why">${esc(l2)}</div>${l3 ? `<div class="why">${esc(l3)}</div>` : ""}${kf ? `<div class="why">${esc(kf)}</div>` : ""}</div>`;
+    <span class="word">${esc(word)}</span><div class="why">${esc(l1)}</div><div class="why">${esc(l2)}</div>${l3 ? `<div class="why">${esc(l3)}</div>` : ""}${kf ? `<div class="why">${esc(kf)}</div>` : ""}${alt ? `<div class="why">${esc(alt)}</div>` : ""}</div>`;
 }
 /* Lernende Kurzfristprognose (v56): nur, wenn der monatliche Lernlauf sie nach den Regeln eingeschaltet hat
    (eval/lernlauf.cjs, Regeln in eval/kurzfrist.cjs). Wahrscheinlichkeit je Stunde im Zeitfenster, die nächsten 6 h. */
 function kfLine(h0, h1){
   const k = C.kfJetzt(D.models, LK, S, LERN, h0, h1, undefined, D.stations);
   if(!k) return "";
+  const hr = localHourNow(), aussen = hr>=h1 || hr+C.KF.VORLAUF-1<h0;
+  if(Object.keys(D.models).length && Date.now()-D.mt > M_ALT) return aussen ? "" : "Lernende Prognose: gerade nicht berechenbar (Modelle über 3 Stunden alt)";
   if(k.stunden.length) return "Lernende Prognose: " + k.stunden.map(x=>`${x.hour} Uhr ${Math.round(100*x.p)} %`).join(" · ");
   /* Eingeschaltet, aber nichts zu rechnen: still nur, wenn in den nächsten 6 Stunden keine Stunde im Zeitfenster liegt */
-  const hr = localHourNow(); if(hr>=h1 || hr+C.KF.VORLAUF-1<h0) return "";
+  if(aussen) return "";
   return `Lernende Prognose: gerade nicht berechenbar (${k.fehlt==="Seemessung" ? "Seemessung unvollständig" : k.fehlt==="Stationen" ? "Cressier oder Chasseral ohne frischen Wert" : "nicht alle vier Modelle geladen"})`;
 }
 const pctTxt = v => v==null ? "–" : Math.round(100*v)+" %";
@@ -165,7 +186,7 @@ function renderDetail(days, hour, nc){
     const c = clsOf(x.s.level, S);
     h += `<button class="dbtn c${c}${x.k===SEL?" sel":""}" role="tab" aria-selected="${x.k===SEL}" data-k="${x.k}">
       <b>${esc(shortDay(x.k,x.day))}</b><span class="kn">${x.s.top?r0(x.s.top.v):"–"}<small> kn</small></span>
-      <span class="lv">${x.s.level<0?"keine Daten":["unwahrsch.","knapp","möglich","wahrsch.","sehr wahrsch."][x.s.level]}</span>
+      <span class="lv">${x.s.level<0?levelWord(-1).replace("K","k"):["unwahrsch.","knapp","möglich","wahrsch.","sehr wahrsch."][x.s.level]}</span>
       <span class="tm">${x.s.win?esc(winTxt(x.s.win)):"&nbsp;"}</span></button>`;
   });
   h += `</div>`;
@@ -215,7 +236,7 @@ function verdictHTML(cur, hour, nc){
       <div class="why">Sturm gemessen: ${esc(nc.front.map(x=>x.up.name+": "+x.f.join(", ")).join("; "))}.</div>
       <div class="basis">Messung ab der Sturmgrenze (${S.maxMean} kn Mittel oder ${S.maxGust} kn Böen). Geht der Prognose vor.</div>${thrChip()}</div>`;
   }
-  if(s.level<0) return `<div class="verdict"><span class="word">Keine Daten</span><div class="why">Kein Modell liefert Werte für diesen Tag und dieses Zeitfenster.</div></div>`;
+  if(s.level<0) return `<div class="verdict"><span class="word">${levelWord(-1)}</span><div class="why">${ausfall() ? esc(ausfall())+". Joran versucht es beim nächsten Aktualisieren wieder." : "Kein Modell liefert Werte für diesen Tag und dieses Zeitfenster."}</div></div>`;
 
   let cls = "c"+clsOf(s.level,S), word = LEVELS[s.level].charAt(0).toUpperCase()+LEVELS[s.level].slice(1), why = "", basis;
   if(s.top){
@@ -233,7 +254,7 @@ function verdictHTML(cur, hour, nc){
   if(lakeOk.length){
     return `<div class="verdict c4"><span class="word">Jetzt foilbar</span>
       <div class="why">${esc("Gemessen am See: " + lakeOk.map(x=>`${x.L.name} ${r0(x.last.mean)} kn ${dirOf(x.last.dir)?dirOf(x.last.dir).name:card(x.last.dir)}${x.viaUp?` (Richtung nicht gewählt, zählt, weil ${nc.eOk?"Regel E Joran meldet":"eine Upwind-Station Nordwest meldet"})`:""}, Böen ${r0(x.last.gust)} kn, seit ${hhmm(x.since)}`).join("; ") + ". " + why + (nc.hint?" "+nc.hint:""))}</div>
-      <div class="basis">Messung am See plus Prognose</div>${thrChip()}</div>`;
+      <div class="basis">Messung am See plus Prognose${altTxt() ? ". "+esc(altTxt()) : ""}</div>${thrChip()}</div>`;
   }
   /* Upwind-Signal: Hinweis, keine Ankündigung (v52) */
   const parts = live ? sigParts(nc, true) : [];
@@ -249,14 +270,14 @@ function verdictHTML(cur, hour, nc){
   if(today && hour>h1) why += " Dein Zeitfenster heute ist vorbei.";
   if(live && nc.hint) why += " " + nc.hint;
   return `<div class="verdict ${cls}"><span class="word">${esc(word)}</span>
-    <div class="why">${esc(why)}</div><div class="basis">${esc(basis)}</div>${thrChip()}</div>`;
+    <div class="why">${esc(why)}</div><div class="basis">${esc(basis)}${altTxt() ? `<br>${esc(altTxt())}` : ""}</div>${thrChip()}</div>`;
 }
 
 function modelTable(cur){
   if(!cur.s.n) return "";
   let h = `<div class="tw"><table style="margin-top:6px"><tr><th>Modell</th><th class="n">max</th><th>Richtung</th><th class="n">h ≥ ${S.T}</th><th class="n">Zeit, Spot</th></tr>`;
   cur.s.per.forEach(x=>{
-    if(!x.e){ h += `<tr><td>${x.m.name}</td><td class="n dim" colspan="4">${D.err[x.m.id]?"nicht erreichbar":"reicht nicht bis hier"}</td></tr>`; return; }
+    if(!x.e){ h += `<tr><td>${x.m.name}</td><td class="n dim" colspan="4">${D.err[x.m.id] && !D.models[x.m.id]?"nicht erreichbar":"reicht nicht bis hier"}</td></tr>`; return; }
     const t = x.e.top, dn = t ? dirOf(t.d) : null;
     h += `<tr><td>${x.m.name}<br><small>${x.m.note}</small></td>
       <td class="n"><b>${t?r0(t.v):"–"}</b> kn${t&&t.g!=null?`<br><small>Böe ${r0(t.g)}</small>`:""}</td>

@@ -13,6 +13,13 @@
 - UI-Escaping: `esc()` in app/basis.js (maskiert & < > "), Attribute immer in doppelten Anführungszeichen. Konstanten (Modell-/Spotnamen, URLs) werden unescaped eingesetzt, das ist ok. Seewerte steady/water/air sind per Regex-Zahl (core/see.js:28), kein XSS-Pfad.
 - Token (G_KEY) liegt im Klartext in localStorage; geht nur an api.github.com (push.js gh()).
 
+- Seit v65: Open-Meteo über getOM (2 x 8 s, kein zweiter Versuch bei 4xx), auch im Push (fetchAll). Fällt Open-Meteo ganz aus, behält die App den alten Modellstand samt D.mt (gewollt); D.err = Fehler des letzten Laufs; ausfall()/mtTxt()/altTxt() in live.js.
+
+## Befunde Review v65 (24.12.2026) mit Triage der Haupt-Session
+- Umgesetzt: kfLine-Altersprüfung (M_ALT) nur mit Modellen und im Fenster; Hinweis auf den alten Stand auch in verdictHTML.
+- Bewusst so: keine Obergrenze für das Alter des Modellstands; dayRow, abgleich und windbild ohne eigenen Hinweis; 8 s je Versuch (Nachteil bei dauerhaft langsamer Verbindung ist eine Annahme).
+- Offen: kein automatischer Test für das Behalten in run(), ausfall(), kfLine (nur im Browser geprüft).
+
 ## Rohbefunde Review core/ (Stand 2026-12-17, siehe Triage unten)
 - Rechenlogik (inArc, Sommerzeit/ortszeit, evalDay-Läufe, lakeDay, kfSeeStunde, kfJetzt-Fenster) geprüft und korrekt.
 - Offene Befunde Lauf 1: WINS[x.win] lässt "constructor" durch (einstellungen.js:21); mergeLake Date.now(); Frische-Prüfung lässt Zukunftszeit zu (see.js, messung.fresh); pushCfg clone(undefined) wirft; Intl-Formatierer in fmtCH/localDay nicht gecached; mergeLake entdoppelt nach Text.
