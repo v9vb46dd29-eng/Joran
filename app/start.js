@@ -9,11 +9,11 @@ function liveStatus(){
   const lk = C.lakeNow(LK, S).filter(x=>x.fresh).length + C.lakeXNow(LK).filter(x=>x.fresh).length;
   return `${lk+up}/${UPWIND.filter(u=>!u.see).length+C.LAKE_ALL.length} Stationen live`;
 }
-function stamp(){ $("#stamp").innerHTML = D ? `Messung ${hhmm(D.at)} · Modelle ${D.mt>0?hhmm(D.mt):"–"}<br>${liveStatus()}` : "noch nicht geladen"; }
+function stamp(){ $("#stamp").innerHTML = D ? `Messung ${hhmm(D.at)} · Modelle ${mtTxt()}<br>${liveStatus()}` : "noch nicht geladen"; }
 let BUSY = false;
 /* Modelldaten ändern sich nur mit jedem Modelllauf (alle 1–3 h). Darum bis 20 min wiederverwenden —
    die Messungen (Stationen, See) werden bei jedem Refresh immer frisch geholt. */
-const M_KEY = "joran.models.v1", M_MAX = 20*60000;
+const M_KEY = "joran.models.v1", M_MAX = 20*60000, M_ALT = 3*3600e3;
 function loadMCache(){ try{ const c = JSON.parse(localStorage.getItem(M_KEY)); if(c && c.models){ c.mt = new Date(c.mt); return c; } }catch(e){} return null; }
 function saveMCache(){ try{ localStorage.setItem(M_KEY, JSON.stringify({models:D.models, err:D.err, jura:D.jura, hoehe:D.hoehe, mt:D.mt})); }catch(e){} }
 let rT = null;
@@ -27,7 +27,8 @@ async function run(full){
   const b = $("#go"); b.disabled = true; b.classList.add("busy"); b.classList.remove("stale"); $("#goTxt").textContent = "Lädt …";
   lastLake = lastRun = Date.now();
   if(!D){ const c = loadMCache(); D = c ? Object.assign(c, {stations:{}, at:new Date()}) : null; }
-  const needModels = full!==false && (!D || Date.now()-D.mt > M_MAX);
+  /* Ohne ein einziges Modell sofort wieder fragen, auch wenn ein alter Stand aus dem Speicher (bis v64) eine frische Uhrzeit trägt */
+  const needModels = full!==false && (!D || !Object.keys(D.models).length || Date.now()-D.mt > M_MAX);
   const first = !D;
   if(!D){ D = {models:{}, err:{}, jura:null, hoehe:null, stations:{}, mt:new Date(0), at:new Date()}; $("#now").innerHTML = `<div class="skel">Modelle und Messwerte werden geholt …</div>`; }
   else if(!$("#now .verdict")){ try{ renderLive(); }catch(e){} }   /* letzter Stand aus dem Speicher, ausgegraut */
@@ -48,9 +49,12 @@ async function run(full){
   try{
     await Promise.allSettled(jobs);
     if(needModels){
-      /* Modelle nur ersetzen, wenn der neue Lauf nicht schlechter ist; sonst alten Stand behalten und Fehler zeigen */
-      if(Object.keys(N.models).length >= Object.keys(D.models).length || Date.now()-D.mt > 3*3600e3){ D.models = N.models; D.err = Object.assign({}, N.err); D.mt = new Date(); }
-      else Object.assign(D.err, N.err);
+      /* Modelle nur ersetzen, wenn der neue Lauf nicht schlechter ist oder der alte über 3 h alt; sonst alten Stand behalten
+         und Fehler zeigen. Kommt gar kein Modell, bleibt der alte Stand mit seiner Uhrzeit (v65): D.mt bleibt stehen, darum
+         fragt das nächste Aktualisieren gleich wieder. */
+      const n = Object.keys(N.models).length;
+      if(n && (n >= Object.keys(D.models).length || Date.now()-D.mt > M_ALT)){ D.models = N.models; D.mt = new Date(); }
+      D.err = N.err;
       saveMCache();
     }
   }
@@ -131,7 +135,7 @@ let lastRun = Date.now(), lastLake = Date.now();
 renderAll();
 readMine();
 run();
-/* Auto-Aktualisierung alle 5 min, nur wenn die Seite sichtbar ist: Messungen immer frisch, Modelle nur, wenn älter als 20 min (M_MAX) */
+/* Auto-Aktualisierung alle 5 min, nur wenn die Seite sichtbar ist: Messungen immer frisch, Modelle nur, wenn älter als 20 min (M_MAX) oder keine da sind */
 function tick(){
   $("#go").classList.toggle("stale", !$("#go").disabled && Date.now()-lastRun > 20*60000);
   if(document.hidden) return;
