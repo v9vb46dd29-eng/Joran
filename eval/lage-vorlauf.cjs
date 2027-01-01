@@ -152,7 +152,7 @@ const pct = (a, n) => n ? Math.round(100*a/n) : null, f = x => x==null ? "  –"
   const hoch = h => x => Math.max(mix(h)(x), x.m0);
   console.log("   Variante max(Mischung, Modell): MAE " + LEADS.map(h=>mae(h, hoch(h)).toFixed(1)).join(" ") + "\n     Recall/FPR " + LEADS.map(h=>{ const c = klass(h, hoch(h)); return `+${h}h ${c.rec.toFixed(2)}/${c.fpr.toFixed(2)}`; }).join(", "));
   /* monoton fallend über den Vorlauf (pool adjacent violators, gewichtet mit n): Die Quote im Regler soll nicht steigen und
-     fallen, nur weil die Fallzahl je Vorlauf klein ist (Simon 11.12., Review v61). Vorlaufzeiten ohne Wert bleiben leer. */
+     fallen, nur weil die Fallzahl je Vorlauf klein ist (Besitzer 11.12., Review v61). Vorlaufzeiten ohne Wert bleiben leer. */
   const pav = Q => { const B = []; LEADS.forEach((h, i)=>{ const q = Q && Q[h]; if(!q || !q.n) return;
       B.push({hit:q.hit, n:q.n, i:[i]});
       while(B.length>1 && B[B.length-2].hit/B[B.length-2].n < B[B.length-1].hit/B[B.length-1].n){ const b = B.pop(), a = B.pop(); B.push({hit:a.hit+b.hit, n:a.n+b.n, i:a.i.concat(b.i)}); } });

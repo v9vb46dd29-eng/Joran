@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Joran — Kündigen Druck und Temperatur den Joran in Cressier an, bevor er da ist? Auswertung, kein Modell.
-   Simon, 12.12.2026: «Luftdruck und Temperatur sind Parameter, die es sich lohnt zu beobachten, insbesondere für die
+   Besitzer, 12.12.2026: «Luftdruck und Temperatur sind Parameter, die es sich lohnt zu beobachten, insbesondere für die
    Joran-Prognose.» Ein Kandidat ändert nichts an der App. Aufgenommen wird er nur über eval/IDEEN.md, inaktiv, und erst
    im Sommer 2027 gegen den See geprüft (Skill modell-messen).
 

@@ -22,7 +22,7 @@ const LAKE = [
   {id:"vin", name:"Vingelz", url:"https://vingelz.meteobase.ch/"},
   {id:"ips", name:"Ipsach",  url:"https://wsa-ipsach.meteobase.ch/"}
 ];
-/* Weitere meteoBase-Stationen am Bielersee (Simon, 29.11.2026). Sie zählen nicht als Wahrheit (lakeDay), nicht für «Am See
+/* Weitere meteoBase-Stationen am Bielersee (Besitzer, 29.11.2026). Sie zählen nicht als Wahrheit (lakeDay), nicht für «Am See
    erreicht» und nicht für die Sturmsperre: Dafür bleiben Vingelz und Ipsach massgebend, bis die Messung etwas anderes zeigt.
    Die Action holt sie mit und legt sie im Archiv ab. ll = Ort, aus der Karte geschätzt; pt = Stützpunkt im Windbild, den die
    Messung ersetzt (data/windbild.json). Reihenfolge von der Bucht nach Westen.
@@ -55,7 +55,7 @@ const DIRS = [
   {id:"so",    name:"Südost",   a:110, b:160},
   {id:"s",     name:"Süd",      a:160, b:215},
   {id:"w",     name:"West/SW",  a:215, b:280},
-  /* Name «Nordwest», nicht «Joran/NW» (v53, Simon 11.12.2026): Nordwest heisst nur dann Joran, wenn Regel E greift
+  /* Name «Nordwest», nicht «Joran/NW» (v53, Besitzer 11.12.2026): Nordwest heisst nur dann Joran, wenn Regel E greift
      (messung.sysName). Die Kennung bleibt «joran». */
   {id:"joran", name:"Nordwest", a:280, b:340}
 ];
@@ -104,7 +104,7 @@ const JORAN_X = {crestSector:[270,360], crest:12, dpRise:0.5, cape:500, bn:2};
 /* Joran-Typ eines Tages aus Messwerten (Erfahrungswerte, nicht kalibriert; siehe joranType) */
 const JTYP = {dp:1.5, dT:3, sw:8, swSec:[215,280], months:[5,8]};
 
-/* Fest für alle (Simon, 14.11.2026): Ein Tag zählt ab «wahrscheinlich» (Anzeige und Push); Sturm ab 35 kn Mittel
+/* Fest für alle (Besitzer, 14.11.2026): Ein Tag zählt ab «wahrscheinlich» (Anzeige und Push); Sturm ab 35 kn Mittel
    oder 45 kn Böen. merge() und sanitizeCfg() überschreiben ältere Werte aus users/*.json und dem Zwischenspeicher. */
 const FEST = {cut:3, maxMean:35, maxGust:45};
 /* «Noch kein Wind» steht erst, wenn die Modelle mindestens diese Stufe zeigen (2 = «möglich»). Nur Anzeige. */

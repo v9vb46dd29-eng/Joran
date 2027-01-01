@@ -11,8 +11,8 @@ Stand 11.11.2026 (v19), Windbild nachgeführt am 14.11.2026 (v36), App aufgeräu
   Stand 12.12.2026 (Lernlauf mit allen Läufen ab 15.10., Daten bis 11.12.): nicht aktiv. K1 bei 12 kn 11 % (1–3 h) und
   19 % (4–6 h) besser als AROME, die 20 % nicht gesichert; R1 erfüllt (16 Tage mit Wind in den Testwochen); R3 verfehlt in
   den Klassen 0.1–0.3 (zu tief) und 0.7–0.9 (zu hoch), die Mitte zusammen stimmt. Seit v57 strengere Regeln R2 und R3.
-  **1.4.2027:** Ist dann keine Variante aktiv, legt der Messlauf Simon den Entscheid vor, ob neue Merkmale oder eine
-  neue Variante (z. B. K2) gebaut werden, mit Vorschlag und Zahlen (Simon, 11.12.2026).
+  **1.4.2027:** Ist dann keine Variante aktiv, legt der Messlauf dem Besitzer den Entscheid vor, ob neue Merkmale oder eine
+  neue Variante (z. B. K2) gebaut werden, mit Vorschlag und Zahlen (Besitzer, 11.12.2026).
 
 - Die Action archiviert die Seemessung täglich (Branch `live`, Ordner `archive`). Seit v17 wird auch die Richtungstreue
   gespeichert; vorher blieb sie wegen eines Lesefehlers leer.
@@ -24,7 +24,7 @@ Stand 11.11.2026 (v19), Windbild nachgeführt am 14.11.2026 (v36), App aufgeräu
 
 ## Überprüfung Modell v2 (nicht mehr geplant)
 
-Die geplante Aufgabe für den 28.12.2026 ist am 11.12.2026 gelöscht (Simon: «löschen, wenn sie keine neuen Erkenntnisse
+Die geplante Aufgabe für den 28.12.2026 ist am 11.12.2026 gelöscht (Besitzer: «löschen, wenn sie keine neuen Erkenntnisse
 bringt»). Gründe: Ereignistage am 11.12. bei 12 kn West 5, Bise 4, alle anderen 0 (nötig 10 je System; seit 11.11. ein
 West-Tag dazu), eine Aktivierung war bis 28.12. also ausgeschlossen. Seit v52 bestimmen Upwind-Signale das Wort nicht
 mehr; die Suche nach Stationsschwellen macht `eval/signalsuche.cjs` monatlich mit Such- und Prüfteil. Ein neuer
@@ -75,7 +75,7 @@ Anleitung, falls je System 10 Ereignistage vorliegen.
     auf dem Kamm (14.11.: Bise am See, Seemitte zu hoch) eine eigene Lage wert? Statt eines festen Faktors prüfen, ob
     ein Faktor auf die Spitze (stärkste Stunde) oder nur bei «Noch kein Wind» am Tag selbst besser trennt.
 14. Grenze fest ab «wahrscheinlich» (v31) neu messen, Akzeptanz in `eval/README.md`. Ausnahme bisher nur der 22.10.
-    (14 kn, Fenster Tag, Wind ab Fensterbeginn). Kommt ein zweiter verpasster Tag dazu, den Entscheid Simon vorlegen.
+    (14 kn, Fenster Tag, Wind ab Fensterbeginn). Kommt ein zweiter verpasster Tag dazu, den Entscheid des Besitzers vorlegen.
 15. Bise am See im Windbild (v32): `node eval/windbild.cjs --pruefen` zählt, wo die Regel greift. Zusätzlich über das
     ganze Archiv zählen, wie oft Vingelz und Ipsach beide Bise ab `regeln.seeBiseMin` messen, während der Chasseral
     West, Süd oder Nordwest zeigt, und ob die Bise danach hielt. Bei der Einführung: 13 Werte, 10 davon am 14.11.
@@ -85,11 +85,11 @@ Anleitung, falls je System 10 Ereignistage vorliegen.
     (14.11.: 71 gegen 15 %, 6 Tage)? Sonst die Anzeige wieder entfernen.
 17. Weitere Seestationen (seit v47/v48 im Archiv, ab 29.11.2026): Biel Hafen, Mörigen, Twann, Erlach; Nidau Strandbad,
     Wingreis und La Neuveville, sobald sie Wind liefern (Stand 29.11.: keine Windwerte). Messen Wingreis oder La Neuveville,
-    die Spots dort mit eigener Wahrheit prüfen (Entscheid Simon). Die Messung führt Erlach
+    die Spots dort mit eigener Wahrheit prüfen (Entscheid des Besitzers). Die Messung führt Erlach
     und Twann als Upwind-Stationen (`extra`, Werte aus dem Seearchiv). Prüfen: Vorlauf und Fehlalarme bei West (Erlach,
     Twann) und beim Front-Joran (Twann). Mörigen in `eval/bucht.cjs` aufnehmen (Biel Hafen und Nidau Strandbad sind seit v48 drin) (H-B1 Ast b Richtung Nidau,
     H-B3, H-B7). Mit genug Tagen auch in `eval/windbild.cjs` als gemessene Stützpunkte (`pt` in `LAKE_X`), dann stützen
-    sie das Windbild. Ob eine Seestation je als Wahrheit zählt (heute nur Vingelz und Ipsach), entscheidet Simon.
+    sie das Windbild. Ob eine Seestation je als Wahrheit zählt (heute nur Vingelz und Ipsach), entscheidet der Besitzer.
 18. Bericht mit Tabelle je Seestation und je Upwind-Station, PR auf `main`, nicht mergen.
 
 ## Aufräumen nach der Überprüfung (ab 28.12.2026)
@@ -115,9 +115,9 @@ ihm dient, ist bis zur Überprüfung stehen geblieben. Wird dabei **nichts** dav
 
 Wird ein Teil aktiviert (zum Beispiel Modell v2 nur für West), bleibt genau dieser Teil, der Rest kann trotzdem weg.
 
-## Windbild: offen nach v35 (Simon, 14.11.2026: «für später»)
+## Windbild: offen nach v35 (Besitzer, 14.11.2026: «für später»)
 
-Ziel von Simon: die Prognose kurzfristig schlagen, Kette Messung → Regeln → Prognose. Stand und Zahlen: `eval/ITERATIONEN.md`, v35.
+Ziel des Besitzers: die Prognose kurzfristig schlagen, Kette Messung → Regeln → Prognose. Stand und Zahlen: `eval/ITERATIONEN.md`, v35.
 
 1. **Abendlage neben der Lage vom See.** Umgesetzt in v36 (`heute()`, `head()`; Zahlen in `eval/ITERATIONEN.md`, v36).
    Bei der nächsten Überprüfung mit `eval/kette.cjs` (letzter Abschnitt) nachmessen, vor allem auf neuen Tagen.
@@ -152,11 +152,11 @@ Ziel von Simon: die Prognose kurzfristig schlagen, Kette Messung → Regeln → 
 | Südost: eigene Werte am See statt der Schätzung (heute 3 Tage) | 4 Tage Südost auf dem Chasseral | laufend |
 | H4: Grenze je Windrichtung | mehr Abende je Richtung; echte Vortagesprognose auf 850 hPa | laufend |
 
-## Offene Entscheide (Simon)
+## Offene Entscheide (Besitzer)
 
-- Entschieden am 11.11.2026: Die Regel «10 Ereignistage» gilt je Windsystem einzeln. Simon hat den Entscheid delegiert;
-  er lässt sich jederzeit umstossen. Aktiviert wird weiterhin nur über einen PR und Simons «merge».
-- Markierungen ablegen: Simon nennt foilbare Tage, Claude trägt sie in `eval/truth.json` ein (Format in
+- Entschieden am 11.11.2026: Die Regel «10 Ereignistage» gilt je Windsystem einzeln. Der Besitzer hat den Entscheid delegiert;
+  er lässt sich jederzeit umstossen. Aktiviert wird weiterhin nur über einen PR und das «merge» des Besitzers.
+- Markierungen ablegen: Der Besitzer nennt foilbare Tage, Claude trägt sie in `eval/truth.json` ein (Format in
   `eval/README.md`). Sie gehen der automatischen Wahrheit vor. Vor allem Joran- und Taubenlöchler-Abende helfen.
 
 ## Technische Restpunkte

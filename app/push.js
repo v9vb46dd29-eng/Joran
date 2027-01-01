@@ -1,4 +1,4 @@
-/* Joran — Oberfläche «push». Push für Simon: Stand aus users/simon.json zeigen, Einstellungen mit Token dorthin speichern, Testlauf starten. Einziger Ort mit Zugriff auf die GitHub-API.
+/* Joran — Oberfläche «push». Push für den Besitzer: Stand aus users/simon.json zeigen, Einstellungen mit Token dorthin speichern, Testlauf starten. Einziger Ort mit Zugriff auf die GitHub-API.
    Klassisches Skript: teilt sich die Namen mit den anderen Dateien unter app/. Reihenfolge in index.html:
    basis, see, live, einstellungen, push, windbild, start. Aufbau und Regeln: ARCHITEKTUR.md */
 "use strict";

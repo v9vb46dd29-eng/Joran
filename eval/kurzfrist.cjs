@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Joran — Kurzfristprognose 1 bis 6 h: Wie gut treffen die Modelle den See, und schlägt eine lernende Prognose sie?
-   Simon, 11.12.2026: «Die Prognose soll die Modelle lokal übertreffen, kurzfristig bis zu 6 Std. Claude soll mit
+   Besitzer, 11.12.2026: «Die Prognose soll die Modelle lokal übertreffen, kurzfristig bis zu 6 Std. Claude soll mit
    wachsendem Datensatz selbständig dazulernen.» Auswertung, ändert nichts an der App (Skill modell-messen). Den Entscheid,
    ob die App die lernende Prognose zeigt, fällt der monatliche Lernlauf (eval/lernlauf.cjs) mit diesen Regeln.
 
@@ -33,15 +33,15 @@
      R2 Deutlich besser als die Modelle: ΔBrier gegen «Modelle» und gegen das beste Einzelmodell < 0, obere
         Intervallgrenze < 0, und der Brier-Score mindestens 20 % kleiner als der des besten Einzelmodells
         (1 − B_Variante / B_bestes ≥ 0.20), und auch diese 20 % gesichert: obere Intervallgrenze von
-        B_Variante − 0.8 · B_bestes < 0 (eigene Ziehungen, Startwert fest). Die 20 % hat Simon am 11.12.2026 nach der
+        B_Variante − 0.8 · B_bestes < 0 (eigene Ziehungen, Startwert fest). Die 20 % hat der Besitzer am 11.12.2026 nach der
         ersten Messung festgelegt («die Meteo-Modelle sollen lokal deutlich übertroffen werden»), dass sie gesichert sein
         müssen am selben Tag nach dem Hinweis des Reviewers. Beides verschärft die Regel, nichts ist gelockert.
      R3 Verlässlich: In jeder Klasse (0–0.1, 0.1–0.3, 0.3–0.5, 0.5–0.7, 0.7–0.9, 0.9–1) mit mindestens 20 Prognosen weicht
         die beobachtete Häufigkeit höchstens 0.15 von der mittleren Prognose ab. Zusätzlich der ganze mittlere Bereich
-        0.1–0.9 zusammen, ab 20 Prognosen, ebenfalls höchstens 0.15 (Simon, 11.12.2026, nach dem Hinweis des Reviewers:
+        0.1–0.9 zusammen, ab 20 Prognosen, ebenfalls höchstens 0.15 (Besitzer, 11.12.2026, nach dem Hinweis des Reviewers:
         sonst fällt eine zu vorsichtige Prognose nicht auf, wenn jede Klasse für sich zu klein ist).
      R4 Verpasst nicht mehr: Bei Alarm ab P ≥ 0.3 erfasst die Variante mindestens so viele foilbare Zielstunden wie das
-        beste Einzelmodell (Simon: ein verpasster Abend wiegt schwerer als ein Fehlalarm).
+        beste Einzelmodell (Besitzer: ein verpasster Abend wiegt schwerer als ein Fehlalarm).
      R5 Kontrolle (Messung mit T 14): ΔBrier gegen «Modelle» ≤ 0 (Punktwert) in beiden Gruppen. Diese Messung weist R5
         je Variante aus; zusammengeführt wird im Lernlauf.
    - Varianten (VARIANTEN unten). Eine spätere Variante gilt erst auf den Wochen ab ihrem Startmontag («ab») als
@@ -56,7 +56,7 @@
      gilt 6.5 K je km bzw. 0 kn. Grund: eval/joran-druck.cjs (2020–2025: Nordwest auf dem Kamm kommt nur bei durchmischter
      Luft in Cressier an; Druck allein trägt nicht) und das Lagebild vom 10.11.2026 (West: Ipsach 18 kn durchmischt, 2 kn
      stabil). Daten: eval/data/stationen/ (node eval/stationen.cjs).
-   Aktiv wird höchstens eine Variante, und nur über den Lernlauf (Simon, 11.12.2026: «Automatisch nach Regeln»).
+   Aktiv wird höchstens eine Variante, und nur über den Lernlauf (Besitzer, 11.12.2026: «Automatisch nach Regeln»).
 
    Aufruf: node eval/kurzfrist.cjs [--T 12] [--bis JJJJ-MM-TT] [--json datei]
    Braucht das Seearchiv (git fetch origin live), die Läufe (origin/live:laeufe oder node push/laeufe.cjs --ordner
@@ -101,7 +101,7 @@ function ladeDaten(){
   return (DATEN = {reihe, LAEUFE, nDateien, fehlt, STAT});
 }
 
-/* Einstellungen wie in der App: Simons Datei, Schwelle T */
+/* Einstellungen wie in der App: Datei des Besitzers, Schwelle T */
 function einstellungen(T){
   const raw = JSON.parse(fs.readFileSync(path.join(ROOT, "users/simon.json"), "utf8"));
   return Object.assign(C.merge(C.sanitizeCfg(raw)), {T});

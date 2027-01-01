@@ -34,7 +34,7 @@ const ANZEIGE = [{abk:"mah", name:"Mathod", voll:"Mathod (Orbe-Ebene bei Yverdon
    Modelle der App (Seezelle vor dem Hafen), immer als «Modell» gekennzeichnet. Es richtet die Karte nicht aus. */
 const NEUV = {ll:[47.063,7.100], name:"La Neuveville", voll:"La Neuveville (Modell, keine öffentliche Messung)"};
 let NEUV_D = null;
-/* Weitere Wingfoil-Spots (Simon, 17.11.2026): keine Messung, Wert geschätzt aus dem Windbild an ihrem Ort, immer mit «~» und
+/* Weitere Wingfoil-Spots (Besitzer, 17.11.2026): keine Messung, Wert geschätzt aus dem Windbild an ihrem Ort, immer mit «~» und
    blass. La Neuveville hat den Modellwert (NEUV), ohne ihn die Schätzung. */
 const SPOTS_KARTE = [
   {id:"neuv", name:"La Neuveville", ll:[47.063,7.100]},
@@ -152,7 +152,7 @@ function vorwahl(x, lagen, regeln){
     else if(t.u && t.u.sys && BODEN[t.u.sys.id]) r = {lage:BODEN[t.u.sys.id], quelle:q, mix:x.mixM};
   }
   if(!r && stark(x.kammM)){ r = vonKamm(x.kammM, "Messung Chasseral", x.mixM); kamm = true; }
-  /* Seemessung vor der Prognose (v35, Simon 14.11.: «Messung, dann Regeln, dann Prognose»). Die Lage von jetzt kommt aus
+  /* Seemessung vor der Prognose (v35, Besitzer 14.11.: «Messung, dann Regeln, dann Prognose»). Die Lage von jetzt kommt aus
      der Messung, die Prognose fürs Zeitfenster zeigt der Regler. eval/kette.cjs, 16.10.–13.11., Lage der laufenden Stunde
      richtig, wenn nur der See misst: 76 % statt 54 % (Entwicklung 83/60, Holdout 56/44, 11.–13.11. 60/20; 11 Tage).
      Ergibt der See keine Lage (Nordwest ohne Joran-Zeichen), geht es mit der Prognose weiter. Nur wenn der Chasseral misst
@@ -171,7 +171,7 @@ function vorwahl(x, lagen, regeln){
     const f = (x.lake||[]).filter(z=>z.fresh && z.last && z.last.dir!=null && z.last.mean>=3).sort((a,b)=>b.last.mean-a.last.mean)[0];
     if(f) r = vonBoden(dirOf(f.last.dir), `Seemessung ${f.L.name}`, x.mixM);
   }
-  /* Bise am See geht vor (v32, Simon 14.11.): Messen Vingelz und Ipsach beide frisch Bise (Sektor «bise» am Boden, je ab
+  /* Bise am See geht vor (v32, Besitzer 14.11.): Messen Vingelz und Ipsach beide frisch Bise (Sektor «bise» am Boden, je ab
      regeln.seeBiseMin kn), gilt Bise, auch wenn der Chasseral West, Süd oder Nordwest misst. Die Bise liegt dann unter einer
      Inversion, darüber weht ein anderer Wind (14.11., 10–12 Uhr: See 5–8 kn O, Chasseral 12–17 kn S bis W, stabil).
      Nordlage und Südost bleiben: Bei diesen Lagen kommt der Wind am See ohnehin aus Nordost (Muster passt).
@@ -198,11 +198,11 @@ function vorwahl(x, lagen, regeln){
   else if(l && l.vars.length>1){ const v = l.vars.find(z=>z.schicht===(r.mix===false ? "stabil" : "gemischt")); vk = v ? v.key : l.vars[0].key; }
   return {lage:r.lage, vk, quelle:r.quelle, grund:"", art, unsicher, kamm, ueber:r.ueber || null, seeBise:!!r.see};
 }
-/* Regler: Lage einer kommenden Stunde, in drei Phasen (v35, Simon 14.11.: «kurzfristig führt die Messung, dann die
+/* Regler: Lage einer kommenden Stunde, in drei Phasen (v35, Besitzer 14.11.: «kurzfristig führt die Messung, dann die
    Kombination, ab 24 h die Modelle»). jetzt: Lage aus der Messung ({lage, vk, kamm}) oder null, p0 / ph: vorwahl() aus der
    Prognose für jetzt und für die Stunde h. West und Süd zählen als eine Lage: Die Prognose trennt sie nicht.
    1. Die Messung führt FUEHRT Stunden, gleich was die Prognose sagt: so lange, wie sie die Prognose nachweislich schlägt.
-   2. Danach, bei einer Lage vom Chasseral (kamm), seit v60 (Simon 11.12.: «Ist die fortgeschriebene Messung besser als das
+   2. Danach, bei einer Lage vom Chasseral (kamm), seit v60 (Besitzer 11.12.: «Ist die fortgeschriebene Messung besser als das
       Modell, diese anzeigen, sonst das Modell»): Joran, Nord und Südost gehen an die Prognose (KURZLAGE, sie halten selten
       länger). West, Süd und Bise: Messung, bis die Prognose eine andere Lage nennt; ab dieser Stunde gilt die Prognose für
       alle späteren Stunden (schon = sie hat früher übernommen): ein Wechsel, kein Zurück. Bei einer Lage nur aus der
@@ -246,7 +246,7 @@ function mischKn(m, p, h, tau){
    start = gemessene Lage vom Chasseral, mit der der Regler beginnt (v61, Review): Die Quote ist nie höher als die lange Reihe
    dieser Lage nach h, höchstens FUEHRT.kamm Stunden. In den ersten Stunden zeigt der Regler jede Lage vom Chasseral, die lange
    Reihe passt dort genau (Südost +1 h 71 % statt der gemeinsamen 85 %); danach steigt die Zahl so nie, sie sinkt oder bleibt
-   (Simon 11.12.: «verwirrend, wenn die Wahrscheinlichkeit sinkt und steigt»). Zwischen den Vorlaufzeiten linear. */
+   (Besitzer 11.12.: «verwirrend, wenn die Wahrscheinlichkeit sinkt und steigt»). Zwischen den Vorlaufzeiten linear. */
 function quote(v, aus, lage, h, start){
   if(!v || !v.leads) return null;
   const L = v.leads, bei = (a, x) => { if(!a) return null; if(x<=L[0]) return a[0];
@@ -419,7 +419,7 @@ function setAnchors(){
   Object.entries(regionRef()).forEach(([abk, w])=>{ if(da.has(abk)) return;
     const [x,y] = km(STAT[abk]), r = w.dir*Math.PI/180; ANCH.push({x, y, u:-w.kn*Math.sin(r), v:-w.kn*Math.cos(r), m:true}); });
 }
-/* Feld ohne Muster (v61, Simon 12.12.: «Die Karte soll den Wind immer anzeigen. Für jetzt sind die Live-Daten der
+/* Feld ohne Muster (v61, Besitzer 12.12.: «Die Karte soll den Wind immer anzeigen. Für jetzt sind die Live-Daten der
    Messstationen die Grundlage»): Gibt es kein geprüftes Muster (keine Lage erkannt, oder Nordwest ohne Regel E, ohneBild),
    tragen die Werte allein das Feld: jetzt alle frisch messenden Stationen (Vingelz, Ipsach, weitere Seestationen, Stationen
    der Region), im Regler die Werte an Vingelz und Ipsach (Messung und Modell gemischt) und das Modellmittel vor La Neuveville.
@@ -566,7 +566,7 @@ function play(){ if(!raf && visible && !document.hidden && !reduce() && GU && AN
 const zeit = T => T ? `${T.day===localDay(0) ? "Heute" : T.day===localDay(1) ? "Morgen" : T.day} ${T.hr} Uhr` : "";
 function inSee(px, py){ bctx.save(); bctx.setTransform(1,0,0,1,0,0); bctx.beginPath(); poly(bctx, SHORE); const r = bctx.isPointInPath(px, py); bctx.restore(); return r; }
 function dot(dir, kn){ return `<svg viewBox="-10 -10 20 20" aria-hidden="true"><circle r="9.5" fill="${rgb(col(kn))}"/><g transform="rotate(${(dir+180)%360})"><path d="M0-6.5 L4.2 3 L0 .8 L-4.2 3Z" fill="#0b0f13"/></g></svg>`; }
-/* Messpunkte (v58, Simon 11.12.: «Die Karte ist noch zu unübersichtlich»): ein System für alle Punkte. Jeder Punkt steht an
+/* Messpunkte (v58, Besitzer 11.12.: «Die Karte ist noch zu unübersichtlich»): ein System für alle Punkte. Jeder Punkt steht an
    seinem Ort, die Beschriftung daneben, nie über einem anderen Punkt. Vingelz und Ipsach zuerst und grösser, immer beschriftet
    (ohne Messung «–»), alle anderen nur mit Wert und nur mit Namen; passt der Name nicht, bleibt der Punkt ohne Beschriftung
    (Tippen zeigt den Wert). Kein Wert, kein Punkt.
@@ -659,7 +659,7 @@ function eckeText(){
 }
 /* Weitere Seestationen (Biel Hafen, Mörigen, Twann, Erlach …) ohne frischen Wert: Abgerufen werden sie nur tagsüber
    (Worker proxy/wrangler.toml alle 10 Minuten von 4 bis 20 Uhr UTC: bis etwa 21:50, im Sommer 22:50), danach fallen ihre Punkte weg. Hat keine von ihnen einen Wert der letzten halben Stunde, nennt die Zeile unten
-   die letzte Messung («weitere Seestationen bis 21:50»), damit die Punkte nicht stumm verschwinden (v59, Simon 11.12.). Fällt nur
+   die letzte Messung («weitere Seestationen bis 21:50»), damit die Punkte nicht stumm verschwinden (v59, Besitzer 11.12.). Fällt nur
    eine aus (Wingreis), bleibt es still: Dann liefern die anderen. Ergebnis: Uhrzeit der letzten Messung oder "" */
 function seeAlt(){
   if(ST.h>0 || ansicht()==="region") return "";
@@ -696,7 +696,7 @@ function badges(){
 /* Ohne Lage: Liegt die angezeigte Stärke (Messung und Modell gemischt, nie unter dem Modell) an jedem Spot mit Wert unter
    3 kn, heisst das «kaum Wind», nicht «keine Lage erkennbar» */
 const kaum = () => { const v = ["vin","ips"].map(id=>BILD.ref[id]).filter(Boolean); return v.length>0 && v.every(z=>z.kn<3); };
-/* Name der Lage joran (v51, v54, Simon 11.12.): «Joran» nur mit Regel E (h.nc.eOk), wie überall in der App seit v53. Sonst
+/* Name der Lage joran (v51, v54, Besitzer 11.12.): «Joran» nur mit Regel E (h.nc.eOk), wie überall in der App seit v53. Sonst
    nach der Quelle: vom Chasseral (Messung oder Prognose) «Nordwest auf dem Kamm», sonst «Nordwest». Die Lage bleibt joran;
    seit v55 zeigt die Karte ohne «Joran» kein Muster (ohneBild), seit v61 ein Feld aus den Messwerten. Am 11.12. stand
    Chasseral-Nordwest ab 01 Uhr, am See kam
@@ -704,7 +704,7 @@ const kaum = () => { const v = ["vin","ips"].map(id=>BILD.ref[id]).filter(Boolea
 const regelE = h => !!(h && h.nc && h.nc.eOk);
 const joranName = h => regelE(h) ? "Joran" : (h && h.quelle || "").includes("Chasseral") ? "Nordwest auf dem Kamm" : "Nordwest";
 const lageName = h => h.lage==="joran" ? joranName(h) : (DATA.lagen.find(l=>l.id===h.lage)||{}).name || "";
-/* Bild der Lage joran nur mit Regel E (v55, Simon 11.12.): Feld und Varianten sind nicht gegen den See geprüft (Abend-Joran
+/* Bild der Lage joran nur mit Regel E (v55, Besitzer 11.12.): Feld und Varianten sind nicht gegen den See geprüft (Abend-Joran
    0 Messtage, Front-Joran 1), und auf Nordwest am Chasseral ohne Regel E folgte am See meist West oder kein Wind (v50).
    Heisst die Lage nicht «Joran», zeichnet die Karte darum kein Muster, sondern seit v61 ein Feld nur aus den Messwerten
    (im Regler aus den Werten an den Spots, messAnker); Spots ohne Messung bleiben ohne Wert. Die Wahl der Lage im Hintergrund bleibt joran (Regler, Quote, Zeitfenster). */

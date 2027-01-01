@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Joran — Wind in der Bieler Bucht: Hypothesen von Simon (12.11.2026) prüfen. Auswertung, kein Modell.
+/* Joran — Wind in der Bieler Bucht: Hypothesen des Besitzers (12.11.2026) prüfen. Auswertung, kein Modell.
    Aufruf: node eval/bucht.cjs [--bis JJJJ-MM-TT]   Standard: nur Entwicklungstage aus eval/split.json.
    Braucht den Branch «live» (Seearchiv) und den Stationscache aus eval/measure.cjs (crm, cha, coy, gre, neu).
    Seit v48 auch die weiteren Seestationen der Bucht: Biel Hafen (bhf) und Nidau Strandbad (nids), Archiv ab dem Merge von

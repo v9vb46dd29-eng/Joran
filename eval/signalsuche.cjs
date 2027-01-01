@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Joran — Signalsuche: Welche Station kündigt foilbaren Wind am See an, bevor er da ist? Auswertung, kein Modell.
-   Simon, 11.12.2026: «Es gibt bestimmt noch weitere Signale, und diese will ich im Verlauf der nächsten Monate
+   Besitzer, 11.12.2026: «Es gibt bestimmt noch weitere Signale, und diese will ich im Verlauf der nächsten Monate
    herausfinden.» Ein Kandidat ändert nichts an der App. Aufgenommen wird er nur über eval/IDEEN.md, mit Holdout und
    unabhängigem Reviewer (Skill modell-messen).
 
@@ -11,7 +11,7 @@
    Ankündigung = Strecke mit Signal; Lücken bis 30 min werden überbrückt, damit ein flackerndes Signal nicht mehrfach zählt.
    Je Ankündigung: Zeit vom Beginn bis zum nächsten foilbaren Zeitraum am See am selben Tag (eval/measure.cjs, phasen).
 
-   Wahrheit: foilbare Zeiträume an Vingelz oder Ipsach mit Simons Einstellungen (users/simon.json), Schwelle --T;
+   Wahrheit: foilbare Zeiträume an Vingelz oder Ipsach mit den Einstellungen des Besitzers (users/simon.json), Schwelle --T;
    nur auswertbare Tage (core.lakeDay: known).
 
    Festgelegt vor der ersten Messung (11.12.2026), nicht nachträglich ändern:

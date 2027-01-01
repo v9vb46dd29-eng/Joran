@@ -1,6 +1,6 @@
 # Ideen für künftige Auswertungen
 
-## Wie dreht der Wind bei Joran in der Bieler Bucht? (Simon, 10.11.2026)
+## Wie dreht der Wind bei Joran in der Bieler Bucht? (Besitzer, 10.11.2026)
 
 **Ziel:** Das Modell soll verstehen, wie der Wind an Joran-Abenden in der Bucht dreht, und Vingelz und Ipsach dabei getrennt
 betrachten. Daraus soll später eine Aussage je Spot werden («Joran kommt, Ipsach fahrbar, Vingelz im Windschatten»).
@@ -30,16 +30,16 @@ Typ trennen (`core.joranType`), je Typ den mittleren Verlauf von Richtung und St
 danach eine Hypothese für das Modell formulieren und durch den Build-Review-Loop schicken. Markierungen in `eval/truth.json`
 (`sys:Tag` = `joran`, `jt:Tag`) helfen bei der Zuordnung.
 
-## Bieler Bucht: Joran-Äste, Taubenloch und Seewind (Simon, 12.11.2026)
+## Bieler Bucht: Joran-Äste, Taubenloch und Seewind (Besitzer, 12.11.2026)
 
-**Hypothesen von Simon**
+**Hypothesen des Besitzers**
 
 - **H-B1 Abend-Joran (statique):** Die Böen nehmen gegen das Südufer zu und gabeln sich zwischen Vingelz und Alfermée:
   Ast a) Richtung Ipsach, Ast b) Richtung Nidau. Vingelz liegt im Windschatten.
 - **H-B2 Front-Joran (dynamique, Westlage):** Meist zieht nur ein Ast über den See, dafür stärker. Vingelz ist weniger
   abgedeckt. Die Gabelung kommt also nicht immer vor.
 - **H-B3 Taubenloch-Ast:** Wind aus N bis ONO in Vingelz kommt aus der Taubenlochschlucht, nicht immer.
-- **H-B4 Nordlage:** Einen Taubenlöchler ohne Joran hat Simon nie beobachtet. Was er als Taubenloch-Wind kennt, ist eher
+- **H-B4 Nordlage:** Einen Taubenlöchler ohne Joran hat der Besitzer nie beobachtet. Was er als Taubenloch-Wind kennt, ist eher
   eine Nordlage.
 - **H-B5 (folgt aus H-B4):** Die Taubenlöchler-Regel (Courtelary talabwärts aus WSW) misst eher den Westwind über dem
   Jura als einen eigenen Taubenlöchler.
@@ -48,7 +48,7 @@ danach eine Hypothese für das Modell formulieren und durch den Build-Review-Loo
 - **H-B7 Landwind am Abend:** Umgekehrt ist an Sommerabenden ein Landwind auf den See möglich (Ostlage). Er könnte den
   Taubenlöchler verstärken und erklären, warum der Wind im Bieler Becken so stark dreht.
 - **H-B8 Stärker als 1980–82:** Der thermische Taubenlochwind hat sich seit der Studie von Rickli und Wanner (1988)
-  verstärkt (Simon, 12.11.2026).
+  verstärkt (Besitzer, 12.11.2026).
 
 **Stand der Daten** (`node eval/bucht.cjs`, Entwicklungstage bis 5.11.; ein Blick bis 12.11. ändert das Bild nicht)
 
@@ -83,7 +83,7 @@ zum Foilen (passt zu H-B4); der Südwest am Strandbad stützt H-B6, trennt aber 
 Station mit Wind. Nächste SwissMetNet-Station ist Courtelary (12.6 km). Windfinder führte 2012–2014 eine Station «Biel»,
 heute ausser Betrieb; live misst nur «La Neuveville/Bielersee» am Westende. Von meteoBase sind nur Vingelz und Ipsach
 bekannt. Für Ast b) (Richtung Nidau) bräuchte es eine eigene Station am Ostende, etwa beim Strandbad Biel oder in Nidau.
-Das kostet Geld und braucht Simons Entscheid.
+Das kostet Geld und braucht den Entscheid des Besitzers.
 
 **Nachtrag 29.11.2026:** meteoBase misst auch in Biel Hafen (Ostende der Bucht), Mörigen Hafen, Twann und Erlach
 (alle 10 min, Wind und Richtung, teils Wasser- und Lufttemperatur). Biel Hafen ist die gesuchte Station für Ast b
@@ -108,7 +108,7 @@ liefert derzeit keine Werte; Faoug am Murtensee (faoug.meteobase.ch) wäre eine 
    2027 in Vingelz und Ipsach (N bis O) mit den Werten von 1980–82 am Taubenloch vergleichen, nur in der Richtung,
    nicht im Betrag (andere Orte, andere Geräte). Längere Reihen in der Region mit Stundenwind: Chasseral ab 1980,
    Grenchen und Cressier ab 1990; sie zeigen aber nicht den Talwind.
-6. Biel Hafen und Nidau Strandbad (Archiv ab dem Merge von v47/v48, Simon 29.11.2026: «dürften sehr interessant sein für
+6. Biel Hafen und Nidau Strandbad (Archiv ab dem Merge von v47/v48, Besitzer 29.11.2026: «dürften sehr interessant sein für
    die Joran-Hypothesen und die drehenden Winde in der Bucht»). `node eval/bucht.cjs` führt beide als Spalten und hat
    den Abschnitt «Drehung in der Bucht» (mindestens drei von vier Buchtstationen ab 3 kn, Richtungen 90° und mehr
    auseinander):
@@ -127,9 +127,9 @@ Musterkarte; seit v49 nicht mehr (Einfachheit).
 Visualisiert in der Karte «Wind in der Bieler Bucht» (Artefakt in Claude), Joran mit Varianten Abend- und Front-Joran,
 Nordlage mit Weg durchs Taubenloch, Thermik mit Seewind am Tag und Landwind am Abend (geschätzt).
 
-## «Wind kommt» wieder verdienen: Welches Upwind-Signal kündigt Wind in 30–90 min an? (Simon, 11.12.2026)
+## «Wind kommt» wieder verdienen: Welches Upwind-Signal kündigt Wind in 30–90 min an? (Besitzer, 11.12.2026)
 
-**Ziel (Simon):** «Wind kommt» soll heissen: Wind am See in den nächsten rund 30 bis 90 Minuten. Seit v52 steht das Wort
+**Ziel (Besitzer):** «Wind kommt» soll heissen: Wind am See in den nächsten rund 30 bis 90 Minuten. Seit v52 steht das Wort
 nicht mehr, weil kein Signal das bisher leistet (`node eval/wind-kommt.cjs`, 16.10.–11.12.2026, 12 kn: 161 Ankündigungen,
 19 mit foilbarem Wind innert 90 min, 118 ohne Wind am selben Tag).
 
@@ -142,7 +142,7 @@ Ankündigungen mit Wind innert 30–90 min und ohne Wind am selben Tag. Erst wen
 Mehrheit erfüllt, für sie wieder «Wind kommt» anzeigen; mit Holdout und Reviewer (Skill modell-messen). Daneben prüfen,
 ob «Wind heute noch möglich» (Vorlauf Stunden) für Chasseral und Grenchen besser stimmt als die Modelle.
 
-## Vorgemerkt für Frühling und Sommer 2027 (Simon, 11.12.2026)
+## Vorgemerkt für Frühling und Sommer 2027 (Besitzer, 11.12.2026)
 
 Drei Prüfungen, für die im Archiv vom Herbst 2026 die Daten fehlen. Nicht vorher anfangen: Mit den heutigen Fallzahlen
 gibt jede davon nur Rauschen.
@@ -165,9 +165,9 @@ gibt jede davon nur Rauschen.
    und nach mindestens zwei Dritteln am selben Tag foilbarer Wind an den See kam. Befehle: `node eval/regel-e.cjs`,
    `node eval/wind-kommt.cjs --T 12` und `--T 14`.
 
-## Signalsuche: neue Signale finden (Simon, 11.12.2026)
+## Signalsuche: neue Signale finden (Besitzer, 11.12.2026)
 
-**Ziel (Simon):** Regel E ist eines von mehreren möglichen Signalen. Weitere finden und die Prognose über die nächsten
+**Ziel (Besitzer):** Regel E ist eines von mehreren möglichen Signalen. Weitere finden und die Prognose über die nächsten
 Monate laufend verbessern.
 
 **Messbefehl:** `node eval/signalsuche.cjs --T 12` (Kontrolle `--T 14`). Jede SwissMetNet-Station aus dem Cache × 8
@@ -211,7 +211,7 @@ oder K1 an R3 (Wahrscheinlichkeiten nicht verlässlich) hängen bleibt, während
 3. **Stationen als Merkmal:** Kandidaten aus `eval/signalsuche.cjs`, sobald einer im Prüfteil bestätigt ist.
 4. **Längerer Vorlauf:** Die gesicherten Läufe reichen bis 24 h. Dieselbe Messung für 6–12 h und für den Vortag («so früh
    wie möglich»), sobald 1–6 h trägt.
-6. **K3 Schichtung als Merkmal (Simon, 12.12.2026: vorgemerkt; am selben Tag eingefroren, Entscheid an Claude delegiert,
+6. **K3 Schichtung als Merkmal (Besitzer, 12.12.2026: vorgemerkt; am selben Tag eingefroren, Entscheid an Claude delegiert,
    zählt ab 14.12.2026; Umsetzung in `eval/ITERATIONEN.md`, v62).** Der Text unten ist der Stand vor dem Bau: Gebaut ist
    die Temperaturabnahme Cressier → Chasseral, Kammwind aus jeder Richtung. Grundlage: `eval/joran-druck.cjs` (Eintrag
    «Druck und Temperatur als Joran-Zeichen» in `eval/ITERATIONEN.md`). Druck allein trägt nicht, weder in Neuchâtel noch
@@ -223,7 +223,7 @@ oder K1 an R3 (Wahrscheinlichkeiten nicht verlässlich) hängen bleibt, während
    18 kn durchmischt gegen 2 kn stabil); K3 könnte also schon im Winter etwas zeigen. Je früher eingefroren, desto früher
    zählen unabhängige Wochen. Braucht die Temperaturen von Neuchâtel, La Chaux-de-Fonds bzw. Cressier und Chasseral für
    die Lernfälle (SwissMetNet, Zehnminutenwerte).
-7. **Sommer 2027 am See (Simon, 12.12.2026: vorgemerkt).** Hält «Nordwest auf dem Kamm und durchmischte Luft» auch für
+7. **Sommer 2027 am See (Besitzer, 12.12.2026: vorgemerkt).** Hält «Nordwest auf dem Kamm und durchmischte Luft» auch für
    foilbaren Wind an Vingelz, Ipsach und Biel Hafen, Abend- und Front-Joran getrennt? Wahrheit dort statt Regel E in
    Cressier. Dazu die Joran-Zeichen der Modelle (Archiv `eval/data/joran_prognose.json`, wöchentlich gesichert) gegen
    dieselben Abende: Erst dann ist messbar, ob die App beim Joran die Modelle schlägt. Befehle: `node eval/joran-druck.cjs`
@@ -234,38 +234,38 @@ oder K1 an R3 (Wahrscheinlichkeiten nicht verlässlich) hängen bleibt, während
    (H3 steht auf 4 K je km, für den Joran zu locker); knapp: «Nordwest ab 12 kn oder Druckgefälle Jura–See +1.5 hPa in 3 h».
    Front-Joran: der Gewinn ist dort vor allem Tageszeit.
 
-## Wetterlage aus Sicht der Meteorologin (Simon, 13.12.2026)
+## Wetterlage aus Sicht der Meteorologin (Besitzer, 13.12.2026)
 
 **Idee:** Unter «Details» erklärt Joran in wenigen Sätzen, was gerade grossräumig passiert und warum es am See so weht
 oder nicht weht, so wie es eine Meteorologin erklären würde. Vorbild: die Detailansicht der App Shorro. Ziel ist, die
 Zusammenhänge zu verstehen, nicht noch mehr Zahlen zu sehen.
 
-**Grenze (Simon):** Die App soll nicht überladen werden.
+**Grenze (Besitzer):** Die App soll nicht überladen werden.
 
-**Vorgehen beim Umbau:** Nicht direkt bauen. Zuerst mit dem Skill «fragerunde» mit Simon klären, was sich sinnvoll
+**Vorgehen beim Umbau:** Nicht direkt bauen. Zuerst mit dem Skill «fragerunde» mit dem Besitzer klären, was sich sinnvoll
 integrieren lässt: welche Fragen der Text beantworten soll (z. B. Lage, Druckverteilung, Schichtung, warum der Wind kommt
 oder ausbleibt), wo er steht, wie lang er ist, ob er nur bei Wind erscheint, und welche Daten Joran schon hat (Lage aus
 Messung und Prognose im Windbild, Kammwind Chasseral, Druckgefälle Jura, Schichtung Cressier–Chasseral, Höhenwind 850 hPa).
 Erst danach eine Spec und einen kleinen Entwurf.
 
-**Referenz (Simon, 13.12.2026):** die Erklärungen von MeteoSchweiz (Wetterbericht, Lagebeschreibung, Blog), als Vorbild
+**Referenz (Besitzer, 13.12.2026):** die Erklärungen von MeteoSchweiz (Wetterbericht, Lagebeschreibung, Blog), als Vorbild
 für Ton und Tiefe: Fachbegriffe wie Bise, Föhn, Kaltfront oder Inversion kurz erklärt, Ursache vor Wirkung. Nur als
 Vorbild für die Sprache; ihre Texte nicht übernehmen.
 
-### Entscheide aus der Fragerunde (Simon, 13.12.2026)
+### Entscheide aus der Fragerunde (Besitzer, 13.12.2026)
 
 | Punkt | Entscheid |
 |---|---|
-| Frage | Warum weht es am See, oder warum nicht? Kette Wetterlage → Jurakamm → Luftschichten → Am See. Die Wetterlage ist die Strömung über dem Mittelland aus Druckgefälle und Kamm, aus derselben Quelle wie die übrigen Zeilen; Hoch und Tief erst in einer späteren Stufe (Simon, 13.12., Spec v3) |
+| Frage | Warum weht es am See, oder warum nicht? Kette Wetterlage → Jurakamm → Luftschichten → Am See. Die Wetterlage ist die Strömung über dem Mittelland aus Druckgefälle und Kamm, aus derselben Quelle wie die übrigen Zeilen; Hoch und Tief erst in einer späteren Stufe (Besitzer, 13.12., Spec v3) |
 | Form | Kette, heute höchstens fünf Zeilen, an den Prognosetagen höchstens drei; je ein Satz mit höchstens 10 Wörtern (Wetterlage an den Prognosetagen zwei Sätze, zusammen bis 16). Kein Fliesstext. Eine Zeile steht nur, wenn sie das Ergebnis mitentscheidet |
-| Leitlinie | Verständlich erklären und einordnen, aber auf das Wesentliche reduziert (Simon). Gelöst mit Regeln für Kürze und Konsistenz (Spec v2, v3) |
-| Konsistenz | Die Erklärung passt zu den Daten, die die App zeigt (Simon). An den Prognosetagen dieselben Modelle wie das Urteil |
-| Modelle | Schweizer, deutsches und französisches Modell berücksichtigen, soweit möglich und nützlich (Simon). Namen nur, wenn eines abweicht. Ab Tag 3 am Abend rechnet nur ICON-CH2 |
-| Lernen | Die Texte zeigen, was Joran gelernt hat, und Simon will damit die lokalen Zusammenhänge selbst lernen (13.12.). «Bisher» mit den Abenden derselben Lage, monatlich neu; «Rückblick» nach dem Zeitfenster; im Klappteil Langzeitwert Cressier, Belegstand, welches Modell traf, Gestern. Keine eigene Liste (Claude, auf Wunsch von Simon) |
+| Leitlinie | Verständlich erklären und einordnen, aber auf das Wesentliche reduziert (Besitzer). Gelöst mit Regeln für Kürze und Konsistenz (Spec v2, v3) |
+| Konsistenz | Die Erklärung passt zu den Daten, die die App zeigt (Besitzer). An den Prognosetagen dieselben Modelle wie das Urteil |
+| Modelle | Schweizer, deutsches und französisches Modell berücksichtigen, soweit möglich und nützlich (Besitzer). Namen nur, wenn eines abweicht. Ab Tag 3 am Abend rechnet nur ICON-CH2 |
+| Lernen | Die Texte zeigen, was Joran gelernt hat, und der Besitzer will damit die lokalen Zusammenhänge selbst lernen (13.12.). «Bisher» mit den Abenden derselben Lage, monatlich neu; «Rückblick» nach dem Zeitfenster; im Klappteil Langzeitwert Cressier, Belegstand, welches Modell traf, Gestern. Keine eigene Liste (Claude, auf Wunsch vom Besitzer) |
 | Ort | Blatt «Erklärungen», «Tag im Detail», direkt unter dem Urteil. Startseite unverändert |
 | Gegen Überladung | Ersetzt die Hinweise «Höhenwind» und «Anzeichen für Joran». Deren Werte stehen im Klappteil «Worauf das beruht» |
 | Wann | Immer, auch bei Flaute. Alle 4 Tage: heute mit Messung, sonst «nach Modell» |
-| Tiefe | Mit dem Vorlauf gröber (Simon, 13.12.): an den Prognosetagen Wetterlage, Am See, Bisher; heute die Wetterlage in einem Satz, dann die gemessenen Details und «Bis zum Abend» (Spec v3) |
+| Tiefe | Mit dem Vorlauf gröber (Besitzer, 13.12.): an den Prognosetagen Wetterlage, Am See, Bisher; heute die Wetterlage in einem Satz, dann die gemessenen Details und «Bis zum Abend» (Spec v3) |
 | Heute | Lage von jetzt (gemessen) und, falls die Prognose etwas anderes sagt, der Wechsel bis zum Zeitfenster |
 | Machart | Textbausteine aus Regeln, keine KI. Jeder Satz hängt an einem Datenpunkt |
 | Belege | Die Zeile «Bisher» zeigt, wie viele Abende hinter einer Aussage stehen. Annahmen bleiben mit «vermutlich» markiert. Belegstufen im Klappteil |
@@ -274,9 +274,9 @@ Vorbild für die Sprache; ihre Texte nicht übernehmen.
 
 ### Spec v3 (Entwurf, nicht gebaut; ersetzt v2)
 
-**Leitlinie (Simon, 13.12.2026):** Die Daten verständlich erklären und einordnen, aber auf das Wesentliche reduziert.
+**Leitlinie (Besitzer, 13.12.2026):** Die Daten verständlich erklären und einordnen, aber auf das Wesentliche reduziert.
 Wie eine Meteorologin: zuerst die Wetterlage, dann was sie am Jura und am See bewirkt; je weiter voraus, desto gröber.
-Die Erklärung passt zu den Daten, die die App zeigt, und hilft Simon, die lokalen Zusammenhänge über die Zeit selbst zu
+Die Erklärung passt zu den Daten, die die App zeigt, und hilft dem Besitzer, die lokalen Zusammenhänge über die Zeit selbst zu
 lernen.
 
 **Was v3 gegenüber v2 ändert**
@@ -448,13 +448,13 @@ Langzeitwert Cressier für dieselbe Lage (SwissMetNet 2010–2026, Anteil Abende
 Seestationen wenige Abende haben; sobald gemessen, welches Modell Kamm, Luftschichten und Gefälle bei dieser Lage bisher
 am besten traf; «Gestern» mit dem Rückblick.
 
-**Lernen: was die Seite Simon zeigt**
+**Lernen: was die Seite dem Besitzer zeigt**
 
 - «Bisher»: wie oft diese Lage am See Wind brachte; wird mit jedem Monat genauer.
 - «Rückblick»: ob es heute so kam, und wenn nicht, welches Glied der Kette nicht hielt.
 - Klappteil: Langzeitwert Cressier, Belegstand, welches Modell traf, Gestern.
-- Keine eigene Liste «Gelernt»: Was gelernt ist, steht bei der Lage, in der es gilt (Entscheid Claude, auf Wunsch von
-  Simon, ohne die App zu überladen).
+- Keine eigene Liste «Gelernt»: Was gelernt ist, steht bei der Lage, in der es gilt (Entscheid Claude, auf Wunsch des
+  Besitzers, ohne die App zu überladen).
 
 **Beispiele (Archiv, Zustand heute um 14 Uhr, nachgespielt; Druck SwissMetNet; «Bisher» mit der v2-Lage gezählt, beim
 Bau mit der v3-Lage neu zählen)**
@@ -491,7 +491,7 @@ Bau mit der v3-Lage neu zählen)**
 - **Am See:** Es kommt kaum etwas an.
 - **Bisher:** Selten Wind am Abend (2 von 9).
 
-**Spätere Stufe: Hoch und Tief (Simon, «perspektivisch»; nicht gebaut)**
+**Spätere Stufe: Hoch und Tief (Besitzer, «perspektivisch»; nicht gebaut)**
 
 - Druckgebilde und Isobaren über Europa. Die vier Regionalmodelle reichen dafür vermutlich nicht weit genug (Gebiet nicht
   geprüft). Quelle wäre ICON-EU (Europa; die App zeigt es schon als Höhenwind), dazu die Höhenströmung 500 hPa (Review
@@ -544,7 +544,7 @@ Bau mit der v3-Lage neu zählen)**
 
 Nachspielen mit der echten Lage-Logik an mindestens 8 Tagen heute (West durchmischt, West bei Inversion, West mit
 Bise-Gefälle, Bise, Südost, Nordwest ohne Regel E, Nord, Flaute) und an 5 Prognosetagen aus dem Archiv (Westlage, Bise,
-Nordwest, flach, ein Tag mit Front). Bestanden, wenn kein Satz der Seemessung oder der Anzeige widerspricht und Simon zu
+Nordwest, flach, ein Tag mit Front). Bestanden, wenn kein Satz der Seemessung oder der Anzeige widerspricht und der Besitzer zu
 jedem Tag in einem Satz sagen kann, warum es so war. Das Blatt hat danach nicht mehr Blöcke als vorher.
 
 ### Prüfung an Archivtagen (Claude, 13.12.2026)

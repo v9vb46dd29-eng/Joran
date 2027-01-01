@@ -410,7 +410,27 @@ const spaeter = [];   /* asynchrone Prüfungen, vor der Schlusszeile abgewartet 
     && /Mitte: Prognose 60 %, beobachtet 95 %/.test(LL.fehlt(gr(0.25, [-0.01, 0.002], {n:30, p:0.6, o:0.95}), {test:1, r5:true})[0]));
 }
 
-Promise.all(spaeter).catch(e=>ok("Asynchrone Prüfungen laufen durch", false, e.message)).then(()=>{
+/* Abruf bei Open-Meteo (v65): ein zweiter Versuch nach Zeitüberschreitung, Netzfehler oder 5xx, keiner nach 4xx.
+   Läuft nach den übrigen Prüfungen, weil es fetch und setTimeout kurz ersetzt. */
+async function abrufTest(){
+  const echt = global.fetch, uhr = global.setTimeout;
+  const h = {time:["2026-12-24T12:00"], wind_speed_10m:[10], wind_direction_10m:[250]};
+  const gut = {ok:true, status:200, json:async()=>C.SPOTS.map(s=>({latitude:s.lat, longitude:s.lon, utc_offset_seconds:3600, hourly:h}))};
+  const http = st => ({ok:false, status:st, json:async()=>({reason:"x"})});
+  const lauf = async antworten => { let n = 0; global.fetch = async (u, o) => { const a = antworten[Math.min(n++, antworten.length-1)];
+    if(a==="stumm") return new Promise((_, no)=>o.signal.addEventListener("abort", ()=>no(Object.assign(new Error("x"), {name:"AbortError"}))));
+    if(a==="netz") throw new TypeError("Failed to fetch"); return a; };
+    try{ return {sp:(await C.fetchModel(C.MODELS[0])).length, get rufe(){ return n; }}; }catch(e){ return {err:e.message, rufe:n}; } };
+  const warten = [];
+  try{
+    global.setTimeout = (f, ms) => { warten.push(ms); return uhr(f, ms/1000); };
+    const a = await lauf(["stumm", gut]), b = await lauf(["netz", gut]), c = await lauf([http(503), gut]), d = await lauf([http(429), gut]), e = await lauf(["stumm"]);
+    ok("Abruf: nach Zeitüberschreitung, Netzfehler oder 503 hilft der zweite Versuch", [a,b,c].every(x=>x.sp===C.SPOTS.length && x.rufe===2), JSON.stringify([a,b,c]));
+    ok("Abruf: Abruflimit (429) wird nicht wiederholt", d.rufe===1 && /^HTTP 429/.test(d.err), JSON.stringify(d));
+    ok("Abruf: nach zwei Versuchen zu je 8 s ist Schluss", e.rufe===2 && e.err==="Zeitüberschreitung" && warten.every(ms=>ms===8000), JSON.stringify([e, warten]));
+  } finally { global.fetch = echt; global.setTimeout = uhr; }
+}
+Promise.all(spaeter).then(abrufTest).catch(e=>ok("Asynchrone Prüfungen laufen durch", false, e.message)).then(()=>{
   console.log(fail ? `\n${fail} Test(s) fehlgeschlagen` : "\nAlle Tests bestanden");
   process.exitCode = fail ? 1 : 0;
 });
