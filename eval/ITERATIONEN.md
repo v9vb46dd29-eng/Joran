@@ -2030,7 +2030,7 @@ Punkt «cha»), Wahrheit SwissMetNet Chasseral (Stundenmittel). Zielstunden 9–
 ICON-CH2 00 UTC) und «morgen» (Lauf Vortag 12 UTC). Hauptmass: gleiche Lage wie in `data/windbild.json` (Sektor ab
 10 kn, sonst schwach). Ein Faktor je Modell, auf den Entwicklungstagen aus beiden Vorläufen bestimmt (Raster 1,0–3,0).
 Aufteilung in `eval/split.json` (kammModelle), festgelegt vor der Messung: Entwicklung 15.10.–30.11. (46–47 Tage),
-Holdout 1.–16.12. (16 Tage). Baseline: Tag `baseline-kamm-2026-12-17` (App mit kammFaktor 2 für ICON-CH2). Vorher
+Holdout 1.–16.12. (16 Tage). Baseline: Tag `baseline-kamm-2026-12-17` = Commit dd6d493 (App mit kammFaktor 2 für ICON-CH2). Vorher
 gesehen: das Medianverhältnis über alle Tage (17.12., Bericht Nachholen); den Faktor nach dem ersten Entwicklungslauf
 von «je Vorlauf» auf «einer je Modell» umgestellt, vor dem Lesen des Holdouts.
 
