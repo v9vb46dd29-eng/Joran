@@ -4,5 +4,10 @@ compatibility_date = "2025-01-01"
 
 # Zeitgeber für den Push: alle 10 Minuten (UTC). Deckt 06–21 Uhr Schweizer Zeit im Sommer und Winter ab;
 # die Ruhezeit prüft push/check.cjs selbst.
+# Zweiter Eintrag: Absicherung des Lernlaufs am 1. jedes Monats (worker.js, LERN_CRON, gleiche Schreibweise).
 [triggers]
-crons = ["*/10 4-20 * * *"]
+crons = ["*/10 4-20 * * *", "15 4 1 * *"]
+
+# Logs im Cloudflare-Dashboard auch nachträglich lesbar (Kontrolle der Absicherung am 1. des Monats).
+[observability]
+enabled = true

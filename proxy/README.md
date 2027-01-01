@@ -16,6 +16,17 @@ Dafür braucht er das Secret `GITHUB_TOKEN`:
 
 Kontrolle: GitHub → Actions → «Joran Push» zeigt alle 10 Minuten einen Lauf mit Ereignis `workflow_dispatch`.
 
+## Absicherung des Lernlaufs (v66)
+
+Am 1. jedes Monats um 04:15 UTC fragt der Worker GitHub, ob «Joran Lernlauf» an diesem Tag schon erfolgreich gelaufen ist
+oder noch läuft. Wenn nicht, startet er ihn, auch nach einem gescheiterten Lauf. GitHubs eigener Zeitplan (03:41 UTC) hat am 1.1.2027 ohne Meldung keinen Lauf ausgelöst. Der
+Messlauf von Claude liest den Lernstand um 06:34 Ortszeit. Gleiches Secret `GITHUB_TOKEN`, keine neue Berechtigung.
+Der zweite Zeitplan steht in `wrangler.toml` und muss genau gleich geschrieben sein wie `LERN_CRON` in `worker.js`.
+
+Kontrolle: GitHub → Actions → «Joran Lernlauf» zeigt am 1. einen erfolgreichen Lauf (Ereignis `schedule` oder, vom
+Worker, `workflow_dispatch`). Dazu Cloudflare → Worker `joran` → Logs (seit v66 mit `[observability]` gespeichert):
+«Lernlauf lief heute schon» oder «joran-lernen.yml gestartet».
+
 ## Cloudflare-Builds
 
 Cloudflare baut und deployt den Worker bei jedem Push auf `main`. Vorschau-Builds für andere Branches gehören

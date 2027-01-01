@@ -6,6 +6,7 @@ name: Joran Lernlauf
 on:
   schedule:
     - cron: "41 3 1 * *"   # am 1. jedes Monats, 03:41 UTC, vor dem Messlauf von Claude (06:34 Ortszeit)
+  # Fällt dieser Zeitplan aus, startet der Cloudflare-Worker den Lauf um 04:15 UTC (proxy/worker.js, v66).
   workflow_dispatch:
 
 permissions:

@@ -2127,3 +2127,25 @@ Modell, leerer Speicher aus v64. Stufen, Schwellen und Push-Regeln unverändert,
 **Review (code-improver):** 0 hoch, 2 mittel, 1 niedrig. Umgesetzt: Hinweis auf den alten Stand auch im Blatt; die
 lernende Prognose schweigt ausserhalb des Fensters. Offen gelassen: keine Obergrenze für das Alter (Uhrzeit und Hinweis
 stehen da), Tagesliste ohne eigenen Hinweis (er steht direkt darüber), 8 s bei dauerhaft langsamer Verbindung.
+
+## v66 (1.1.2027): Worker sichert den monatlichen Lernlauf ab
+
+**Anlass (Besitzer, 1.1.):** GitHubs Zeitplan für «Joran Lernlauf» (03:41 UTC) hat am 1.1.2027 keinen Lauf ausgelöst,
+ohne Fehlermeldung. Die anderen Zeitpläne liefen in derselben Nacht. Der Besitzer startete den Lauf von Hand um 08:09 UTC.
+
+- **Worker (`proxy/worker.js`, `wrangler.toml`):** zweiter Zeitplan am 1. jedes Monats um 04:15 UTC. Der Worker fragt
+  GitHub, ob der Lernlauf an diesem Tag (UTC) schon erfolgreich war oder noch läuft, und startet ihn sonst, auch nach einem
+  gescheiterten Lauf. Scheitert die Abfrage (Status, Netz, Antwort), startet er trotzdem: Ein zweiter Lauf am selben Tag
+  rechnet mit denselben Daten, und einen Push gibt es nur bei einem Wechsel. Logs mit `[observability]` gespeichert.
+- Gleiches Token, keine neue Berechtigung. Der Push-Takt alle 10 Minuten bleibt unverändert.
+- Ein geplanter Auftrag von Claude prüft am 1. um 06:22 Ortszeit zusätzlich (im Sommer wie im Winter nach dem Worker und
+  vor dem Messlauf) und meldet nur, wenn er eingreifen muss.
+
+**Geprüft:** `aufbau` und `selftest`. Worker in Node mit einer Attrappe für GitHub: Push-Takt unverändert, Lernlauf fehlt
+(startet), erfolgreich (startet nicht), läuft noch (startet nicht), gescheitert (startet), Abfrage mit HTTP 500, Netzfehler
+oder kaputter Antwort (startet), ohne Token (kein Aufruf). Der Datumsfilter der
+GitHub-Abfrage gegen die echte Schnittstelle: 1 Lauf ab 1.1.2027, 0 ab 2.1.2027. Stufen, Schwellen und Regeln unverändert.
+
+**Review (code-improver):** 0 hoch, 1 mittel, 3 niedrig, alle umgesetzt: Netzfehler und kaputte Antwort starten ebenfalls;
+ein gescheiterter Lauf zählt nicht als gelaufen; Claudes Prüfung von 06:10 auf 06:22 Ortszeit (lag im Sommer vor dem
+Worker); `[observability]` in `wrangler.toml`, Kontrolle in der README zusätzlich über GitHub Actions.
